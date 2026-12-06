@@ -26,3 +26,18 @@ Choix pris en autonomie, avec la raison. Chaque entrée peut être remise en cau
 
 - **Décision** : le GOAL vise plus de 100 sujets. Chaque lot est testé et poussé séparément. Aucune fonctionnalité n'est marquée « complète » sans test.
 - **Raison** : le GOAL interdit les fonctionnalités factices et exige des commits fréquents. Un lot petit mais vrai vaut mieux qu'un lot large non vérifié.
+
+## D6 — Fusion dans `main` toutes les 2 heures (remplace D4)
+
+- **Décision** : toutes les 2 heures environ, la PR en cours est fusionnée dans `main` (CI verte obligatoire, commit de fusion, jamais de force-push), puis une nouvelle branche et une nouvelle PR sont ouvertes pour la suite. Le site Netlify est ensuite redéployé depuis `main`.
+- **Raison** : demande explicite de l'utilisateur le 2026-12-06 (« each two hours before deploying to Netlify, merge the pull request into main, then start a new pull request »). `main` reste ainsi à jour avec tout ce qui est testé.
+
+## D7 — Déploiement Netlify bloqué par les crédits
+
+- **Constat** : le 2026-12-06 à 21:05, `netlify deploy --prod` sur le site `evo-dev-solutions` a été refusé : « Account credit usage exceeded - new deploys are blocked until credits are added ». Le compte est sur l'offre gratuite (300 crédits par période).
+- **Décision** : aucun crédit n'est acheté (règle « jamais de paiement »). La période suivante commence le 2026-12-10 à 09:00 (heure de Paris) ; le déploiement est refait à ce moment-là. Le site assemblé (`evo-dev-solutions/site/`) est prêt localement.
+
+## D8 — Légendes des structures traduisibles
+
+- **Décision** : les structures enregistrent une clé de légende et ses valeurs (`say: { key, vars }`) en plus du message anglais. La page affiche `t(key, vars)` dans la langue choisie. Les gabarits anglais et français sont dans `src/trace-text.ts` ; un test vérifie que les deux langues ont les mêmes clés et les mêmes valeurs.
+- **Raison** : le message anglais reste lisible dans les tests, et les structures ne dépendent pas de l'interface.

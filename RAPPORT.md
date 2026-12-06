@@ -2,32 +2,42 @@
 
 ## Fait
 
-- Analyse du dépôt existant `projects/evo/algoverse` (AlgoVerse 1.0.0, remote `origin`). Le GOAL a été rattaché à ce dépôt plutôt qu'à un nouveau projet (voir `DECISIONS.md`, D1).
-- Branche `feat/curriculum-expansion`, poussée. `main` n'a pas été modifié.
-- Lot 2 : pile, file circulaire, liste chaînée avec traces et tests (`src/structures.ts`).
-- Lot 3 : recherches par saut, interpolation, exponentielle et ternaire (`src/search-advanced.ts`).
-- Lot 4 : tri par comptage et tri radix (`src/sorting-linear.ts`).
-- Lot 5 : les sept nouveaux algorithmes de tri et de recherche sont dans les menus, en français et en anglais, avec un test e2e.
-- Lot 6 : table de hachage à chaînage avec traces, collisions et redimensionnement (`src/hashtable.ts`). Dessinée dans l'interface depuis le lot 8.
-- Lot 7 : tri par seau avec traces, menu et test e2e (`src/sorting-linear.ts`).
-- Documents de suivi : `PROJECT_PROGRESS.md`, `ROADMAP.md`, `CURRICULUM.md`, `DECISIONS.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md`.
-- PR ouverte, non fusionnée : https://github.com/evo-dev-solutions/algoverse/pull/1
+- Mission rattachée au dépôt existant AlgoVerse (`DECISIONS.md`, D1), branche `feat/curriculum-expansion`, PR #1.
+- 25 sujets jouables pas à pas, tous testés jusqu'à leur dernière étape :
+  - recherches : linéaire, dichotomique, saut, exponentielle, interpolation, ternaire ;
+  - tris : bulles, sélection, insertion, fusion, rapide, tas, comptage, radix, seau ;
+  - structures : pile, file circulaire, liste chaînée, deux tables de hachage, tas min, arbre binaire de recherche ;
+  - graphes : largeur, profondeur, Dijkstra.
+- Refonte de l'expérience, à la demande de l'utilisateur (« very amazing, very intuitive ») :
+  - barre latérale par catégorie, avec niveaux, recherche et progression mémorisée ;
+  - frise des étapes, raccourcis clavier, légende des couleurs ;
+  - fiche de leçon (principe, quand l'utiliser, quand l'éviter, coûts, sujet suivant) ;
+  - thèmes, tiroir mobile ;
+  - arbres dessinés en grands nœuds ronds ;
+  - légendes traduites en français.
 
 ## Vérification
 
-- 62 tests unitaires et 8 tests e2e passent. Les structures sont dessinées dans l'interface (lot 8). Typecheck, lint et build passent.
+- 99 tests unitaires et 16 tests e2e passent ; typecheck, lint, build et prettier passent.
+- Vérifié à l'œil dans le navigateur :
+  - bureau en 1440 × 900, en thème clair et sombre ;
+  - mobile en 375 × 812, en français, tiroir compris ;
+  - aucune erreur console.
 
 ## Ce qui reste
 
-- Dessiner la pile, la file circulaire et la liste chaînée dans l'interface (les traces et tests existent).
-- Le reste du programme : tri par seau, tables de hachage, arbres, graphes avancés, programmation dynamique, glouton, retour arrière, chaînes, sujets avancés, système d'apprentissage. Voir `CURRICULUM.md`.
-- Le GOAL demande au moins 12 heures de travail autonome. Cette session a duré environ 10 minutes de temps réel : **l'objectif n'est pas atteint**, et je ne prétends pas le contraire.
+- Passe de design avec le skill Impeccable (demandée par l'utilisateur), sur AlgoVerse puis sur le site du studio.
+- Chapitres non commencés : AVL, rouge-noir, trie, graphes avancés, programmation dynamique, glouton, retour arrière, chaînes, quiz, panneau de code. Voir `CURRICULUM.md`.
+- Le GOAL demande au moins 12 heures de travail. Environ 1 heure a été faite : **l'objectif n'est pas atteint**.
 
 ## Blocages
 
-- Aucun bloquant technique. Limite de périmètre : le GOAL couvre plusieurs mois de travail et plus de 100 sujets.
-- Langages : seul TypeScript est exécuté dans le navigateur (voir `DECISIONS.md`, D3).
+- **Netlify** : le déploiement du 2026-12-06 à 21:05 a été refusé (« Account credit usage exceeded »). Le compte gratuit a épuisé ses 300 crédits de la période. Continuer exigerait d'acheter des crédits, ce que je ne fais pas. La nouvelle période commence le **2026-12-10 à 09:00** (heure de Paris) ; le site assemblé est prêt et sera déployé à ce moment-là.
 
 ## Décisions
 
-Voir `DECISIONS.md` (D1 à D5).
+Voir `DECISIONS.md` (D1 à D8). Nouveau :
+
+- D6 : fusion dans `main` toutes les 2 heures, puis nouvelle PR et déploiement.
+- D7 : Netlify bloqué jusqu'au 10/12.
+- D8 : légendes traduisibles.

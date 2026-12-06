@@ -4,15 +4,33 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ## [Unreleased]
 
+### Learning experience
+
+- New three-column interface: a topic sidebar grouped by category with level dots, search and a progress bar; the stage with a colour legend, a transport bar and a timeline slider; a lesson panel with how it works, when to use it, when to avoid it, a cost table and a "next topic" button.
+- Keyboard shortcuts: Space plays or pauses, the arrows step, Home and End jump, `/` searches, Esc closes the drawer.
+- Topics played to their last step are ticked off and remembered in the browser; the theme button cycles automatic, light and dark and is remembered.
+- On phones the topics open in a drawer with a dimmed backdrop; the closed drawer is out of the keyboard order.
+- The curriculum lives in one catalog (`src/catalog.ts`): 25 topics with category, level and honest costs (graph searches show both the textbook cost and this page's cost).
+- Step captions of the data structures are translated (`src/trace-text.ts`): the French interface no longer shows English captions.
+
+### Algorithms and structures
+
 - Traced stack, circular queue and singly linked list (`src/structures.ts`), with named pointers and tests against native models.
-- Jump, interpolation, exponential and ternary search (`src/search-advanced.ts`), all in the search menu.
-- Counting, radix and bucket sort (`src/sorting-linear.ts`), all in the sorting menu.
-- Chained hash table with traces, collisions and resizing (`src/hashtable.ts`).
-- Min-heap priority queue with traces (`src/priority-queue.ts`), drawn as a tree in the data structures menu.
-- Open-addressing hash table with linear probing and tombstones (`src/hashtable-open.ts`), tested against a native Set; not yet drawn.
-- Binary search tree with traced insert, search, delete (all three cases) and in-order traversal (`src/bst.ts`); not yet drawn.
-- Data structures menu: stack, circular queue, linked list and hash table are drawn on the canvas from scripted runs (`src/structure-demo.ts`).
+- Jump, interpolation, exponential and ternary search (`src/search-advanced.ts`).
+- Counting, radix and bucket sort (`src/sorting-linear.ts`).
+- Chained hash table with collisions and resizing (`src/hashtable.ts`); open-addressing hash table with linear probing and tombstones (`src/hashtable-open.ts`).
+- Min-heap priority queue (`src/priority-queue.ts`) and binary search tree with insert, search, delete and in-order traversal (`src/bst.ts`), drawn as trees.
+- Bubble sort stops early when a pass makes no swap, so its best case really is O(n).
+
+### Fixes
+
+- The play button showed "Pause" for one beat after the last step.
+- Blocked browser storage could stop the welcome dialog code from running.
+
+### Project
+
 - Mission tracking documents: `PROJECT_PROGRESS.md`, `ROADMAP.md`, `CURRICULUM.md`, `DECISIONS.md`.
+- 99 unit tests and 16 browser tests.
 
 ## [1.0.0]
 
