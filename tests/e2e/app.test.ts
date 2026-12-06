@@ -133,6 +133,7 @@ test('new sorts and searches play to their final step without errors', async () 
   const cases: Array<[string, RegExp]> = [
     ['counting', /in place/],
     ['radix', /in place/],
+    ['bucket', /in place/],
     ['jump', /is here|not in the array/],
     ['interpolation', /is here|not in the array/],
     ['exponential', /is here|not in the array/],
