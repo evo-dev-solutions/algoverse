@@ -251,6 +251,12 @@ test('on a phone the topics open in a drawer that closes after a choice', async 
   assert.match((await page.textContent('#topic-title')) ?? '', /Stack/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(overflow <= 0, `no horizontal scroll (overflow ${overflow}px)`);
+  // The smallest common phone, with a wide fallback font as some systems have: still no sideways scroll.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addStyleTag({ content: '* { font-family: "DejaVu Serif", Georgia, serif !important; }' });
+  await page.click('#lang');
+  const narrowest = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(narrowest <= 0, `no horizontal scroll at 320px with wide fonts (overflow ${narrowest}px)`);
   assert.deepEqual(errors, []);
   await page.close();
 });
