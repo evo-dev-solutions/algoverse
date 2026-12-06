@@ -21,7 +21,7 @@ export interface Trace {
 }
 
 /** Records every comparison, swap and write as a step. */
-class Recorder {
+export class Recorder {
   readonly steps: ArrayStep[] = [];
   readonly a: number[];
   comparisons = 0;
