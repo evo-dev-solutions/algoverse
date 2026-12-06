@@ -56,6 +56,104 @@ function binarySearch(values: number[], target: number): number {
   return -1; // nothing left to look at @miss
 }`,
   },
+  jump: {
+    fn: 'jumpSearch',
+    args: [[1, 3, 4, 7, 9, 12, 15, 20, 23], 15],
+    expected: 6,
+    source: `/** values must be sorted. Checks the last value of each block of about √n, then scans one block. */
+function jumpSearch(values: number[], target: number): number {
+  const n = values.length;
+  if (n === 0) return -1; // nothing to search @empty
+  const block = Math.max(1, Math.floor(Math.sqrt(n)));
+  let prev = 0;
+  let next = block;
+  while (values[Math.min(next, n) - 1] < target) { // the last value of this block is too small @block
+    prev = next;
+    next += block;
+    if (prev >= n) return -1; // past the end: target is larger than every value @past
+  }
+  for (let i = prev; i < Math.min(next, n); i++) {
+    if (values[i] === target) return i; // scan the one block that can hold it @compare @found
+  }
+  return -1; // not in that block @miss
+}`,
+  },
+  interpolation: {
+    fn: 'interpolationSearch',
+    args: [[10, 20, 30, 40, 50, 60], 40],
+    expected: 3,
+    source: `/** values must be sorted. Guesses where target sits from its value, the way you open a phone book. */
+function interpolationSearch(values: number[], target: number): number {
+  let lo = 0;
+  let hi = values.length - 1;
+  while (lo <= hi && target >= values[lo] && target <= values[hi]) {
+    const a = values[lo];
+    const b = values[hi];
+    // Where target would be if the values rose evenly from a to b.
+    const pos = a === b ? lo : lo + Math.floor(((target - a) * (hi - lo)) / (b - a));
+    const v = values[pos]; // @compare
+    if (v === target) return pos; // @found
+    if (v < target) lo = pos + 1;
+    else hi = pos - 1;
+  }
+  return -1; // target is outside what is left: not there @miss
+}`,
+  },
+  exponential: {
+    fn: 'exponentialSearch',
+    args: [[2, 3, 5, 8, 13, 21, 34, 55], 13],
+    expected: 4,
+    source: `/** values must be sorted. Doubles a bound until it passes target, then binary searches below it. */
+function exponentialSearch(values: number[], target: number): number {
+  const n = values.length;
+  if (n === 0) return -1; // nothing to search @empty
+  if (values[0] === target) return 0; // @first
+  let bound = 1;
+  while (bound < n) {
+    const v = values[bound]; // @bound
+    if (v === target) return bound; // @boundFound
+    if (v > target) break; // target lies below this bound
+    bound *= 2;
+  }
+  // Binary search between the last two bounds.
+  let lo = bound >> 1;
+  let hi = Math.min(bound, n - 1);
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const v = values[mid]; // @compare
+    if (v === target) return mid; // @found
+    if (v < target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return -1; // @miss
+}`,
+  },
+  ternary: {
+    fn: 'ternarySearch',
+    args: [[1, 4, 7, 9, 12, 15, 18], 15],
+    expected: 5,
+    source: `/** values must be sorted. Looks a third of the way in from each end, then keeps one third. */
+function ternarySearch(values: number[], target: number): number {
+  let lo = 0;
+  let hi = values.length - 1;
+  while (lo <= hi) {
+    const third = Math.floor((hi - lo) / 3);
+    const m1 = lo + third;
+    const m2 = hi - third;
+    const v1 = values[m1]; // @compare
+    if (v1 === target) return m1; // @found
+    const v2 = values[m2]; // @second
+    if (v2 === target) return m2; // @secondFound
+    if (target < v1) hi = m1 - 1; // keep the first third
+    else if (target > v2) lo = m2 + 1; // the last third
+    else {
+      lo = m1 + 1; // or the middle one
+      hi = m2 - 1;
+    }
+  }
+  return -1; // @miss
+}`,
+  },
   bubble: {
     fn: 'bubbleSort',
     args: [[5, 2, 9, 1]],
@@ -172,6 +270,106 @@ function siftDown(a: number[], root: number, end: number): void {
     [a[root], a[child]] = [a[child], a[root]]; // @swap
     root = child;
   }
+}`,
+  },
+  counting: {
+    fn: 'countingSort',
+    args: [[4, 1, 3, 1, 2]],
+    expected: [1, 1, 2, 3, 4],
+    source: `/** Sorts whole numbers by counting how often each value appears. No two values are ever compared. */
+function countingSort(a: number[]): number[] {
+  if (a.length === 0) return a;
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < a.length; i++) {
+    const v = a[i]; // first pass: the smallest and largest values @range
+    min = Math.min(min, v);
+    max = Math.max(max, v);
+  }
+  // counts[v - min]: how many times v appears.
+  const counts = new Array<number>(max - min + 1).fill(0);
+  for (let i = 0; i < a.length; i++) counts[a[i] - min]++; // second pass: count @count
+  // Turn the counts into start positions: counts[v - min] becomes where the first v goes.
+  let total = 0;
+  for (let v = 0; v < counts.length; v++) {
+    const c = counts[v];
+    counts[v] = total;
+    total += c;
+  }
+  // Third pass: place each value, in input order, so equal values keep their order (stable).
+  const out = new Array<number>(a.length);
+  for (let i = 0; i < a.length; i++) {
+    const v = a[i]; // @compare
+    out[counts[v - min]++] = v;
+  }
+  for (let i = 0; i < a.length; i++) a[i] = out[i]; // copy back @write
+  return a; // @done
+}`,
+  },
+  radix: {
+    fn: 'radixSort',
+    args: [[170, 45, 75, 90, 802, 24, 2, 66]],
+    expected: [2, 24, 45, 66, 75, 90, 170, 802],
+    source: `/** Sorts non-negative whole numbers digit by digit, from the last digit to the first. */
+function radixSort(a: number[]): number[] {
+  let max = 0;
+  for (let i = 0; i < a.length; i++) max = Math.max(max, a[i]); // the largest value says how many digits @range
+  for (let exp = 1; Math.floor(max / exp) > 0; exp *= 10) {
+    // One stable counting sort on the digit worth exp: units, then tens, then hundreds…
+    const digit = (v: number): number => Math.floor(v / exp) % 10;
+    const counts = new Array<number>(10).fill(0);
+    for (let i = 0; i < a.length; i++) counts[digit(a[i])]++; // @count
+    let total = 0;
+    for (let d = 0; d < 10; d++) {
+      const c = counts[d];
+      counts[d] = total; // where the first value with digit d goes
+      total += c;
+    }
+    const out = new Array<number>(a.length);
+    for (let i = 0; i < a.length; i++) {
+      const v = a[i]; // @compare
+      out[counts[digit(v)]++] = v;
+    }
+    for (let i = 0; i < a.length; i++) a[i] = out[i]; // @write
+  }
+  return a; // @done
+}`,
+  },
+  bucket: {
+    fn: 'bucketSort',
+    args: [[29, 3, 17, 42, 8, 25]],
+    expected: [3, 8, 17, 25, 29, 42],
+    source: `/** Spreads whole numbers over buckets of equal width, sorts each bucket, then joins them in order. */
+function bucketSort(a: number[], buckets = 5): number[] {
+  if (a.length === 0) return a;
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < a.length; i++) {
+    const v = a[i]; // first pass: the range of the values @range
+    min = Math.min(min, v);
+    max = Math.max(max, v);
+  }
+  const span = max - min + 1;
+  const bins: number[][] = Array.from({ length: buckets }, () => []);
+  for (let i = 0; i < a.length; i++) {
+    const v = a[i]; // @compare
+    bins[Math.min(buckets - 1, Math.floor(((v - min) * buckets) / span))].push(v); // drop it in its bucket
+  }
+  let pos = 0;
+  for (const bin of bins) {
+    // Insertion sort inside the bucket. Buckets are small and live off the array, so this part is not drawn.
+    for (let k = 1; k < bin.length; k++) {
+      const x = bin[k];
+      let j = k - 1;
+      while (j >= 0 && bin[j] > x) {
+        bin[j + 1] = bin[j];
+        j--;
+      }
+      bin[j + 1] = x;
+    }
+    for (const v of bin) a[pos++] = v; // write the bucket back @write
+  }
+  return a; // @done
 }`,
   },
   lcs: {
@@ -343,6 +541,119 @@ function kmp(text: string, pattern: string): number[] {
     else t++; // @tr_kmp_step
   }
   return found; // @tr_kmp_done
+}`,
+  },
+  bfs: {
+    fn: 'bfs',
+    args: [['111', '111', '111']],
+    expected: [0, 1, 2, 5, 8],
+    source: `/** Cells are numbered row by row and '#' is a wall. A path with the fewest steps from the first cell to the
+ * last, or [] when there is none. */
+function bfs(rows: string[]): number[] {
+  const w = rows[0].length;
+  const n = w * rows.length;
+  const goal = n - 1;
+  const open = (c: number): boolean => rows[Math.floor(c / w)][c % w] !== '#';
+  // The open neighbours of a cell: left, right, up, down.
+  const next = (c: number): number[] =>
+    [c % w > 0 ? c - 1 : -1, c % w < w - 1 ? c + 1 : -1, c - w, c + w].filter((u) => u >= 0 && u < n && open(u));
+  const parent = new Array<number>(n).fill(-1);
+  const reached = new Array<boolean>(n).fill(false);
+  const queue = [0]; // first in, first out
+  reached[0] = true;
+  while (queue.length > 0) {
+    const v = queue.shift()!; // the cell reached earliest @visit
+    if (v === goal) {
+      const path = [goal]; // walk back along the parents @found
+      while (path[0] !== 0) path.unshift(parent[path[0]]);
+      return path;
+    }
+    for (const u of next(v)) {
+      if (reached[u]) continue;
+      reached[u] = true; // each cell joins the queue once
+      parent[u] = v;
+      queue.push(u);
+    }
+  }
+  return []; // the queue ran dry: the goal cannot be reached @none
+}`,
+  },
+  dfs: {
+    fn: 'dfs',
+    args: [['111', '111', '111']],
+    expected: [0, 3, 6, 7, 8],
+    source: `/** Cells are numbered row by row and '#' is a wall. Some path from the first cell to the last (not the
+ * shortest), or [] when there is none. */
+function dfs(rows: string[]): number[] {
+  const w = rows[0].length;
+  const n = w * rows.length;
+  const goal = n - 1;
+  const open = (c: number): boolean => rows[Math.floor(c / w)][c % w] !== '#';
+  // The open neighbours of a cell: left, right, up, down.
+  const next = (c: number): number[] =>
+    [c % w > 0 ? c - 1 : -1, c % w < w - 1 ? c + 1 : -1, c - w, c + w].filter((u) => u >= 0 && u < n && open(u));
+  const parent = new Array<number>(n).fill(-1);
+  const reached = new Array<boolean>(n).fill(false);
+  const stack = [0]; // last in, first out: always go deeper first
+  reached[0] = true;
+  while (stack.length > 0) {
+    const v = stack.pop()!; // the cell reached most recently @visit
+    if (v === goal) {
+      const path = [goal]; // walk back along the parents @found
+      while (path[0] !== 0) path.unshift(parent[path[0]]);
+      return path;
+    }
+    for (const u of next(v)) {
+      if (reached[u]) continue;
+      reached[u] = true; // this version marks a cell when it is pushed, so it is pushed once
+      parent[u] = v;
+      stack.push(u);
+    }
+  }
+  return []; // @none
+}`,
+  },
+  dijkstra: {
+    fn: 'dijkstra',
+    args: [['121', '191', '511']],
+    expected: [0, 1, 2, 5, 8],
+    source: `/** Each digit is the cost of entering that cell and '#' is a wall. A cheapest path from the first cell to the
+ * last, or [] when there is none. */
+function dijkstra(rows: string[]): number[] {
+  const w = rows[0].length;
+  const n = w * rows.length;
+  const goal = n - 1;
+  const open = (c: number): boolean => rows[Math.floor(c / w)][c % w] !== '#';
+  // The open neighbours of a cell: left, right, up, down.
+  const next = (c: number): number[] =>
+    [c % w > 0 ? c - 1 : -1, c % w < w - 1 ? c + 1 : -1, c - w, c + w].filter((u) => u >= 0 && u < n && open(u));
+  const cost = (c: number): number => Number(rows[Math.floor(c / w)][c % w]);
+  const parent = new Array<number>(n).fill(-1);
+  const dist = new Array<number>(n).fill(Infinity); // the cheapest known cost to reach each cell
+  const done = new Array<boolean>(n).fill(false);
+  const frontier = [0];
+  dist[0] = 0; // the start is free
+  while (frontier.length > 0) {
+    // Take the frontier cell with the smallest known cost; on a tie, the one that joined first.
+    let best = 0;
+    for (let i = 1; i < frontier.length; i++) if (dist[frontier[i]] < dist[frontier[best]]) best = i;
+    const v = frontier.splice(best, 1)[0]; // its cost is now final @visit
+    done[v] = true;
+    if (v === goal) {
+      const path = [goal]; // walk back along the parents @found
+      while (path[0] !== 0) path.unshift(parent[path[0]]);
+      return path;
+    }
+    for (const u of next(v)) {
+      if (done[u]) continue;
+      const through = dist[v] + cost(u);
+      if (through >= dist[u]) continue; // no cheaper this way
+      dist[u] = through;
+      parent[u] = v;
+      if (!frontier.includes(u)) frontier.push(u);
+    }
+  }
+  return []; // @none
 }`,
   },
   topo: {
