@@ -10,6 +10,8 @@ export interface ArrayStep {
   /** Positions already in their final place. */
   settled: number[];
   action: ArrayAction;
+  /** Which line of the code listing did this step, when the action alone is not enough (a pivot swap, say). */
+  tag?: string;
   comparisons: number;
   swaps: number;
 }
@@ -38,9 +40,9 @@ export class Recorder {
   }
 
   /** Compares the values at two positions. */
-  less(i: number, j: number): boolean {
+  less(i: number, j: number, tag?: string): boolean {
     this.comparisons++;
-    this.snap('compare', [i, j]);
+    this.snap('compare', [i, j], tag);
     return this.get(i) < this.get(j);
   }
 
@@ -58,18 +60,18 @@ export class Recorder {
     return this.get(i);
   }
 
-  swap(i: number, j: number): void {
+  swap(i: number, j: number, tag?: string): void {
     if (i === j) return;
     const t = this.get(i);
     this.a[i] = this.get(j);
     this.a[j] = t;
     this.swaps++;
-    this.snap('swap', [i, j]);
+    this.snap('swap', [i, j], tag);
   }
 
-  write(i: number, v: number): void {
+  write(i: number, v: number, tag?: string): void {
     this.a[i] = v;
-    this.snap('write', [i]);
+    this.snap('write', [i], tag);
   }
 
   settle(i: number): void {
@@ -87,12 +89,13 @@ export class Recorder {
     this.snap(action, active);
   }
 
-  private snap(action: ArrayAction, active: number[]): void {
+  private snap(action: ArrayAction, active: number[], tag?: string): void {
     this.steps.push({
       values: [...this.a],
       active,
       settled: [...this.settled].sort((x, y) => x - y),
       action,
+      ...(tag ? { tag } : {}),
       comparisons: this.comparisons,
       swaps: this.swaps,
     });
@@ -155,8 +158,8 @@ function mergeRange(r: Recorder, lo: number, hi: number): void {
     if (r.lessValues(rv, mid + j, lv, lo + i)) r.write(k++, right[j++] ?? 0);
     else r.write(k++, left[i++] ?? 0);
   }
-  while (i < left.length) r.write(k++, left[i++] ?? 0);
-  while (j < right.length) r.write(k++, right[j++] ?? 0);
+  while (i < left.length) r.write(k++, left[i++] ?? 0, 'restLeft');
+  while (j < right.length) r.write(k++, right[j++] ?? 0, 'restRight');
 }
 
 export function mergeSort(input: readonly number[]): Trace {
@@ -173,7 +176,7 @@ function partition(r: Recorder, lo: number, hi: number): number {
       i++;
     }
   }
-  r.swap(i, hi);
+  r.swap(i, hi, 'pivot');
   r.settle(i);
   return i;
 }
@@ -201,7 +204,7 @@ function siftDown(r: Recorder, start: number, end: number): void {
     let child = 2 * root + 1;
     if (child > end) return;
     if (child + 1 <= end && r.less(child, child + 1)) child++;
-    if (!r.less(root, child)) return;
+    if (!r.less(root, child, 'parent')) return;
     r.swap(root, child);
     root = child;
   }
@@ -213,7 +216,7 @@ export function heapSort(input: readonly number[]): Trace {
   if (n > 1) {
     for (let start = Math.floor((n - 2) / 2); start >= 0; start--) siftDown(r, start, n - 1);
     for (let end = n - 1; end > 0; end--) {
-      r.swap(0, end);
+      r.swap(0, end, 'extract');
       r.settle(end);
       siftDown(r, 0, end - 1);
     }
