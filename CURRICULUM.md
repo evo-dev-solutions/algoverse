@@ -17,10 +17,10 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 | Structure                                                     | Niveau        | Statut                                                          |
 | ------------------------------------------------------------- | ------------- | --------------------------------------------------------------- |
-| Pile (stack)                                                  | Fondamental   | Tested (lot 2, traces + tests)                                  |
+| Pile (stack)                                                  | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)      |
 | File (queue)                                                  | Fondamental   | Tested (lot 2, traces + tests)                                  |
-| File circulaire                                               | Fondamental   | Tested (lot 2, traces + tests)                                  |
-| Liste chaînée simple                                          | Fondamental   | Tested (lot 2, traces + tests)                                  |
+| File circulaire                                               | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)      |
+| Liste chaînée simple                                          | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)      |
 | Tableau, tableau dynamique, chaînes                           | Fondamental   | Not started                                                     |
 | Liste doublement chaînée, circulaire, deque, file de priorité | Fondamental   | Not started                                                     |
 | Tables de hachage (chaînage)                                  | Fondamental   | Visualized (lot 6 : traces + tests ; adressage ouvert non fait) |
