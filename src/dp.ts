@@ -288,10 +288,10 @@ export const WORD_PAIRS: readonly (readonly [string, string])[] = [
 /** The longest word the page draws in a table. */
 export const MAX_WORD = 9;
 
-/** Keeps letters only, in capitals, at most MAX_WORD of them. */
-export function cleanWord(raw: string): string {
+/** Keeps letters only, in capitals, at most `max` of them. */
+export function cleanWord(raw: string, max = MAX_WORD): string {
   return Array.from(raw.toLocaleUpperCase().replace(/[^\p{L}]/gu, ''))
-    .slice(0, MAX_WORD)
+    .slice(0, max)
     .join('');
 }
 

@@ -115,6 +115,9 @@
               <li data-kinds="backtrack"><i class="sw sw-wall"></i><span data-i18n="legend_q_queen"></span></li>
               <li data-kinds="backtrack"><i class="sw sw-bad"></i><span data-i18n="legend_q_attack"></span></li>
               <li data-kinds="backtrack"><i class="sw sw-settled"></i><span data-i18n="legend_q_solved"></span></li>
+              <li data-kinds="string"><i class="sw sw-active"></i><span data-i18n="legend_kmp_compare"></span></li>
+              <li data-kinds="string"><i class="sw sw-trail"></i><span data-i18n="legend_kmp_match"></span></li>
+              <li data-kinds="string"><i class="sw sw-bad"></i><span data-i18n="legend_kmp_miss"></span></li>
             </ul>
             <p class="keys">
               <kbd data-i18n="k_space">Space</kbd> <span data-i18n="k_play"></span> · <kbd>←</kbd> <kbd>→</kbd>
@@ -146,11 +149,11 @@
               <input id="target" type="number" min="0" max="99" value="0" />
             </label>
             <label class="field word-field" id="word-a-field">
-              <span data-i18n="wordA"></span>
+              <span id="word-a-label" data-i18n="wordA"></span>
               <input id="word-a" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" />
             </label>
             <label class="field word-field" id="word-b-field">
-              <span data-i18n="wordB"></span>
+              <span id="word-b-label" data-i18n="wordB"></span>
               <input id="word-b" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" />
             </label>
             <button id="new" type="button" data-i18n="newData"></button>

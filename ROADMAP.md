@@ -21,7 +21,7 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 
 1. **Fait** — programmation dynamique : LCS, distance d'édition, sac à dos 0/1 (PR #3).
 2. **Fait** — retour arrière : N reines sur un échiquier tracé (PR #3).
-3. **Suivant** — chaînes : KMP avec sa table des préfixes.
+3. **Fait** — chaînes : KMP avec sa table des préfixes (PR #3).
 4. **Suivant** — arbres AVL, trie, tri topologique, union-find ; quiz sur les tableaux.
 
 ## Risques techniques

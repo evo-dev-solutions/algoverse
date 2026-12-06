@@ -190,15 +190,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 29/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 30/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 29/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 30/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 29/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 30/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -295,6 +295,27 @@ test('N-Queens backs up on conflicts and the slider sets the board size', async 
   await page.close();
 });
 
+test('KMP takes a text and a pattern and reports its comparisons against the plain search', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'kmp');
+  assert.equal((await page.textContent('#word-a-label'))?.trim(), 'Text');
+  assert.equal((await page.textContent('#word-b-label'))?.trim(), 'Pattern');
+  await page.fill('#word-a', 'aaaaaaaaab');
+  await page.fill('#word-b', 'aaab');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.equal(
+    (await page.textContent('#explain'))?.trim(),
+    '1 match(es) in 21 comparisons, table included. Restarting after every mismatch takes 28',
+  );
+  assert.match((await page.textContent('#measures')) ?? '', /Matches\s*1/);
+  await choose(page, 'lcs');
+  assert.equal((await page.textContent('#word-a-label'))?.trim(), 'First word', 'the fields are words again');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('switches to French and translates the controls and explanation', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
@@ -353,7 +374,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 29);
+  assert.equal(ids.length, 30);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -362,7 +383,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^29 of 29/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^30 of 30/);
   assert.deepEqual(errors, []);
   await page.close();
 });
