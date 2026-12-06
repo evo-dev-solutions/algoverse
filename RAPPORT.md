@@ -1,0 +1,43 @@
+# RAPPORT — session du 2026-12-06
+
+## Fait
+
+- Mission rattachée au dépôt existant AlgoVerse (`DECISIONS.md`, D1), branche `feat/curriculum-expansion`, PR #1.
+- 25 sujets jouables pas à pas, tous testés jusqu'à leur dernière étape :
+  - recherches : linéaire, dichotomique, saut, exponentielle, interpolation, ternaire ;
+  - tris : bulles, sélection, insertion, fusion, rapide, tas, comptage, radix, seau ;
+  - structures : pile, file circulaire, liste chaînée, deux tables de hachage, tas min, arbre binaire de recherche ;
+  - graphes : largeur, profondeur, Dijkstra.
+- Refonte de l'expérience, à la demande de l'utilisateur (« very amazing, very intuitive ») :
+  - barre latérale par catégorie, avec niveaux, recherche et progression mémorisée ;
+  - frise des étapes, raccourcis clavier, légende des couleurs ;
+  - fiche de leçon (principe, quand l'utiliser, quand l'éviter, coûts, sujet suivant) ;
+  - thèmes, tiroir mobile ;
+  - arbres dessinés en grands nœuds ronds ;
+  - légendes traduites en français.
+
+## Vérification
+
+- 99 tests unitaires et 16 tests e2e passent ; typecheck, lint, build et prettier passent.
+- Vérifié à l'œil dans le navigateur :
+  - bureau en 1440 × 900, en thème clair et sombre ;
+  - mobile en 375 × 812, en français, tiroir compris ;
+  - aucune erreur console.
+
+## Ce qui reste
+
+- Passe de design avec le skill Impeccable (demandée par l'utilisateur), sur AlgoVerse puis sur le site du studio.
+- Chapitres non commencés : AVL, rouge-noir, trie, graphes avancés, programmation dynamique, glouton, retour arrière, chaînes, quiz, panneau de code. Voir `CURRICULUM.md`.
+- Le GOAL demande au moins 12 heures de travail. Environ 1 heure a été faite : **l'objectif n'est pas atteint**.
+
+## Blocages
+
+- **Netlify** : le déploiement du 2026-12-06 à 21:05 a été refusé (« Account credit usage exceeded »). Le compte gratuit a épuisé ses 300 crédits de la période. Continuer exigerait d'acheter des crédits, ce que je ne fais pas. La nouvelle période commence le **2026-12-10 à 09:00** (heure de Paris) ; le site assemblé est prêt et sera déployé à ce moment-là.
+
+## Décisions
+
+Voir `DECISIONS.md` (D1 à D8). Nouveau :
+
+- D6 : fusion dans `main` toutes les 2 heures, puis nouvelle PR et déploiement.
+- D7 : Netlify bloqué jusqu'au 10/12.
+- D8 : légendes traduisibles.

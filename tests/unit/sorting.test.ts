@@ -93,3 +93,12 @@ test('binary search takes at most log2(n) + 1 comparisons', () => {
 test('search registry exposes both searches', () => {
   assert.deepEqual(Object.keys(SEARCHES).sort(), ['binary', 'linear']);
 });
+
+test('bubble sort stops after one pass on sorted input', async () => {
+  const { bubbleSort } = await import('../../src/sorting');
+  const input = Array.from({ length: 20 }, (_, i) => i + 1);
+  const last = bubbleSort(input).steps.at(-1);
+  assert.equal(last?.comparisons, 19, 'one pass of n - 1 comparisons');
+  assert.equal(last?.swaps, 0);
+  assert.equal(last?.settled.length, 20, 'every position is settled after the early exit');
+});

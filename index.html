@@ -6,105 +6,147 @@
     <title>AlgoVerse — algorithms step by step</title>
     <meta
       name="description"
-      content="Watch sorting, searching and shortest-path algorithms step by step, forwards and backwards: bubble, merge, quick and heap sort, binary search, BFS, DFS and Dijkstra. Open source."
+      content="See how algorithms and data structures really work, one recorded step at a time: sorting, searching, stacks, queues, hash tables, heaps, binary search trees and graph search, with lessons and costs. Open source."
     />
     <meta property="og:title" content="AlgoVerse" />
     <meta property="og:description" content="Bring computer science algorithms to life, one step at a time." />
     <meta property="og:image" content="social-card.jpg" />
+    <meta name="theme-color" content="#6d4aff" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
     <header class="top">
-      <div>
-        <h1 data-i18n="title">AlgoVerse</h1>
-        <p class="tagline" data-i18n="tagline"></p>
+      <button id="menu" class="ghost only-narrow" type="button" aria-controls="nav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" /></svg>
+        <span data-i18n="topics">Topics</span>
+      </button>
+      <a class="brand" href="./" aria-label="AlgoVerse">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="3" y="18" width="5" height="10" rx="1.5" />
+          <rect x="10" y="12" width="5" height="16" rx="1.5" />
+          <rect x="17" y="6" width="5" height="22" rx="1.5" />
+          <rect x="24" y="14" width="5" height="14" rx="1.5" />
+        </svg>
+        <span data-i18n="title">AlgoVerse</span>
+      </a>
+      <p class="tagline" data-i18n="tagline"></p>
+      <div class="top-actions">
+        <button id="theme" class="ghost icon" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z" />
+          </svg>
+        </button>
+        <button id="lang" class="ghost" type="button" data-i18n="langSwitch" data-i18n-attr="aria-label:langLabel"></button>
       </div>
-      <button id="lang" type="button" data-i18n="langSwitch" data-i18n-attr="aria-label:langLabel"></button>
     </header>
-    <p class="notice" role="note" data-i18n="notice"></p>
 
-    <main id="main" class="lab">
-      <section class="card stage-card" aria-labelledby="s-stage">
-        <h2 id="s-stage" class="sr-only" data-i18n="stage"></h2>
-        <canvas id="stage" role="img" data-i18n-attr="aria-label:stage"></canvas>
-        <ul class="legend" aria-hidden="true">
-          <li><i class="sw sw-active"></i><span data-i18n="legend_active"></span></li>
-          <li><i class="sw sw-settled"></i><span data-i18n="legend_settled"></span></li>
-          <li><i class="sw sw-frontier"></i><span data-i18n="legend_frontier"></span></li>
-          <li><i class="sw sw-visited"></i><span data-i18n="legend_visited"></span></li>
-          <li><i class="sw sw-path"></i><span data-i18n="legend_path"></span></li>
-          <li><i class="sw sw-wall"></i><span data-i18n="legend_wall"></span></li>
-        </ul>
-        <div class="actions">
-          <button id="back" type="button" data-i18n="back"></button>
-          <button id="play" type="button" class="primary" data-i18n="play"></button>
-          <button id="forward" type="button" data-i18n="forward"></button>
-          <button id="reset" type="button" data-i18n="reset"></button>
+    <div class="shell">
+      <nav id="nav" class="nav" data-i18n-attr="aria-label:topics">
+        <div class="progress">
+          <div class="progress-head">
+            <span data-i18n="progress"></span>
+            <span id="progress-count"></span>
+          </div>
+          <div class="bar" aria-hidden="true"><i id="progress-bar"></i></div>
         </div>
-        <h2 class="explain-title" data-i18n="explainTitle"></h2>
-        <p id="explain" class="explain" role="status" aria-live="polite"></p>
-      </section>
+        <input id="search" type="search" autocomplete="off" data-i18n-attr="placeholder:searchTopics;aria-label:searchTopics" />
+        <div id="topic-list"></div>
+        <p id="no-results" class="muted" hidden data-i18n="noResults"></p>
+      </nav>
 
-      <div class="side">
-        <section class="card" aria-labelledby="s-controls">
+      <main id="main" class="work">
+        <section class="card stage-card" aria-labelledby="topic-title">
+          <div class="topic-head">
+            <div>
+              <p id="crumb" class="crumb"></p>
+              <h1 id="topic-title"></h1>
+            </div>
+            <span id="level" class="badge"></span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="stage" role="img" data-i18n-attr="aria-label:stage"></canvas>
+          </div>
+          <ul id="legend" class="legend" aria-hidden="true">
+            <li data-kinds="sort search graph"><i class="sw sw-active"></i><span data-i18n="legend_active"></span></li>
+            <li data-kinds="structure"><i class="sw sw-active"></i><span data-i18n="legend_changed"></span></li>
+            <li data-kinds="sort"><i class="sw sw-settled"></i><span data-i18n="legend_settled"></span></li>
+            <li data-kinds="search"><i class="sw sw-target"></i><span data-i18n="legend_target"></span></li>
+            <li data-kinds="graph"><i class="sw sw-frontier"></i><span data-i18n="legend_frontier"></span></li>
+            <li data-kinds="sort search graph"><i class="sw sw-visited"></i><span data-i18n="legend_visited"></span></li>
+            <li data-kinds="graph"><i class="sw sw-path"></i><span data-i18n="legend_path"></span></li>
+            <li data-kinds="graph"><i class="sw sw-wall"></i><span data-i18n="legend_wall"></span></li>
+          </ul>
+
+          <div class="transport">
+            <button id="reset" class="icon" type="button" data-i18n-attr="aria-label:reset;title:reset">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zm13 0v14L9 12z" /></svg>
+            </button>
+            <button id="back" class="icon" type="button" data-i18n-attr="aria-label:back;title:back">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z" /></svg>
+            </button>
+            <button id="play" class="primary play" type="button" aria-pressed="false">
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z" /></svg>
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z" /></svg>
+              <span id="play-label" data-i18n="play"></span>
+            </button>
+            <button id="forward" class="icon" type="button" data-i18n-attr="aria-label:forward;title:forward">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z" /></svg>
+            </button>
+            <input id="scrub" type="range" min="0" max="0" value="0" step="1" data-i18n-attr="aria-label:stepLabel" />
+            <output id="stepcount" class="stepcount" for="scrub"></output>
+            <label class="speed">
+              <span class="sr-only" data-i18n="speed"></span>
+              <select id="speed">
+                <option value="slow" data-i18n="slow">Slow</option>
+                <option value="normal" selected data-i18n="normal">Normal</option>
+                <option value="fast" data-i18n="fast">Fast</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="caption">
+            <h2 class="caption-title" data-i18n="explainTitle"></h2>
+            <p id="explain" role="status" aria-live="polite"></p>
+          </div>
+          <p class="keys" data-i18n="keys"></p>
+        </section>
+
+        <section class="card data-card" aria-labelledby="s-controls">
           <h2 id="s-controls" data-i18n="controls"></h2>
-          <label class="field"
-            ><span data-i18n="algorithm"></span>
-            <select id="algo">
-              <optgroup data-i18n-attr="label:g_sort" label="Sorting">
-                <option value="bubble" data-i18n="alg_bubble">Bubble sort</option>
-                <option value="insertion" data-i18n="alg_insertion">Insertion sort</option>
-                <option value="selection" data-i18n="alg_selection">Selection sort</option>
-                <option value="merge" data-i18n="alg_merge">Merge sort</option>
-                <option value="quick" data-i18n="alg_quick">Quick sort</option>
-                <option value="heap" data-i18n="alg_heap">Heap sort</option>
-              </optgroup>
-              <optgroup data-i18n-attr="label:g_search" label="Searching">
-                <option value="linear" data-i18n="alg_linear">Linear search</option>
-                <option value="binary" data-i18n="alg_binary">Binary search</option>
-              </optgroup>
-              <optgroup data-i18n-attr="label:g_graph" label="Graph search">
-                <option value="bfs" data-i18n="alg_bfs">Breadth-first search</option>
-                <option value="dfs" data-i18n="alg_dfs">Depth-first search</option>
-                <option value="dijkstra" data-i18n="alg_dijkstra">Dijkstra</option>
-              </optgroup>
-            </select>
-          </label>
-          <label class="field"
-            ><span data-i18n="size"></span>
-            <output id="size-out"></output>
-            <input id="size" type="range" min="5" max="40" step="1" value="12" />
-          </label>
-          <label class="field" id="target-field"
-            ><span data-i18n="target"></span>
-            <input id="target" type="number" min="0" max="99" value="0" />
-          </label>
-          <div class="actions">
+          <div class="data-row">
+            <label class="field" id="size-field">
+              <span><span data-i18n="size"></span> <output id="size-out"></output></span>
+              <input id="size" type="range" min="5" max="40" step="1" value="12" />
+            </label>
+            <label class="field" id="target-field">
+              <span data-i18n="target"></span>
+              <input id="target" type="number" min="0" max="99" value="0" />
+            </label>
             <button id="new" type="button" data-i18n="newData"></button>
           </div>
-          <label class="field"
-            ><span data-i18n="speed"></span>
-            <select id="speed">
-              <option value="slow" data-i18n="slow">Slow</option>
-              <option value="normal" selected data-i18n="normal">Normal</option>
-              <option value="fast" data-i18n="fast">Fast</option>
-            </select>
-          </label>
-        </section>
-
-        <section class="card" aria-labelledby="s-measures">
-          <h2 id="s-measures" data-i18n="measures"></h2>
           <dl id="measures" class="readouts"></dl>
         </section>
+      </main>
 
-        <section class="card" aria-labelledby="s-about">
-          <h2 id="s-about" data-i18n="about"></h2>
+      <aside class="lesson" aria-labelledby="s-about">
+        <section class="card">
+          <h2 id="s-about" data-i18n="howItWorks"></h2>
           <p id="about-text" class="about"></p>
+          <h3 class="use" data-i18n="useWhen"></h3>
+          <p id="use-text"></p>
+          <h3 class="avoid" data-i18n="avoidWhen"></h3>
+          <p id="avoid-text"></p>
         </section>
-      </div>
-    </main>
+        <section class="card">
+          <h2 data-i18n="complexity"></h2>
+          <table id="cost" class="cost"></table>
+          <p id="cost-note" class="note"></p>
+        </section>
+        <button id="next" class="next" type="button"></button>
+      </aside>
+    </div>
 
     <dialog id="onboard" aria-labelledby="onboard-title">
       <h2 id="onboard-title" data-i18n="onboardTitle"></h2>

@@ -19,7 +19,18 @@ async function ready(page: Page): Promise<void> {
   }
 }
 
-const stepText = async (page: Page): Promise<string> => (await page.textContent('#measures')) ?? '';
+/** Picks a topic in the sidebar, the way a learner does. */
+async function choose(page: Page, id: string): Promise<void> {
+  await page.click(`#topic-list [data-topic="${id}"]`);
+  await page.waitForFunction((want) => new URL(location.href).searchParams.get('alg') === want, id);
+}
+
+const stepText = async (page: Page): Promise<string> => (await page.textContent('#stepcount')) ?? '';
+const counter = async (page: Page): Promise<[number, number]> => {
+  const match = /(\d+)\D+(\d+)/.exec(await stepText(page));
+  assert.ok(match, 'the step counter shows two numbers');
+  return [Number(match[1]), Number(match[2])];
+};
 
 test('loads with a sorting view, no errors, and the welcome dialog on first visit', async () => {
   const { page, errors } = await openPage(browser, url);
@@ -28,6 +39,8 @@ test('loads with a sorting view, no errors, and the welcome dialog on first visi
   await page.keyboard.press('Escape');
   assert.match(await stepText(page), /Step 1 of \d+/);
   assert.match((await page.textContent('#about-text')) ?? '', /Swap neighbours/);
+  assert.match((await page.textContent('#topic-title')) ?? '', /Bubble sort/);
+  assert.equal(await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-current'), 'page');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -37,14 +50,14 @@ test('play runs to the end and the explanation says the array is sorted', async 
   await ready(page);
   await page.selectOption('#speed', 'fast');
   await page.click('#play');
+  assert.equal(await page.getAttribute('#play', 'aria-pressed'), 'true');
   await page.waitForFunction(() => document.querySelector('#explain')?.textContent?.includes('in place'), null, {
     timeout: 20000,
   });
-  const text = await stepText(page);
-  const match = /Step (\d+) of (\d+)/.exec(text);
-  assert.ok(match);
-  assert.equal(match[1], match[2], 'playback stops on the last step');
+  const [n, total] = await counter(page);
+  assert.equal(n, total, 'playback stops on the last step');
   assert.equal(await page.isDisabled('#forward'), true);
+  assert.equal(await page.getAttribute('#play', 'aria-pressed'), 'false');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -61,25 +74,84 @@ test('back and forward move one recorded step at a time', async () => {
   await page.close();
 });
 
+test('the timeline slider jumps straight to any step', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  const max = Number(await page.getAttribute('#scrub', 'max'));
+  assert.ok(max > 4, 'the bubble sort trace has several steps');
+  await page.$eval(
+    '#scrub',
+    (el, v) => {
+      const input = el as HTMLInputElement;
+      input.value = String(v);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    3,
+  );
+  assert.match(await stepText(page), /Step 4 of/);
+  assert.match((await page.getAttribute('#scrub', 'aria-valuetext')) ?? '', /Step 4 of/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('keyboard shortcuts step, jump and play', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  assert.match(await stepText(page), /Step 3 of/);
+  await page.keyboard.press('ArrowLeft');
+  assert.match(await stepText(page), /Step 2 of/);
+  await page.keyboard.press('End');
+  const [n, total] = await counter(page);
+  assert.equal(n, total, 'End jumps to the last step');
+  await page.keyboard.press('Home');
+  assert.match(await stepText(page), /Step 1 of/);
+  await page.keyboard.press('Space');
+  assert.equal(await page.getAttribute('#play', 'aria-pressed'), 'true', 'Space starts playback');
+  await page.keyboard.press('Space');
+  assert.equal(await page.getAttribute('#play', 'aria-pressed'), 'false', 'Space pauses playback');
+  await page.keyboard.press('/');
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'search', '/ focuses the topic search');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('topic search filters the sidebar and Enter opens the first match', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await page.fill('#search', 'tree');
+  const visible = await page.$$eval('#topic-list li:not([hidden]) .topic-btn', (els) =>
+    els.map((el) => (el as HTMLElement).dataset['topic']),
+  );
+  assert.deepEqual(visible, ['bst']);
+  await page.fill('#search', 'zzzz');
+  assert.equal(await page.isVisible('#no-results'), true, 'an empty search says so');
+  await page.fill('#search', 'dijkstra');
+  await page.press('#search', 'Enter');
+  await page.waitForFunction(() => new URL(location.href).searchParams.get('alg') === 'dijkstra');
+  assert.match((await page.textContent('#topic-title')) ?? '', /Dijkstra/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('graph search shows the path cost once the goal is reached', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  await page.selectOption('#algo', 'dijkstra');
+  await choose(page, 'dijkstra');
   await page.selectOption('#speed', 'fast');
   assert.match((await page.textContent('#about-text')) ?? '', /cheapest known cell/);
-  await page.click('#reset');
+  assert.equal(await page.isHidden('#size-field'), true, 'graphs have no array size');
   await page.click('#play');
   await page.waitForFunction(
     () =>
       document.querySelector('#explain')?.textContent?.includes('goal is reached') ||
       document.querySelector('#explain')?.textContent?.includes('cannot be reached'),
     null,
-    {
-      timeout: 30000,
-    },
+    { timeout: 30000 },
   );
-  const measures = await stepText(page);
-  assert.match(measures, /Path cost|Coût|Cells visited/);
+  assert.match((await page.textContent('#measures')) ?? '', /Path cost|Cells visited/);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -87,16 +159,65 @@ test('graph search shows the path cost once the goal is reached', async () => {
 test('binary search reports the value it found or a miss', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  await page.selectOption('#algo', 'binary');
+  await choose(page, 'binary');
   await page.selectOption('#speed', 'fast');
   await page.click('#play');
   await page.waitForFunction(
     () => /found|not in the array|is here|n’est pas/.test(document.querySelector('#explain')?.textContent ?? ''),
     null,
-    {
-      timeout: 20000,
-    },
+    { timeout: 20000 },
   );
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the lesson panel shows costs and leads on to the next topic', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'merge');
+  const cost = (await page.textContent('#cost')) ?? '';
+  assert.match(cost, /O\(n log n\)/);
+  assert.match(cost, /Stable/i);
+  assert.match((await page.textContent('#next')) ?? '', /Quick sort/);
+  await page.click('#next');
+  await page.waitForFunction(() => new URL(location.href).searchParams.get('alg') === 'quick');
+  assert.match((await page.textContent('#topic-title')) ?? '', /Quick sort/);
+  assert.equal(await page.isVisible('#cost-note'), true, 'quick sort explains its pivot caveat');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('playing a topic to its end ticks it off and the progress is remembered', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 25/);
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 25/);
+  assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
+  assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
+  await page.reload();
+  await ready(page);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 25/, 'progress survives a reload');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the theme button cycles light, dark and automatic, and is remembered', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  const themeAttr = (): Promise<string | null> => page.getAttribute('html', 'data-theme');
+  assert.equal(await themeAttr(), null);
+  await page.click('#theme');
+  assert.equal(await themeAttr(), 'light');
+  await page.click('#theme');
+  assert.equal(await themeAttr(), 'dark');
+  assert.match((await page.getAttribute('#theme', 'aria-label')) ?? '', /dark/);
+  await page.reload();
+  await ready(page);
+  assert.equal(await themeAttr(), 'dark', 'the theme survives a reload');
+  await page.click('#theme');
+  assert.equal(await themeAttr(), null);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -108,6 +229,34 @@ test('switches to French and translates the controls and explanation', async () 
   assert.equal(await page.getAttribute('html', 'lang'), 'fr');
   assert.match((await page.textContent('#s-controls')) ?? '', /Commandes/);
   assert.match(await stepText(page), /Étape 1 sur/);
+  assert.match((await page.textContent('#topic-title')) ?? '', /Tri à bulles/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /explorés/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('on a phone the topics open in a drawer that closes after a choice', async () => {
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(url);
+  await ready(page);
+  assert.equal(await page.isVisible('#menu'), true, 'the Topics button shows on a narrow screen');
+  assert.equal(await page.isVisible('#topic-list [data-topic="stack"]'), false, 'the drawer starts closed');
+  await page.click('#menu');
+  assert.equal(await page.getAttribute('#menu', 'aria-expanded'), 'true');
+  await page.click('#topic-list [data-topic="stack"]');
+  await page.waitForFunction(() => !document.body.classList.contains('nav-open'));
+  assert.equal(await page.getAttribute('#menu', 'aria-expanded'), 'false');
+  assert.match((await page.textContent('#topic-title')) ?? '', /Stack/);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(overflow <= 0, `no horizontal scroll (overflow ${overflow}px)`);
+  // The smallest common phone, with a wide fallback font as some systems have: still no sideways scroll.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addStyleTag({ content: '* { font-family: "DejaVu Serif", Georgia, serif !important; }' });
+  await page.click('#lang');
+  const narrowest = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(narrowest <= 0, `no horizontal scroll at 320px with wide fonts (overflow ${narrowest}px)`);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -119,9 +268,45 @@ test('never requests anything from the network', async () => {
   page.on('request', (r) => {
     if (!r.url().startsWith(url)) external.push(r.url());
   });
-  await page.selectOption('#algo', 'quick');
+  await choose(page, 'quick');
   await page.click('#play');
   await page.waitForTimeout(400);
   assert.deepEqual(external, []);
+  await page.close();
+});
+
+test('every topic plays to its final step without errors', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await page.selectOption('#speed', 'fast');
+  const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
+  assert.equal(ids.length, 25);
+  for (const id of ids) {
+    await choose(page, id);
+    await page.locator('body').click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press('End');
+    const [n, total] = await counter(page);
+    assert.equal(n, total, `${id} reaches its last step`);
+    assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
+  }
+  assert.match((await page.textContent('#progress-count')) ?? '', /^25 of 25/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('sorts, searches and structures also finish when played', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await page.selectOption('#speed', 'fast');
+  for (const id of ['counting', 'radix', 'bucket', 'jump', 'ternary', 'stack', 'hash', 'open', 'bst']) {
+    await choose(page, id);
+    await page.click('#play');
+    await page.waitForFunction(() => document.querySelector('#forward')?.hasAttribute('disabled') === true, null, {
+      timeout: 20000,
+    });
+    const [n, total] = await counter(page);
+    assert.equal(n, total, `${id} stops on its last step`);
+  }
+  assert.deepEqual(errors, []);
   await page.close();
 });
