@@ -8,7 +8,7 @@
 - **Elapsed execution time** : environ 1 h 30 (20:18 → 21:45). Le minimum de 12 h du GOAL n'est pas atteint.
 - **Overall completion estimate** : environ 22 % de la mission complète. Le socle (traces, interface, système d'apprentissage, tests) est en place ; la plupart des chapitres du programme restent à écrire.
 - **Current development phase** : expérience d'apprentissage (phase 7) et chapitres structures, recherches, tris (phases 5 et 6).
-- **Cycle de livraison** : toutes les 2 heures, fusion de la PR dans `main`, nouvelle PR, redéploiement Netlify (`DECISIONS.md`, D6). Netlify est bloqué jusqu'au 2026-12-10 (D7).
+- **Cycle de livraison** : toutes les 2 heures, fusion de la PR dans `main`, nouvelle PR, publication sur GitHub Pages (`DECISIONS.md`, D6 et D10). En ligne : https://evo-dev-solutions.github.io/algoverse/.
 
 ## Completed work
 
@@ -27,8 +27,8 @@
 
 ## Current work
 
-- PR #1 fusionnée ; la suite se fait sur `feat/design-pass` (PR #2). Prochaine fusion vers 23:30 (D6).
-- Passe de design Impeccable faite (commit `66ea5b4`, détecteur : 9 constats → 0). Site du studio : PR #10 ouverte.
+- PR #1 et PR #2 fusionnées (PR #2 à 21:45, commit `137756f`) ; la suite se fait sur `feat/dp-chapter`. Prochaine fusion vers minuit (D6).
+- Passe de design Impeccable faite (commit `66ea5b4`, détecteur : 9 constats → 0). Site du studio : PR #10 fusionnée, PR #11 (GitHub Pages) ouverte.
 
 ## Recent Git activity
 
@@ -81,17 +81,16 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 
 ## Problems and blockers
 
-- **Netlify** : déploiements refusés, crédits du compte gratuit épuisés jusqu'au 2026-12-10 à 09:00 (D7). Aucun achat.
+- **Hébergement** : Netlify abandonné à la demande de l'utilisateur ; publication sur GitHub Pages depuis `main` (D10).
 - **Périmètre** : le GOAL décrit un produit de plusieurs mois. Je le découpe en lots testables.
 - **Langages** : seul TypeScript est exécuté dans la page (D3).
 
 ## Next actions
 
-1. Vers 23:30 : fusionner la PR #2 (CI verte), ouvrir la suivante, déployer si Netlify le permet.
-2. Vers 23:30 : fusionner aussi la PR #10 du studio (CI verte).
+1. Vers minuit : fusionner la PR #3 (CI verte), ouvrir la suivante, relancer la publication GitHub Pages et vérifier la page en ligne.
+2. Fusionner la PR #11 du studio (passage à GitHub Pages) dès que sa CI est verte.
 3. Chapitres suivants : arbre AVL, trie, tri topologique, union-find, premiers problèmes de programmation dynamique.
 4. Panneau de code synchronisé avec les étapes ; quiz des structures.
-5. Le 2026-12-10 après 09:00 : redéployer le site Netlify depuis `main`.
 
 ## Decisions
 
