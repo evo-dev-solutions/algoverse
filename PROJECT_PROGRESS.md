@@ -4,7 +4,7 @@
 
 - **Mission** : transformer AlgoVerse (1.0.0) en plateforme complète d'apprentissage des algorithmes et structures de données (voir `GOAL.md` dans le dossier personnel, et `ROADMAP.md`).
 - **Mission start time** : 2026-12-06 20:18 (heure locale, date de `GOAL.md`).
-- **Last update** : 2026-12-06 20:27 CET (commit `5f21bb4`).
+- **Last update** : 2026-12-06 (commit `5f1f192`).
 - **Elapsed execution time** : ~ 10 minutes de temps réel (20:18 → 20:27). Le minimum de 12 h du GOAL n'est donc pas atteint.
 - **Overall completion estimate** : ~ 10 % de la mission complète.
 - **Current development phase** : Phase 5 à 6 (structures, recherches et tris) ; phase 3 (moteur de visualisation) à étendre aux structures.
@@ -27,6 +27,8 @@ Branche `feat/curriculum-expansion`, poussée sur `origin`. PR ouverte : https:/
 
 | Commit    | Message                                                                      | Push   |
 | --------- | ---------------------------------------------------------------------------- | ------ |
+| `5f1f192` | feat(hashing): add traced chained hash table                                 | poussé |
+| `e9f61cf` | feat(sorting): add bucket sort with traces, menu entry and e2e coverage      | poussé |
 | `5f21bb4` | feat(ui): expose counting, radix and four advanced searches in the menus     | poussé |
 | `3139ff4` | feat(sorting): add traced counting and radix sort                            | poussé |
 | `6d09544` | docs(progress): record lots 2 and 3, format markdown                         | poussé |

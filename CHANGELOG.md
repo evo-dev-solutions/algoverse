@@ -6,7 +6,8 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 - Traced stack, circular queue and singly linked list (`src/structures.ts`), with named pointers and tests against native models.
 - Jump, interpolation, exponential and ternary search (`src/search-advanced.ts`), all in the search menu.
-- Counting and radix sort (`src/sorting-linear.ts`), both in the sorting menu.
+- Counting, radix and bucket sort (`src/sorting-linear.ts`), all in the sorting menu.
+- Chained hash table with traces, collisions and resizing (`src/hashtable.ts`). Not yet drawn in the interface.
 - Mission tracking documents: `PROJECT_PROGRESS.md`, `ROADMAP.md`, `CURRICULUM.md`, `DECISIONS.md`.
 
 ## [1.0.0]
