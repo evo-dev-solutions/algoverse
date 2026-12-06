@@ -7,13 +7,15 @@
 - Lot 2 : pile, file circulaire, liste chaînée avec traces et tests (`src/structures.ts`).
 - Lot 3 : recherches par saut, interpolation, exponentielle et ternaire (`src/search-advanced.ts`).
 - Lot 4 : tri par comptage et tri radix (`src/sorting-linear.ts`).
-- Lot 5 : les six nouveaux algorithmes sont dans les menus, en français et en anglais, avec un test e2e.
+- Lot 5 : les sept nouveaux algorithmes de tri et de recherche sont dans les menus, en français et en anglais, avec un test e2e.
+- Lot 6 : table de hachage à chaînage avec traces, collisions et redimensionnement (`src/hashtable.ts`). Pas encore dessinée dans l'interface.
+- Lot 7 : tri par seau avec traces, menu et test e2e (`src/sorting-linear.ts`).
 - Documents de suivi : `PROJECT_PROGRESS.md`, `ROADMAP.md`, `CURRICULUM.md`, `DECISIONS.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md`.
 - PR ouverte, non fusionnée : https://github.com/evo-dev-solutions/algoverse/pull/1
 
 ## Vérification
 
-- 46 tests unitaires et 8 tests e2e passent. Typecheck, lint et build passent.
+- 56 tests unitaires et 8 tests e2e passent. Typecheck, lint et build passent.
 
 ## Ce qui reste
 
