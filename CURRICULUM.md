@@ -15,20 +15,21 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## B. Structures de données
 
-| Structure                                                     | Niveau        | Statut                                                          |
-| ------------------------------------------------------------- | ------------- | --------------------------------------------------------------- |
-| Pile (stack)                                                  | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)      |
-| File (queue)                                                  | Fondamental   | Tested (lot 2, traces + tests)                                  |
-| File circulaire                                               | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)      |
-| Liste chaînée simple                                          | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)      |
-| Tableau, tableau dynamique, chaînes                           | Fondamental   | Not started                                                     |
-| Liste doublement chaînée, circulaire, deque, file de priorité | Fondamental   | Not started                                                     |
-| Tables de hachage (chaînage)                                  | Fondamental   | Visualized (lot 6 : traces + tests ; adressage ouvert non fait) |
-| Ensembles, dictionnaires                                      | Fondamental   | Not started                                                     |
-| Arbres binaires, ABR, AVL, rouge-noir, tas                    | Intermédiaire | Not started                                                     |
-| Tries, B-arbres, B+ arbres                                    | Avancé        | Not started                                                     |
-| Arbres de segments, Fenwick, Union-Find                       | Avancé        | Not started                                                     |
-| Graphes (matrice et liste d'adjacence)                        | Fondamental   | Partiel (grille, héritage 1.0.0)                                |
+| Structure                                   | Niveau        | Statut                                                            |
+| ------------------------------------------- | ------------- | ----------------------------------------------------------------- |
+| Pile (stack)                                | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)        |
+| File (queue)                                | Fondamental   | Tested (lot 2, traces + tests)                                    |
+| File circulaire                             | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)        |
+| Liste chaînée simple                        | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)        |
+| Tableau, tableau dynamique, chaînes         | Fondamental   | Not started                                                       |
+| Liste doublement chaînée, circulaire, deque | Fondamental   | Not started                                                       |
+| File de priorité (tas min)                  | Intermédiaire | Visualized (lot 9 : traces, tests, dessinée en arbre, e2e tested) |
+| Tables de hachage (chaînage)                | Fondamental   | Visualized (lot 6 : traces + tests ; adressage ouvert non fait)   |
+| Ensembles, dictionnaires                    | Fondamental   | Not started                                                       |
+| Arbres binaires, ABR, AVL, rouge-noir, tas  | Intermédiaire | Not started                                                       |
+| Tries, B-arbres, B+ arbres                  | Avancé        | Not started                                                       |
+| Arbres de segments, Fenwick, Union-Find     | Avancé        | Not started                                                       |
+| Graphes (matrice et liste d'adjacence)      | Fondamental   | Partiel (grille, héritage 1.0.0)                                  |
 
 ## C. Tris
 

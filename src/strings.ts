@@ -15,6 +15,7 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     alg_queue: 'Circular queue',
     alg_list: 'Linked list',
     alg_hash: 'Hash table',
+    alg_pq: 'Priority queue (min-heap)',
     m_items: 'Items',
     d_stack:
       'Last in, first out. Push puts a value on top, pop takes the top value off. TOP always points at the newest value, and an empty stack has nothing to pop.',
@@ -24,6 +25,7 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
       'A chain of nodes, each pointing to the next. Inserting at the head is one step; finding or deleting walks from HEAD node by node.',
     d_hash:
       'Key mod capacity picks a bucket. Keys that land in the same bucket form a chain. When the table is more than 75 percent full, it doubles and every key is rehashed.',
+    d_pq: 'Insert puts a value at the end and sifts it up past larger parents. Extract removes the root, moves the last value there and sifts it down. The root is always the smallest value.',
     size: 'Array size',
     target: 'Value to find',
     newData: 'New data',
@@ -140,6 +142,7 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     alg_queue: 'File circulaire',
     alg_list: 'Liste chaînée',
     alg_hash: 'Table de hachage',
+    alg_pq: 'File de priorité (tas min)',
     m_items: 'Éléments',
     d_stack:
       'Dernier entré, premier sorti. Push pose une valeur au sommet, pop retire la valeur du sommet. TOP pointe toujours la valeur la plus récente ; une pile vide n’a rien à retirer.',
@@ -149,6 +152,7 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
       'Une chaîne de nœuds, chacun pointant vers le suivant. Insérer en tête prend une étape ; chercher ou supprimer parcourt les nœuds un par un depuis HEAD.',
     d_hash:
       'La clé modulo la capacité choisit un seau. Les clés qui tombent dans le même seau forment une chaîne. Au-delà de 75 % de remplissage, la table double et chaque clé est recalculée.',
+    d_pq: 'Insérer place la valeur en fin de tas puis la fait remonter devant les parents plus grands. Extraire retire la racine, déplace la dernière valeur à sa place puis la fait descendre. La racine est toujours la plus petite valeur.',
     size: 'Taille du tableau',
     target: 'Valeur à trouver',
     newData: 'Nouvelles données',

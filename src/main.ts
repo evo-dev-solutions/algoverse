@@ -32,6 +32,7 @@ const KIND: Record<string, Kind> = {
   queue: 'structure',
   list: 'structure',
   hash: 'structure',
+  pq: 'structure',
 };
 
 const SORT_ALGOS: Record<string, (input: readonly number[]) => Trace> = { ...SORTS, ...LINEAR_SORTS };
@@ -219,6 +220,33 @@ function drawStructure(
   }
 
   const items = step.items;
+  if (which === 'pq') {
+    const n = items.length;
+    if (n === 0) tag(w / 2, h / 2, 'empty');
+    const levels = Math.floor(Math.log2(Math.max(1, n))) + 1;
+    const gap = levels > 1 ? (h - 90) / (levels - 1) : 0;
+    const s = Math.min(40, (w / 2 ** (levels - 1)) * 0.6);
+    const at = (i: number): { x: number; y: number } => {
+      const level = Math.floor(Math.log2(i + 1));
+      const k = i - (2 ** level - 1);
+      return { x: ((k + 0.5) * w) / 2 ** level, y: 30 + level * gap };
+    };
+    ctx.strokeStyle = c.muted;
+    for (let i = 1; i < n; i++) {
+      const p = at((i - 1) >> 1);
+      const q = at(i);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(q.x, q.y);
+      ctx.stroke();
+    }
+    items.forEach((v, i) => {
+      const q = at(i);
+      box(q.x - s / 2, q.y - s / 2, s, s, String(v), step.active.includes(i));
+    });
+    return;
+  }
+
   if (which === 'stack') {
     const bw = Math.min(160, w * 0.3);
     const bh = 30;
