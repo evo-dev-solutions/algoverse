@@ -1,6 +1,6 @@
 import { UI_STRINGS } from './strings-ui';
 import { TRACE_STRINGS } from './trace-text';
-import { DP_STRINGS } from './strings-dp';
+import { CHAPTER_STRINGS } from './strings-chapters';
 
 const BASE: Record<'en' | 'fr', Record<string, string>> = {
   en: {
@@ -272,6 +272,6 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
 
 /** All interface text: the original strings plus the learning-interface strings in strings-ui.ts. */
 export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
-  en: { ...BASE.en, ...UI_STRINGS.en, ...DP_STRINGS.en, ...TRACE_STRINGS.en },
-  fr: { ...BASE.fr, ...UI_STRINGS.fr, ...DP_STRINGS.fr, ...TRACE_STRINGS.fr },
+  en: { ...BASE.en, ...UI_STRINGS.en, ...CHAPTER_STRINGS.en, ...TRACE_STRINGS.en },
+  fr: { ...BASE.fr, ...UI_STRINGS.fr, ...CHAPTER_STRINGS.fr, ...TRACE_STRINGS.fr },
 };

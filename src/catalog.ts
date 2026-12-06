@@ -3,7 +3,7 @@
 // that says what exists. Costs describe the code in this repository, not an idealised version; where the two
 // differ, a note says so.
 
-export type Category = 'search' | 'sort' | 'structure' | 'graph' | 'dp';
+export type Category = 'search' | 'sort' | 'structure' | 'graph' | 'dp' | 'backtrack';
 
 /** 1 beginner, 2 intermediate, 3 advanced. */
 export type Level = 1 | 2 | 3;
@@ -24,7 +24,7 @@ export interface Topic {
 }
 
 /** Categories in the order a learner meets them. */
-export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph', 'dp'];
+export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph', 'dp', 'backtrack'];
 
 const searchCost = (best: string, avg: string, worst: string): [string, string][] => [
   ['cx_best', best],
@@ -258,6 +258,18 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(n · W)'],
     ],
     note: 'note_knapsack',
+  },
+
+  // Backtracking: try, check, undo.
+  {
+    id: 'queens',
+    category: 'backtrack',
+    level: 2,
+    cost: [
+      ['cx_worst', 'O(n!)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_queens',
   },
 ];
 

@@ -1,7 +1,7 @@
-// Text for the dynamic-programming chapter: topic names, lessons, costs, legend and the word fields.
+// Text for the later chapters (dynamic programming, backtracking): topic names, lessons, costs, legends and fields.
 // Merged into DICTS in strings.ts, so the i18n tests check that English and French have the same keys.
 
-export const DP_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
+export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
   en: {
     g_dp: 'Dynamic programming',
     alg_lcs: 'Longest common subsequence',
@@ -31,6 +31,23 @@ export const DP_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_dp_pick: 'Part of the answer',
     wordA: 'First word',
     wordB: 'Second word',
+
+    g_backtrack: 'Backtracking',
+    alg_queens: 'N-Queens',
+    d_queens:
+      'Place n queens on an n × n board so that none can attack another: no two in the same row, column or diagonal. Go row by row and put each queen in the first safe column. When a row has no safe column left, take back the queen above and move it further right.',
+    use_queens: 'Puzzles and constraint problems where choices can be undone: sudoku, timetables, seating plans, mazes.',
+    avoid_queens:
+      'The search space is huge and you only need a good answer, not a perfect one: heuristics or local search get there faster.',
+    note_queens:
+      'n! bounds the layouts with one queen per row and column. Cutting a branch as soon as a queen is attacked keeps the real count far lower, but it still grows very fast with n.',
+    m_tries: 'Squares tried',
+    m_backs: 'Steps back',
+    legend_q_try: 'Square being tried',
+    legend_q_attack: 'Attacking queen',
+    legend_q_queen: 'Queen',
+    legend_q_solved: 'Solution',
+    boardSize: 'Board size',
   },
   fr: {
     g_dp: 'Programmation dynamique',
@@ -63,5 +80,23 @@ export const DP_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_dp_pick: 'Dans la réponse',
     wordA: 'Premier mot',
     wordB: 'Second mot',
+
+    g_backtrack: 'Retour sur trace',
+    alg_queens: 'N reines',
+    d_queens:
+      'Placer n reines sur un échiquier n × n sans qu’aucune ne puisse en attaquer une autre : jamais deux sur la même ligne, colonne ou diagonale. On avance ligne par ligne et on pose chaque reine dans la première colonne sûre. Quand une ligne n’a plus de colonne sûre, on reprend la reine du dessus et on la décale à droite.',
+    use_queens:
+      'Casse-têtes et problèmes de contraintes où l’on peut revenir sur un choix : sudoku, emplois du temps, plans de table, labyrinthes.',
+    avoid_queens:
+      'L’espace de recherche est immense et une bonne réponse suffit : des heuristiques ou une recherche locale y arrivent plus vite.',
+    note_queens:
+      'n! borne le nombre de dispositions avec une reine par ligne et par colonne. Couper une branche dès qu’une reine est attaquée réduit beaucoup le nombre réel, mais il grandit encore très vite avec n.',
+    m_tries: 'Cases essayées',
+    m_backs: 'Retours en arrière',
+    legend_q_try: 'Case essayée',
+    legend_q_attack: 'Reine qui attaque',
+    legend_q_queen: 'Reine',
+    legend_q_solved: 'Solution',
+    boardSize: 'Taille de l’échiquier',
   },
 };

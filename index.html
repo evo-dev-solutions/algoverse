@@ -111,6 +111,10 @@
               <li data-kinds="dp"><i class="sw sw-frontier"></i><span data-i18n="legend_dp_read"></span></li>
               <li data-kinds="dp"><i class="sw sw-trail"></i><span data-i18n="legend_dp_path"></span></li>
               <li data-kinds="dp"><i class="sw sw-settled"></i><span data-i18n="legend_dp_pick"></span></li>
+              <li data-kinds="backtrack"><i class="sw sw-active"></i><span data-i18n="legend_q_try"></span></li>
+              <li data-kinds="backtrack"><i class="sw sw-wall"></i><span data-i18n="legend_q_queen"></span></li>
+              <li data-kinds="backtrack"><i class="sw sw-bad"></i><span data-i18n="legend_q_attack"></span></li>
+              <li data-kinds="backtrack"><i class="sw sw-settled"></i><span data-i18n="legend_q_solved"></span></li>
             </ul>
             <p class="keys">
               <kbd data-i18n="k_space">Space</kbd> <span data-i18n="k_play"></span> · <kbd>←</kbd> <kbd>→</kbd>
@@ -134,7 +138,7 @@
           <h2 id="s-controls" data-i18n="controls"></h2>
           <div class="data-row">
             <label class="field" id="size-field">
-              <span><span data-i18n="size"></span> <output id="size-out"></output></span>
+              <span><span id="size-label" data-i18n="size"></span> <output id="size-out"></output></span>
               <input id="size" type="range" min="5" max="40" step="1" value="12" />
             </label>
             <label class="field" id="target-field">
