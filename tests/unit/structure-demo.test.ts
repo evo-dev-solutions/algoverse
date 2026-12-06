@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runDemo } from '../../src/structure-demo';
+import { demoCount, runDemo } from '../../src/structure-demo';
 
 const values = [12, 40, 7, 88, 31, 5, 64, 19];
 
 test('every scripted demo ends with a done step', () => {
-  for (const kind of ['stack', 'queue', 'list', 'hash', 'pq'] as const) {
+  for (const kind of ['stack', 'queue', 'list', 'hash', 'pq', 'open', 'bst'] as const) {
     const steps = runDemo(kind, values, 40);
     assert.ok(steps.length > 2, kind);
     assert.equal(steps.at(-1)?.action, 'done', kind);
@@ -43,7 +43,7 @@ test('hash demo keeps every key except the deleted one', () => {
 });
 
 test('a short data set still produces a valid run', () => {
-  for (const kind of ['stack', 'queue', 'list', 'hash', 'pq'] as const) {
+  for (const kind of ['stack', 'queue', 'list', 'hash', 'pq', 'open', 'bst'] as const) {
     assert.equal(runDemo(kind, [3, 1, 2, 4, 5], 9).at(-1)?.action, 'done', kind);
   }
 });
@@ -60,4 +60,43 @@ test('priority queue demo ends with a valid heap that holds the remaining values
   for (let i = 1; i < items.length; i++) {
     assert.ok((items[(i - 1) >> 1] ?? 0) <= (items[i] ?? 0), `heap order at ${i}`);
   }
+});
+
+test('open addressing demo collides, leaves a tombstone and still finds the key behind it', () => {
+  const steps = runDemo('open', values, 40);
+  // 12 and 20 share home slot 4 (mod 8); 40 goes to 0 and 7 to 7. Deleting 12 leaves a tombstone in slot 4.
+  assert.ok(
+    steps.some((s) => s.action === 'probe' && /collision/.test(s.message)),
+    'a collision is recorded',
+  );
+  assert.ok(
+    steps.some((s) => s.action === 'find' && s.message.includes('20')),
+    '20 is found past the tombstone',
+  );
+  const last = steps.at(-1);
+  assert.equal(last?.dead?.[4], true, 'slot 4 holds a tombstone');
+  assert.equal(last && demoCount('open', last), 3);
+  const live = (last?.items ?? []).filter((v, i) => v !== null && last?.dead?.[i] !== true);
+  assert.deepEqual(
+    [...live].sort((a, b) => (a ?? 0) - (b ?? 0)),
+    [7, 20, 40],
+  );
+});
+
+test('binary search tree demo replaces the deleted root with its in-order successor', () => {
+  const steps = runDemo('bst', values, 40);
+  // Inserts 12, 40, 7, 88, 31, 5, 64. Deleting the root 12 (two children) promotes its successor 31.
+  const last = steps.at(-1);
+  assert.equal(last?.tree?.value, 31);
+  const visits = steps.filter((s) => s.action === 'visit').map((s) => s.focus);
+  assert.deepEqual(visits, [5, 7, 31, 40, 64, 88], 'the in-order walk is sorted');
+  assert.equal(last && demoCount('bst', last), 6);
+});
+
+test('demoCount counts live values for every structure', () => {
+  assert.equal(demoCount('stack', runDemo('stack', values, 40).at(-1)!), 3);
+  assert.equal(demoCount('queue', runDemo('queue', values, 40).at(-1)!), 4);
+  assert.equal(demoCount('list', runDemo('list', values, 40).at(-1)!), 5);
+  assert.equal(demoCount('pq', runDemo('pq', values, 40).at(-1)!), 5);
+  assert.equal(demoCount('hash', runDemo('hash', values, 40).at(-1)!), 7);
 });

@@ -145,6 +145,8 @@ test('new sorts, searches and data structures play to their final step without e
     ['list', /Insert|Unlink|Found|not in the list/],
     ['hash', /bucket|rehashed|Done/],
     ['pq', /Insert|Extract|Peek/],
+    ['open', /slot|tombstone/],
+    ['bst', /Visit|root|Compare/],
   ];
   for (const [algo, done] of cases) {
     await page.selectOption('#algo', algo);
