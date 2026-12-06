@@ -1,0 +1,253 @@
+// The curriculum: every topic the interface offers, in learning order, with its category, level and costs.
+// The navigation, the lesson panel and the "next topic" button all read this list, so it is the single place
+// that says what exists. Costs describe the code in this repository, not an idealised version; where the two
+// differ, a note says so.
+
+export type Category = 'search' | 'sort' | 'structure' | 'graph';
+
+/** 1 beginner, 2 intermediate, 3 advanced. */
+export type Level = 1 | 2 | 3;
+
+export interface Topic {
+  id: string;
+  category: Category;
+  level: Level;
+  /**
+   * Cost table rows as [label, value]. A label starting with 'cx_' is a translation key (best case, space…);
+   * any other label is an operation name from the code (push, insert…) and is shown as code.
+   */
+  cost: [string, string][];
+  /** Sorts only: whether equal values keep their input order. */
+  stable?: boolean;
+  /** Translation key of a note shown under the cost table, when the costs need a caveat. */
+  note?: string;
+}
+
+/** Categories in the order a learner meets them. */
+export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph'];
+
+const searchCost = (best: string, avg: string, worst: string): [string, string][] => [
+  ['cx_best', best],
+  ['cx_avg', avg],
+  ['cx_worst', worst],
+  ['cx_space', 'O(1)'],
+];
+
+const sortCost = (best: string, avg: string, worst: string, space: string): [string, string][] => [
+  ['cx_best', best],
+  ['cx_avg', avg],
+  ['cx_worst', worst],
+  ['cx_space', space],
+];
+
+const HASH_OP = 'O(1) avg · O(n) worst';
+
+export const TOPICS: readonly Topic[] = [
+  // Searching: the gentlest start, one array and one question.
+  { id: 'linear', category: 'search', level: 1, cost: searchCost('O(1)', 'O(n)', 'O(n)') },
+  { id: 'binary', category: 'search', level: 1, cost: searchCost('O(1)', 'O(log n)', 'O(log n)') },
+  { id: 'jump', category: 'search', level: 2, cost: searchCost('O(1)', 'O(√n)', 'O(√n)') },
+  { id: 'exponential', category: 'search', level: 2, cost: searchCost('O(1)', 'O(log n)', 'O(log n)') },
+  {
+    id: 'interpolation',
+    category: 'search',
+    level: 2,
+    cost: searchCost('O(1)', 'O(log log n)', 'O(n)'),
+    note: 'note_interp',
+  },
+  { id: 'ternary', category: 'search', level: 2, cost: searchCost('O(1)', 'O(log n)', 'O(log n)'), note: 'note_ternary' },
+
+  // Sorting: from the simple quadratic sorts to divide and conquer, then the non-comparison sorts.
+  { id: 'bubble', category: 'sort', level: 1, cost: sortCost('O(n)', 'O(n²)', 'O(n²)', 'O(1)'), stable: true },
+  { id: 'selection', category: 'sort', level: 1, cost: sortCost('O(n²)', 'O(n²)', 'O(n²)', 'O(1)'), stable: false },
+  { id: 'insertion', category: 'sort', level: 1, cost: sortCost('O(n)', 'O(n²)', 'O(n²)', 'O(1)'), stable: true },
+  {
+    id: 'merge',
+    category: 'sort',
+    level: 2,
+    cost: sortCost('O(n log n)', 'O(n log n)', 'O(n log n)', 'O(n)'),
+    stable: true,
+  },
+  {
+    id: 'quick',
+    category: 'sort',
+    level: 2,
+    cost: sortCost('O(n log n)', 'O(n log n)', 'O(n²)', 'O(log n)'),
+    stable: false,
+    note: 'note_quick',
+  },
+  {
+    id: 'heap',
+    category: 'sort',
+    level: 2,
+    cost: sortCost('O(n log n)', 'O(n log n)', 'O(n log n)', 'O(1)'),
+    stable: false,
+  },
+  {
+    id: 'counting',
+    category: 'sort',
+    level: 2,
+    cost: sortCost('O(n + k)', 'O(n + k)', 'O(n + k)', 'O(n + k)'),
+    stable: true,
+    note: 'note_counting',
+  },
+  {
+    id: 'radix',
+    category: 'sort',
+    level: 3,
+    cost: sortCost('O(d·(n + 10))', 'O(d·(n + 10))', 'O(d·(n + 10))', 'O(n + 10)'),
+    stable: true,
+    note: 'note_radix',
+  },
+  {
+    id: 'bucket',
+    category: 'sort',
+    level: 3,
+    cost: sortCost('O(n + k)', 'O(n + k)', 'O(n²)', 'O(n + k)'),
+    stable: true,
+    note: 'note_bucket',
+  },
+
+  // Data structures: linear ones first, then hashing, heaps and trees.
+  {
+    id: 'stack',
+    category: 'structure',
+    level: 1,
+    cost: [
+      ['push', 'O(1)'],
+      ['pop', 'O(1)'],
+      ['peek', 'O(1)'],
+      ['cx_space', 'O(n)'],
+    ],
+  },
+  {
+    id: 'queue',
+    category: 'structure',
+    level: 1,
+    cost: [
+      ['enqueue', 'O(1)'],
+      ['dequeue', 'O(1)'],
+      ['cx_space', 'O(capacity)'],
+    ],
+    note: 'note_queue',
+  },
+  {
+    id: 'list',
+    category: 'structure',
+    level: 1,
+    cost: [
+      ['insertHead', 'O(1)'],
+      ['insertTail', 'O(n)'],
+      ['find', 'O(n)'],
+      ['delete', 'O(n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_list',
+  },
+  {
+    id: 'hash',
+    category: 'structure',
+    level: 2,
+    cost: [
+      ['set', HASH_OP],
+      ['has', HASH_OP],
+      ['delete', HASH_OP],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_hash',
+  },
+  {
+    id: 'open',
+    category: 'structure',
+    level: 2,
+    cost: [
+      ['set', HASH_OP],
+      ['has', HASH_OP],
+      ['delete', HASH_OP],
+      ['cx_space', 'O(capacity)'],
+    ],
+    note: 'note_open',
+  },
+  {
+    id: 'pq',
+    category: 'structure',
+    level: 2,
+    cost: [
+      ['insert', 'O(log n)'],
+      ['extractMin', 'O(log n)'],
+      ['peek', 'O(1)'],
+      ['cx_space', 'O(n)'],
+    ],
+  },
+  {
+    id: 'bst',
+    category: 'structure',
+    level: 2,
+    cost: [
+      ['insert', 'O(h)'],
+      ['has', 'O(h)'],
+      ['delete', 'O(h)'],
+      ['inorder', 'O(n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_bst',
+  },
+
+  // Graphs: traversal, then weighted shortest paths.
+  {
+    id: 'bfs',
+    category: 'graph',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(V + E)'],
+      ['cx_here', 'O(V² + E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_graph',
+  },
+  {
+    id: 'dfs',
+    category: 'graph',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(V + E)'],
+      ['cx_here', 'O(V² + E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_graph',
+  },
+  {
+    id: 'dijkstra',
+    category: 'graph',
+    level: 3,
+    cost: [
+      ['cx_time', 'O((V + E) log V)'],
+      ['cx_here', 'O(V² + E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_dijkstra',
+  },
+];
+
+const BY_ID = new Map(TOPICS.map((t) => [t.id, t]));
+
+export function topic(id: string): Topic | undefined {
+  return BY_ID.get(id);
+}
+
+/** The topic after this one in learning order, or undefined for the last one. */
+export function nextTopic(id: string): Topic | undefined {
+  const i = TOPICS.findIndex((t) => t.id === id);
+  return i === -1 ? undefined : TOPICS[i + 1];
+}
+
+/** Topics whose translated name or description contains every word of the query (case and accents ignored). */
+export function searchTopics(query: string, text: (t: Topic) => string): Topic[] {
+  const fold = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [...TOPICS];
+  return TOPICS.filter((t) => {
+    const hay = fold(text(t));
+    return words.every((w) => hay.includes(w));
+  });
+}

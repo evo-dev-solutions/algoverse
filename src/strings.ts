@@ -1,7 +1,9 @@
-export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
+import { UI_STRINGS } from './strings-ui';
+
+const BASE: Record<'en' | 'fr', Record<string, string>> = {
   en: {
     title: 'AlgoVerse',
-    tagline: 'Watch sorting, searching and shortest-path algorithms step by step, forwards and backwards.',
+    tagline: 'See how algorithms and data structures really work, one recorded step at a time.',
     notice: 'Pick an algorithm, press play or step through it. Every step is recorded, so you can go back as well.',
     langSwitch: 'FR',
     langLabel: 'Language',
@@ -128,12 +130,12 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     explain_none: 'The goal cannot be reached: walls block every route.',
     onboardTitle: 'Welcome to AlgoVerse',
     onboardBody:
-      'Choose an algorithm, then press play or step through it. Use Back to see an earlier step. The explanation under the picture says what happens at each step.',
+      'Pick a topic in the list, then press Play or step with the arrow keys. Drag the timeline to jump to any step. The caption under the picture says what happens, and the lesson panel explains when to use it and what it costs. Topics you play to the end get a tick.',
     onboardClose: 'Start',
   },
   fr: {
     title: 'AlgoVerse',
-    tagline: 'Regarde les algorithmes de tri, de recherche et de plus court chemin pas à pas, en avant comme en arrière.',
+    tagline: 'Vois comment fonctionnent vraiment les algorithmes et les structures de données, une étape enregistrée à la fois.',
     notice:
       'Choisis un algorithme, lance-le ou avance pas à pas. Chaque étape est enregistrée, tu peux donc aussi revenir en arrière.',
     langSwitch: 'EN',
@@ -261,7 +263,13 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     explain_none: 'Le but est inaccessible : des murs bloquent tous les chemins.',
     onboardTitle: 'Bienvenue dans AlgoVerse',
     onboardBody:
-      'Choisis un algorithme, puis lance-le ou avance pas à pas. Utilise Reculer pour revoir une étape précédente. L’explication sous le dessin dit ce qui se passe à chaque étape.',
+      'Choisis un sujet dans la liste, puis lance la lecture ou avance avec les flèches du clavier. Fais glisser la frise pour aller à n’importe quelle étape. La légende sous le dessin dit ce qui se passe, et la fiche explique quand l’utiliser et ce qu’il coûte. Les sujets joués jusqu’au bout reçoivent une coche.',
     onboardClose: 'Commencer',
   },
+};
+
+/** All interface text: the original strings plus the learning-interface strings in strings-ui.ts. */
+export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
+  en: { ...BASE.en, ...UI_STRINGS.en },
+  fr: { ...BASE.fr, ...UI_STRINGS.fr },
 };
