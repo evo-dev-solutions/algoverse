@@ -126,7 +126,7 @@ test('never requests anything from the network', async () => {
   await page.close();
 });
 
-test('new sorts and searches play to their final step without errors', async () => {
+test('new sorts, searches and data structures play to their final step without errors', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
   await page.selectOption('#speed', 'fast');
@@ -139,6 +139,12 @@ test('new sorts and searches play to their final step without errors', async () 
     ['exponential', /is here|not in the array/],
     ['ternary', /is here|not in the array/],
   ];
+  const structures: Array<[string, RegExp]> = [
+    ['stack', /Pop|Push|Peek/],
+    ['queue', /Enqueue|Dequeue|Overflow/],
+    ['list', /Insert|Unlink|Found|not in the list/],
+    ['hash', /bucket|rehashed|Done/],
+  ];
   for (const [algo, done] of cases) {
     await page.selectOption('#algo', algo);
     await page.click('#play');
@@ -148,6 +154,17 @@ test('new sorts and searches play to their final step without errors', async () 
     const match = /Step (\d+) of (\d+)/.exec(await stepText(page));
     assert.ok(match, `${algo} shows its step counter`);
     assert.equal(match[1], match[2], `${algo} stops on its last step`);
+  }
+  for (const [algo] of structures) {
+    await page.selectOption('#algo', algo);
+    await page.click('#play');
+    await page.waitForFunction(() => document.querySelector('#forward')?.hasAttribute('disabled') === true, null, {
+      timeout: 20000,
+    });
+    const match = /Step (\d+) of (\d+)/.exec(await stepText(page));
+    assert.ok(match, `${algo} shows its step counter`);
+    assert.equal(match[1], match[2], `${algo} stops on its last step`);
+    assert.ok((await page.textContent('#explain'))?.length, `${algo} explains its last step`);
   }
   assert.deepEqual(errors, []);
   await page.close();

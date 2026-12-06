@@ -10,6 +10,20 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     g_sort: 'Sorting',
     g_search: 'Searching',
     g_graph: 'Graph search',
+    g_struct: 'Data structures',
+    alg_stack: 'Stack',
+    alg_queue: 'Circular queue',
+    alg_list: 'Linked list',
+    alg_hash: 'Hash table',
+    m_items: 'Items',
+    d_stack:
+      'Last in, first out. Push puts a value on top, pop takes the top value off. TOP always points at the newest value, and an empty stack has nothing to pop.',
+    d_queue:
+      'First in, first out in a fixed ring of slots. When the last slot is used, REAR wraps back to the start, and the slots freed by dequeue are reused.',
+    d_list:
+      'A chain of nodes, each pointing to the next. Inserting at the head is one step; finding or deleting walks from HEAD node by node.',
+    d_hash:
+      'Key mod capacity picks a bucket. Keys that land in the same bucket form a chain. When the table is more than 75 percent full, it doubles and every key is rehashed.',
     size: 'Array size',
     target: 'Value to find',
     newData: 'New data',
@@ -121,6 +135,20 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     g_sort: 'Tri',
     g_search: 'Recherche',
     g_graph: 'Recherche dans un graphe',
+    g_struct: 'Structures de données',
+    alg_stack: 'Pile',
+    alg_queue: 'File circulaire',
+    alg_list: 'Liste chaînée',
+    alg_hash: 'Table de hachage',
+    m_items: 'Éléments',
+    d_stack:
+      'Dernier entré, premier sorti. Push pose une valeur au sommet, pop retire la valeur du sommet. TOP pointe toujours la valeur la plus récente ; une pile vide n’a rien à retirer.',
+    d_queue:
+      'Premier entré, premier sorti, dans un anneau de cases fixe. Quand la dernière case est utilisée, REAR revient au début, et les cases libérées par dequeue sont réutilisées.',
+    d_list:
+      'Une chaîne de nœuds, chacun pointant vers le suivant. Insérer en tête prend une étape ; chercher ou supprimer parcourt les nœuds un par un depuis HEAD.',
+    d_hash:
+      'La clé modulo la capacité choisit un seau. Les clés qui tombent dans le même seau forment une chaîne. Au-delà de 75 % de remplissage, la table double et chaque clé est recalculée.',
     size: 'Taille du tableau',
     target: 'Valeur à trouver',
     newData: 'Nouvelles données',
