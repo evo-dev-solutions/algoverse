@@ -1,0 +1,91 @@
+// Non-comparison sorts as traces. They never compare two values; they read each element (recorded as
+// a 'compare' step with one index, so the reads are counted) and place values by their digits or count.
+// Their traces use the shared Recorder: placement writes into positions of the array, so, as with merge sort,
+// a snapshot in the middle of a write pass is not a permutation. The final state is still checked by tests.
+import { Recorder, type Trace } from './sorting';
+
+/**
+ * Counting sort. Works for any integers; the range is offset by the minimum, so negatives are fine.
+ * Stable: equal values keep their order (they are equal integers, so only the trace shows the placement order).
+ */
+export function countingSort(input: readonly number[]): Trace {
+  const r = new Recorder(input);
+  const n = r.a.length;
+  if (n === 0) return { steps: r.finishSort(), result: -1 };
+
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const v = r.see(i);
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+
+  const k = max - min + 1;
+  const counts = new Array<number>(k).fill(0);
+  for (let i = 0; i < n; i++) counts[r.get(i) - min]!++;
+
+  // Prefix sums: counts[v] becomes the first output index for value v + min.
+  let total = 0;
+  for (let v = 0; v < k; v++) {
+    const c = counts[v] ?? 0;
+    counts[v] = total;
+    total += c;
+  }
+
+  const out = new Array<number>(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    const v = r.see(i);
+    const pos = counts[v - min] ?? 0;
+    out[pos] = v;
+    counts[v - min] = pos + 1;
+  }
+
+  for (let i = 0; i < n; i++) r.write(i, out[i] ?? 0);
+  return { steps: r.finishSort(), result: -1 };
+}
+
+/**
+ * Least-significant-digit radix sort in base 10. Only for non-negative integers.
+ * Each pass is a stable counting sort on one digit, so equal digits keep their order from the previous pass.
+ */
+export function radixSort(input: readonly number[]): Trace {
+  if (input.some((v) => v < 0 || !Number.isInteger(v))) {
+    throw new RangeError('radix sort takes non-negative integers');
+  }
+  const r = new Recorder(input);
+  const n = r.a.length;
+  if (n === 0) return { steps: r.finishSort(), result: -1 };
+
+  let max = 0;
+  for (let i = 0; i < n; i++) max = Math.max(max, r.see(i));
+
+  for (let exp = 1; Math.floor(max / exp) > 0; exp *= 10) {
+    const counts = new Array<number>(10).fill(0);
+    for (let i = 0; i < n; i++) counts[Math.floor(r.see(i) / exp) % 10]!++;
+
+    let total = 0;
+    for (let d = 0; d < 10; d++) {
+      const c = counts[d] ?? 0;
+      counts[d] = total;
+      total += c;
+    }
+
+    const out = new Array<number>(n).fill(0);
+    for (let i = 0; i < n; i++) {
+      const v = r.see(i);
+      const d = Math.floor(v / exp) % 10;
+      const pos = counts[d] ?? 0;
+      out[pos] = v;
+      counts[d] = pos + 1;
+    }
+
+    for (let i = 0; i < n; i++) r.write(i, out[i] ?? 0);
+  }
+  return { steps: r.finishSort(), result: -1 };
+}
+
+export const LINEAR_SORTS = {
+  counting: countingSort,
+  radix: radixSort,
+} as const;
