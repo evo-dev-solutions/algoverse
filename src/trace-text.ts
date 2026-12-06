@@ -1,4 +1,4 @@
-// Captions for the data-structure traces, in English and French. Each structure records a caption key and its
+// Captions for the data-structure and dynamic-programming traces, in English and French. Each structure records a caption key and its
 // values; the English text is also kept on the step (tests and logs read it), and the page shows the learner's
 // language. Templates use the same {name} placeholders as the rest of the interface.
 
@@ -83,6 +83,35 @@ const EN = {
   tr_b_succ: '{v} has two children: its in-order successor is {x}',
   tr_b_visit: 'Visit {v} (in order)',
   tr_b_done: 'Done: {n} keys, height {h}',
+
+  tr_dp_lcs_start: 'Cell (i, j) will hold the longest common subsequence of the first i letters of {a} and the first j of {b}',
+  tr_dp_lcs_base: 'Against an empty word nothing is shared: row 0 and column 0 are 0',
+  tr_dp_lcs_match: '{x} = {x}: one more than the cell up-left, {v}',
+  tr_dp_lcs_skip: '{x} ≠ {y}: keep the larger of the cells above and to the left, {v}',
+  tr_dp_lcs_take: '{x} is shared: it joins the answer, step up-left',
+  tr_dp_lcs_up: 'No match here and the value came from above: step up',
+  tr_dp_lcs_left: 'No match here and the value came from the left: step left',
+  tr_dp_lcs_done: 'Longest common subsequence: {s}, {n} letter(s)',
+  tr_dp_lcs_none: 'No letter in common: the longest common subsequence is empty',
+
+  tr_dp_ed_start: 'Cell (i, j) will hold the fewest edits that turn the first i letters of {a} into the first j of {b}',
+  tr_dp_ed_base: 'To or from an empty word, one edit per letter: row 0 and column 0 count up',
+  tr_dp_ed_same: '{x} = {x}: nothing to change, copy the cell up-left, {v}',
+  tr_dp_ed_diff: '{x} ≠ {y}: 1 + the smallest of replace {r}, delete {d}, insert {i}, so {v}',
+  tr_dp_ed_keep: 'Keep {x} and step up-left',
+  tr_dp_ed_replace: 'Replace {x} with {y} and step up-left',
+  tr_dp_ed_delete: 'Delete {x} and step up',
+  tr_dp_ed_insert: 'Insert {y} and step left',
+  tr_dp_ed_done: 'Edit distance {n}: that many edits turn {a} into {b}',
+
+  tr_dp_ks_start: '{n} items, a bag of capacity {cap}. Cell (i, c) will hold the best value from the first i items with room c',
+  tr_dp_ks_base: 'No item or no room: row 0 and column 0 are worth 0',
+  tr_dp_ks_nofit: 'Item {i} weighs {w}, more than {c}: copy the value above, {v}',
+  tr_dp_ks_best: 'Item {i}: leave it for {skip} or take it for {take}, keep {v}',
+  tr_dp_ks_take: 'The value differs from the row above: item {i} is in the bag',
+  tr_dp_ks_skip: 'Same value as the row above: item {i} stays out',
+  tr_dp_ks_done: 'Best value {v}, with item(s) {items}',
+  tr_dp_ks_empty: 'Nothing fits: the best value is 0',
 } as const;
 
 export type TraceKey = keyof typeof EN;
@@ -166,6 +195,38 @@ const FR: Record<TraceKey, string> = {
   tr_b_succ: '{v} a deux enfants : son successeur dans l’ordre croissant est {x}',
   tr_b_visit: 'Visiter {v} (parcours dans l’ordre)',
   tr_b_done: 'Terminé : {n} clés, hauteur {h}',
+
+  tr_dp_lcs_start:
+    'La case (i, j) contiendra la plus longue sous-suite commune aux i premières lettres de {a} et aux j premières de {b}',
+  tr_dp_lcs_base: 'Face à un mot vide, rien n’est commun : la ligne 0 et la colonne 0 valent 0',
+  tr_dp_lcs_match: '{x} = {x} : un de plus que la case en haut à gauche, {v}',
+  tr_dp_lcs_skip: '{x} ≠ {y} : on garde la plus grande des cases du dessus et de gauche, {v}',
+  tr_dp_lcs_take: '{x} est commun : il entre dans la réponse, on remonte en diagonale',
+  tr_dp_lcs_up: 'Pas de correspondance et la valeur vient du dessus : on monte',
+  tr_dp_lcs_left: 'Pas de correspondance et la valeur vient de la gauche : on va à gauche',
+  tr_dp_lcs_done: 'Plus longue sous-suite commune : {s}, {n} lettre(s)',
+  tr_dp_lcs_none: 'Aucune lettre commune : la plus longue sous-suite commune est vide',
+
+  tr_dp_ed_start:
+    'La case (i, j) contiendra le moins de modifications pour changer les i premières lettres de {a} en les j premières de {b}',
+  tr_dp_ed_base: 'Vers ou depuis un mot vide, une modification par lettre : la ligne 0 et la colonne 0 comptent',
+  tr_dp_ed_same: '{x} = {x} : rien à changer, on recopie la case en haut à gauche, {v}',
+  tr_dp_ed_diff: '{x} ≠ {y} : 1 + le plus petit de remplacer {r}, supprimer {d}, insérer {i}, donc {v}',
+  tr_dp_ed_keep: 'On garde {x} et on remonte en diagonale',
+  tr_dp_ed_replace: 'On remplace {x} par {y} et on remonte en diagonale',
+  tr_dp_ed_delete: 'On supprime {x} et on monte',
+  tr_dp_ed_insert: 'On insère {y} et on va à gauche',
+  tr_dp_ed_done: 'Distance d’édition {n} : autant de modifications changent {a} en {b}',
+
+  tr_dp_ks_start:
+    '{n} objets, un sac de capacité {cap}. La case (i, c) contiendra la meilleure valeur avec les i premiers objets et une place c',
+  tr_dp_ks_base: 'Aucun objet ou aucune place : la ligne 0 et la colonne 0 valent 0',
+  tr_dp_ks_nofit: 'L’objet {i} pèse {w}, plus que {c} : on recopie la valeur du dessus, {v}',
+  tr_dp_ks_best: 'Objet {i} : le laisser donne {skip}, le prendre donne {take}, on garde {v}',
+  tr_dp_ks_take: 'La valeur diffère de la ligne du dessus : l’objet {i} est dans le sac',
+  tr_dp_ks_skip: 'Même valeur que la ligne du dessus : l’objet {i} reste dehors',
+  tr_dp_ks_done: 'Meilleure valeur {v}, avec le ou les objets {items}',
+  tr_dp_ks_empty: 'Rien ne rentre : la meilleure valeur est 0',
 };
 
 export const TRACE_STRINGS: { en: Record<TraceKey, string>; fr: Record<TraceKey, string> } = { en: EN, fr: FR };
