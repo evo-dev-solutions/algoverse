@@ -1,24 +1,67 @@
-/* AlgoVerse design system. The canvas reads --fg, --muted, --accent, --ok, --line, --card and --bg at draw time,
-   so a theme change only needs a redraw. */
+/* AlgoVerse design system. The canvas reads --fg, --muted, --accent, --ok, --line, --card, --bg, --bar and the
+   two font stacks at draw time, so a theme change only needs a redraw.
+   Type: Atkinson Hyperlegible Next and Mono (Braille Institute, SIL OFL 1.1, self-hosted in fonts/). Designed so
+   that look-alike characters (O and 0, l and 1, I) stay distinct: the right voice for a page about reading values. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('fonts/atkinson-hyperlegible-next-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('fonts/atkinson-hyperlegible-next-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('fonts/atkinson-hyperlegible-mono-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('fonts/atkinson-hyperlegible-mono-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 :root {
   --bg: #f4f5fa;
   --card: #ffffff;
   --stage: #f8f9fd;
   --fg: #11142a;
-  --muted: #5a6178;
+  --muted: #565d73;
   --line: #e1e4ee;
-  --accent: #6d4aff;
-  --accent-soft: #efeaff;
-  --ok: #138a43;
-  --warn: #b45309;
-  --bad: #c42b2b;
-  --lvl1: #138a43;
-  --lvl2: #b45309;
-  --lvl3: #c42b2b;
+  --accent: #5a3ee6;
+  --accent-soft: #eeeaff;
+  --ok: #0d7a3b;
+  --warn: #a14a05;
+  --bad: #b42318;
+  --lvl1: #0d7a3b;
+  --lvl2: #a14a05;
+  --lvl3: #b42318;
+  --bar: #b3b9cd;
   --shadow: 0 1px 2px rgb(17 20 42 / 6%), 0 8px 24px -12px rgb(17 20 42 / 18%);
   --radius: 14px;
-  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
@@ -28,8 +71,9 @@
   --fg: #e8eaf4;
   --muted: #9aa2b9;
   --line: #262c3e;
-  --accent: #8b6dff;
+  --accent: #9d86ff;
   --accent-soft: #221b45;
+  --bar: #3d4562;
   --ok: #4ade80;
   --warn: #fbbf24;
   --bad: #f87171;
@@ -68,7 +112,7 @@ html {
 }
 body {
   margin: 0;
-  font: 15px/1.55 var(--font);
+  font: 16px/1.55 var(--font);
   background: var(--bg);
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
@@ -84,18 +128,35 @@ h2 {
   font-weight: 650;
 }
 h3 {
-  font-size: 0.82rem;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  margin: 1rem 0 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  margin: 1.15rem 0 0.25rem;
+}
+h1,
+h2 {
+  text-wrap: balance;
 }
 p {
   margin: 0;
+  text-wrap: pretty;
 }
 a {
   color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+/* Browser surfaces carry the palette too. */
+::selection {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+html {
+  scrollbar-color: color-mix(in srgb, var(--muted) 40%, transparent) transparent;
+}
+input {
+  caret-color: var(--accent);
 }
 svg {
   width: 1.15rem;
@@ -282,6 +343,7 @@ input[type='range'] {
   max-height: calc(100vh - 5.4rem);
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 /* Curriculum navigation */
@@ -320,18 +382,17 @@ input[type='range'] {
   height: 100%;
   width: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent), var(--ok));
-  transition: width 0.4s ease;
+  background: var(--accent);
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .nav input[type='search'] {
   width: 100%;
 }
 .nav-group h2 {
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  font-weight: 700;
   color: var(--muted);
-  margin: 0.3rem 0 0.35rem 0.55rem;
+  margin: 0.4rem 0 0.3rem 0.6rem;
 }
 .nav-group ul {
   list-style: none;
@@ -358,8 +419,7 @@ input[type='range'] {
 .topic-btn[aria-current='page'] {
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 650;
-  box-shadow: inset 3px 0 0 var(--accent);
+  font-weight: 700;
 }
 .topic-name {
   flex: 1;
@@ -388,23 +448,22 @@ input[type='range'] {
 /* Visualisation workspace */
 .topic-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
   margin-bottom: 0.9rem;
 }
-.crumb {
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
 .topic-head h1 {
-  font-size: 1.55rem;
-  font-weight: 750;
-  letter-spacing: -0.015em;
-  margin-top: 0.1rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 .badge {
   flex: none;
@@ -465,7 +524,7 @@ input[type='range'] {
   background: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 .sw-visited {
-  background: color-mix(in srgb, var(--muted) 30%, transparent);
+  background: var(--bar);
 }
 .sw-path {
   background: var(--ok);
@@ -485,7 +544,7 @@ input[type='range'] {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  margin-top: 1rem;
+  margin-top: 0.6rem;
   flex-wrap: wrap;
 }
 .play {
@@ -504,35 +563,47 @@ input[type='range'] {
   margin: 0 0.4rem;
 }
 .stepcount {
-  font-family: var(--mono);
-  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
   color: var(--muted);
   min-width: 8.5rem;
   text-align: right;
 }
 .caption {
-  margin-top: 1rem;
-  padding: 0.8rem 1rem;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  border-left: 4px solid var(--accent);
-}
-.caption-title {
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent);
+  margin-top: 0.9rem;
 }
 #explain {
-  margin-top: 0.2rem;
-  font-size: 1.05rem;
-  font-weight: 500;
-  min-height: 1.6em;
+  font-size: 1.18rem;
+  font-weight: 600;
+  line-height: 1.45;
+  min-height: 1.45em;
+  max-width: 62ch;
+}
+.stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+.stage-foot .legend {
+  margin: 0;
 }
 .keys {
-  margin-top: 0.7rem;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+}
+.keys kbd {
+  font: 600 0.78rem var(--mono);
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--fg);
 }
 
 /* Data and measures */
@@ -563,26 +634,31 @@ input[type='range'] {
   width: 7rem;
 }
 .readouts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 0.6rem;
-  margin: 1rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 0;
+  margin: 1.1rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
 }
 .readouts > div {
-  background: var(--stage);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0.5rem 0.75rem;
+  padding-right: 1.4rem;
+  margin-right: 1.4rem;
+  border-right: 1px solid var(--line);
+}
+.readouts > div:last-child {
+  border-right: 0;
 }
 .readouts dt {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.85rem;
 }
 .readouts dd {
-  margin: 0;
+  margin: 0.1rem 0 0;
   font-family: var(--mono);
-  font-size: 1.15rem;
-  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.3rem;
+  font-weight: 600;
 }
 
 /* Lesson panel */
@@ -594,10 +670,10 @@ input[type='range'] {
 #avoid-text {
   color: var(--fg);
 }
-h3.use {
+h3.use svg {
   color: var(--ok);
 }
-h3.avoid {
+h3.avoid svg {
   color: var(--warn);
 }
 .cost {
@@ -618,9 +694,10 @@ h3.avoid {
   padding-right: 0.8rem;
 }
 .cost td {
-  font-weight: 650;
+  font-weight: 700;
   text-align: right;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .cost code {
   font-family: var(--mono);
@@ -636,11 +713,18 @@ h3.avoid {
   width: 100%;
   min-height: 3rem;
   justify-content: space-between;
-  background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--ok)));
+  background: var(--accent);
   color: #fff;
   border: 0;
-  font-weight: 650;
-  box-shadow: var(--shadow);
+  font-weight: 700;
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+  transition:
+    background 0.15s,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.next:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, #000);
+  transform: translateY(-1px);
 }
 .next:disabled {
   background: var(--card);
@@ -758,6 +842,11 @@ dialog p {
   }
   .stepcount {
     min-width: 0;
+  }
+  /* Captions wrap on phones: two lines reserved so the controls below do not jump from step to step. */
+  #explain {
+    font-size: 1.06rem;
+    min-height: 2.9em;
   }
   .keys {
     display: none;
