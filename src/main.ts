@@ -5,8 +5,9 @@ import { LINEAR_SORTS } from './sorting-linear';
 import { ADVANCED_SEARCHES } from './search-advanced';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
 import { randomArray } from './rng';
+import { runDemo, type DemoKind, type DemoStep } from './structure-demo';
 
-type Kind = 'sort' | 'search' | 'graph';
+type Kind = 'sort' | 'search' | 'graph' | 'structure';
 
 const KIND: Record<string, Kind> = {
   bubble: 'sort',
@@ -27,6 +28,10 @@ const KIND: Record<string, Kind> = {
   bfs: 'graph',
   dfs: 'graph',
   dijkstra: 'graph',
+  stack: 'structure',
+  queue: 'structure',
+  list: 'structure',
+  hash: 'structure',
 };
 
 const SORT_ALGOS: Record<string, (input: readonly number[]) => Trace> = { ...SORTS, ...LINEAR_SORTS };
@@ -55,12 +60,17 @@ let target = 0;
 let grid: Grid = makeGrid(GRID_W, GRID_H, seed);
 let arrayTrace: Trace = SORTS.bubble(values);
 let graphTrace: GraphTrace = GRAPHS.bfs(grid);
+let demoSteps: DemoStep[] = runDemo('stack', values, target);
 let index = 0;
 let timer: ReturnType<typeof setInterval> | undefined;
 let interval = SPEEDS['normal'] ?? 400;
 
 const kind = (): Kind => KIND[algo] ?? 'sort';
-const totalSteps = (): number => (kind() === 'graph' ? graphTrace.steps.length : arrayTrace.steps.length);
+const totalSteps = (): number => {
+  if (kind() === 'graph') return graphTrace.steps.length;
+  if (kind() === 'structure') return demoSteps.length;
+  return arrayTrace.steps.length;
+};
 
 function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'line' | 'card' | 'bg', string> {
   const css = getComputedStyle(document.documentElement);
@@ -170,6 +180,94 @@ function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number, step: Gra
   ctx.fillText('G', ox + cell * grid.w - 6, oy + cell * grid.h - cell * 0.5);
 }
 
+/** Draws one step of a scripted structure run. Pointer labels show TOP, FRONT, REAR or HEAD. */
+function drawStructure(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: DemoStep,
+  which: DemoKind,
+  c: ReturnType<typeof colors>,
+): void {
+  ctx.font = '13px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const box = (x: number, y: number, bw: number, bh: number, label: string, lit: boolean): void => {
+    ctx.fillStyle = lit ? c.accent : c.card;
+    ctx.strokeStyle = c.line;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(x, y, bw, bh);
+    ctx.strokeRect(x, y, bw, bh);
+    ctx.fillStyle = lit ? c.bg : c.fg;
+    ctx.fillText(label, x + bw / 2, y + bh / 2);
+  };
+  const tag = (x: number, y: number, text: string): void => {
+    ctx.fillStyle = c.muted;
+    ctx.fillText(text, x, y);
+  };
+
+  if (which === 'hash' && step.buckets) {
+    const n = step.buckets.length;
+    const colW = w / n;
+    step.buckets.forEach((chain, b) => {
+      const x = b * colW + colW * 0.12;
+      const bw = colW * 0.76;
+      box(x, 8, bw, 20, String(b), b === step.bucket);
+      chain.forEach((key, k) => box(x, 36 + k * 30, bw, 24, String(key), b === step.bucket));
+    });
+    return;
+  }
+
+  const items = step.items;
+  if (which === 'stack') {
+    const bw = Math.min(160, w * 0.3);
+    const bh = 30;
+    const x = w / 2 - bw / 2;
+    if (items.length === 0) tag(w / 2, h / 2, 'empty');
+    items.forEach((v, i) => {
+      const y = h - 16 - (i + 1) * (bh + 4);
+      box(x, y, bw, bh, v === null ? '' : String(v), step.active.includes(i));
+      if (step.pointers.TOP === i) tag(x + bw + 34, y + bh / 2, 'TOP ←');
+    });
+    return;
+  }
+
+  if (which === 'queue') {
+    const n = items.length;
+    const sw = Math.min(90, (w - 20) / Math.max(1, n));
+    const x0 = w / 2 - (sw * n) / 2;
+    const y = h / 2 - 20;
+    items.forEach((v, i) => {
+      const x = x0 + i * sw;
+      box(x, y, sw - 4, 40, v === null ? '' : String(v), step.active.includes(i));
+      tag(x + (sw - 4) / 2, y - 14, String(i));
+      if (step.pointers.FRONT === i) tag(x + (sw - 4) / 2, y + 60, 'FRONT ↑');
+      if (step.pointers.REAR === i) tag(x + (sw - 4) / 2, y + 76, 'REAR ↑');
+    });
+    return;
+  }
+
+  // Linked list: nodes in a row with arrows between them.
+  const n = items.length;
+  const nw = Math.min(80, (w - 80) / Math.max(1, n));
+  const x0 = w / 2 - (nw * n) / 2 + 20;
+  const y = h / 2 - 20;
+  if (n === 0) tag(w / 2, h / 2, 'empty');
+  items.forEach((v, i) => {
+    const x = x0 + i * nw;
+    if (i < n - 1) {
+      ctx.strokeStyle = c.muted;
+      ctx.beginPath();
+      ctx.moveTo(x + nw - 14, y + 20);
+      ctx.lineTo(x + nw + 2, y + 20);
+      ctx.stroke();
+    }
+    box(x, y, nw - 18, 40, v === null ? '' : String(v), step.active.includes(i));
+  });
+  const head = step.pointers.HEAD;
+  if (head !== undefined && head >= 0) tag(x0 + head * nw + (nw - 18) / 2, y - 16, 'HEAD ↓');
+}
+
 function explainKey(): string {
   const step = kind() === 'graph' ? graphTrace.steps[index] : arrayTrace.steps[index];
   const action = step?.action ?? 'start';
@@ -206,7 +304,10 @@ function renderMeasures(): void {
   };
   const total = totalSteps();
   add(t('m_step'), t('stepOf', { n: index + 1, total }));
-  if (kind() === 'graph') {
+  if (kind() === 'structure') {
+    const step = demoSteps[index];
+    add(t('m_items'), String(step?.buckets ? step.buckets.flat().length : (step?.items.filter((v) => v !== null).length ?? 0)));
+  } else if (kind() === 'graph') {
     add(t('m_visits'), String(graphTrace.visits));
     add(t('m_cost'), graphTrace.cost === null ? t('none') : String(graphTrace.cost));
     add(t('m_length'), graphTrace.path.length > 0 ? String(graphTrace.path.length - 1) : t('none'));
@@ -225,13 +326,17 @@ function render(): void {
     if (kind() === 'graph') {
       const step = graphTrace.steps[index];
       if (step) drawGrid(ctx, w, h, step, c);
+    } else if (kind() === 'structure') {
+      const step = demoSteps[index];
+      if (step) drawStructure(ctx, w, h, step, algo as DemoKind, c);
     } else {
       const step = arrayTrace.steps[index];
       if (step) drawBars(ctx, w, h, step, c);
     }
   }
   renderMeasures();
-  $('explain').textContent = t(explainKey());
+  const current = demoSteps[index];
+  $('explain').textContent = kind() === 'structure' ? (current?.message ?? '') : t(explainKey());
   $('back').toggleAttribute('disabled', index === 0);
   $('forward').toggleAttribute('disabled', index >= totalSteps() - 1);
   $('play').textContent = t(timer ? 'pause' : 'play');
@@ -263,6 +368,8 @@ function build(): void {
     arrayTrace = (SORT_ALGOS[algo] ?? SORTS.bubble)(values);
   } else if (kind() === 'search') {
     arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(sorted, target);
+  } else if (kind() === 'structure') {
+    demoSteps = runDemo(algo as DemoKind, values, target);
   } else {
     graphTrace = GRAPHS[algo as keyof typeof GRAPHS](grid);
   }
@@ -277,8 +384,9 @@ function renderAbout(): void {
 
 function syncControls(): void {
   $input('size').disabled = kind() === 'graph';
-  $input('target').disabled = kind() !== 'search';
-  $('target-field').hidden = kind() !== 'search';
+  const usesTarget = kind() === 'search' || kind() === 'structure';
+  $input('target').disabled = !usesTarget;
+  $('target-field').hidden = !usesTarget;
   $input('target').value = String(target);
   $input('size').value = String(size);
   $('size-out').textContent = kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : String(size);
