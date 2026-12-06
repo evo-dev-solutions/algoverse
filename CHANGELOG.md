@@ -9,6 +9,8 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 - Counting, radix and bucket sort (`src/sorting-linear.ts`), all in the sorting menu.
 - Chained hash table with traces, collisions and resizing (`src/hashtable.ts`).
 - Min-heap priority queue with traces (`src/priority-queue.ts`), drawn as a tree in the data structures menu.
+- Open-addressing hash table with linear probing and tombstones (`src/hashtable-open.ts`), tested against a native Set; not yet drawn.
+- Binary search tree with traced insert, search, delete (all three cases) and in-order traversal (`src/bst.ts`); not yet drawn.
 - Data structures menu: stack, circular queue, linked list and hash table are drawn on the canvas from scripted runs (`src/structure-demo.ts`).
 - Mission tracking documents: `PROJECT_PROGRESS.md`, `ROADMAP.md`, `CURRICULUM.md`, `DECISIONS.md`.
 

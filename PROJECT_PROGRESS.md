@@ -27,6 +27,9 @@ Branche `feat/curriculum-expansion`, poussée sur `origin`. PR ouverte : https:/
 
 | Commit    | Message                                                                      | Push   |
 | --------- | ---------------------------------------------------------------------------- | ------ |
+| `43f5a20` | feat(trees): add traced binary search tree                                   | poussé |
+| `b051950` | feat(hashing): add traced open-addressing hash table                         | poussé |
+| `f59db7b` | feat(heap): draw the min-heap priority queue as a tree                       | poussé |
 | `b8f13ec` | feat(heap): add traced min-heap priority queue                               | poussé |
 | `b612d7b` | feat(structures): draw stack, circular queue, linked list and hash table     | poussé |
 | `5f1f192` | feat(hashing): add traced chained hash table                                 | poussé |
