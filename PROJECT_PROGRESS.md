@@ -4,19 +4,19 @@
 
 - **Mission** : transformer AlgoVerse (1.0.0) en plateforme complète d'apprentissage des algorithmes et structures de données (voir `GOAL.md` dans le dossier personnel, et `ROADMAP.md`).
 - **Mission start time** : 2026-12-06 20:18 (heure de Paris, date de `GOAL.md`).
-- **Last update** : 2026-12-06 22:11.
-- **Elapsed execution time** : environ 2 h (20:18 → 22:11). Le minimum de 12 h du GOAL n'est pas atteint.
-- **Overall completion estimate** : environ 28 % de la mission complète. Le socle (traces, interface, système d'apprentissage, tests) est en place ; la plupart des chapitres du programme restent à écrire.
+- **Last update** : 2026-12-06 22:18.
+- **Elapsed execution time** : environ 2 h (20:18 → 22:18). Le minimum de 12 h du GOAL n'est pas atteint.
+- **Overall completion estimate** : environ 31 % de la mission complète. Le socle (traces, interface, système d'apprentissage, tests) est en place ; la plupart des chapitres du programme restent à écrire.
 - **Current development phase** : expérience d'apprentissage (phase 7) et chapitres structures, recherches, tris (phases 5 et 6).
 - **Cycle de livraison** : toutes les 2 heures, fusion de la PR dans `main`, nouvelle PR, publication sur GitHub Pages (`DECISIONS.md`, D6 et D10). En ligne : https://evo-dev-solutions.github.io/algoverse/.
 
 ## Completed work
 
-- 30 sujets jouables pas à pas, en français et en anglais :
+- 33 sujets jouables pas à pas, en français et en anglais :
   - **Recherche** : linéaire, dichotomique, par saut, exponentielle, par interpolation, ternaire.
   - **Tri** : bulles, sélection, insertion, fusion, rapide, tas, comptage, radix, seau.
   - **Structures** : pile, file circulaire, liste chaînée, table de hachage (chaînage), table à adressage ouvert, file de priorité (tas min), arbre binaire de recherche.
-  - **Graphes** : parcours en largeur, en profondeur, Dijkstra.
+  - **Graphes** : parcours en largeur, en profondeur, Dijkstra ; tri topologique, Kruskal (union-find), Prim sur un graphe dessiné.
   - **Retour arrière** : N reines, de 4 × 4 à 8 × 8.
   - **Chaînes** : Knuth–Morris–Pratt (table des préfixes, glissements).
   - **Programmation dynamique** : plus longue sous-suite commune, distance d'édition, sac à dos 0/1 (tableaux tracés, retour en arrière).
@@ -36,10 +36,13 @@
 ## Recent Git activity
 
 - PR #1 (`feat/curriculum-expansion`) fusionnée dans `main` le 2026-12-06 à 21:31 (commit de fusion `ccffe90`).
-- Branche en cours : `feat/design-pass` (PR #2), passe de design et suite du programme.
+- PR #2 (`feat/design-pass`) fusionnée dans `main` le 2026-12-06 à 21:45 (commit de fusion `137756f`).
+- Branche en cours : `feat/dp-chapter` (PR #3) : programmation dynamique, retour arrière, chaînes, graphes dessinés.
 
 | Commit    | Message                                                                      |
 | --------- | ---------------------------------------------------------------------------- |
+| `d89791d` | feat(graphs): topological sort, Kruskal and Prim on a drawn graph            |
+| `b5cddc4` | feat(strings): Knuth-Morris-Pratt with its prefix table                      |
 | `e142085` | feat(backtracking): N-Queens on a drawn board                                |
 | `4a7dc12` | feat(dp): draw the tables and add the dynamic programming chapter            |
 | `74ad2a0` | feat(dp): traced tables for LCS, edit distance and 0/1 knapsack              |
@@ -70,6 +73,7 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 | Tris linéaires (comptage, radix, seau)                                   | Visualized, Tested, Documented |
 | Recherches (linéaire, binaire, saut, exponentielle, interpolation, ter.) | Visualized, Tested, Documented |
 | Graphes (largeur, profondeur, Dijkstra sur grille)                       | Visualized, Tested, Documented |
+| Graphes (tri topologique, Kruskal, Prim)                                 | Visualized, Tested, Documented |
 | Pile, file circulaire, liste chaînée                                     | Visualized, Tested, Documented |
 | Tables de hachage (chaînage, adressage ouvert)                           | Visualized, Tested, Documented |
 | File de priorité (tas min), arbre binaire de recherche                   | Visualized, Tested, Documented |
@@ -83,8 +87,8 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 
 ## Testing
 
-- Unitaires (`npm test`) : 119 / 119 passent.
-- End-to-end (`npm run test:e2e`) : 20 / 20 passent. Ils couvrent la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, le quiz, et chacun des 30 sujets joué jusqu'à sa dernière étape sans erreur console.
+- Unitaires (`npm test`) : 123 / 123 passent.
+- End-to-end (`npm run test:e2e`) : 21 / 21 passent. Ils couvrent la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, le quiz, et chacun des 33 sujets joué jusqu'à sa dernière étape sans erreur console.
 - Typecheck, lint, build, `prettier --check` : passent.
 - Bugs corrigés dans ce lot : bouton Lecture resté sur « Pause » un temps après la dernière étape ; tiroir fermé encore atteignable au clavier.
 

@@ -30,6 +30,10 @@ The interface merges these registries with the original ones (`SORT_ALGOS`, `SEA
 
 `src/text-search.ts` records `KmpStep` values: the phase (prefix table or search), the table so far, the positions compared in the text and the pattern, where the pattern sits under the text, the outcome of the comparison and the matches found. It also counts what the plain search would compare on the same input, so the page can say when KMP is worth it. `drawText` in `src/main.ts` draws the rows.
 
+## Graphs on nodes and edges
+
+`src/network.ts` generates a connected graph on seven fixed places (a random spanning tree of non-crossing candidate edges, plus more at random) and records `NetStep` values: a state per node and per edge, a label per node, the output so far and the total weight. A directed version points every edge along a random order, so it has no cycle. The catalog marks these topics with `view: 'network'`, so they sit in the graph category but use `drawNetwork`.
+
 ## Quiz
 
 `src/quiz.ts` builds "predict the next step" questions from an array trace: it asks on a comparison, and the answer is the action of the step that really follows. The choices are the actions that ever follow a comparison in that trace, so the quiz cannot disagree with the animation.
@@ -51,6 +55,8 @@ The interface merges these registries with the original ones (`SORT_ALGOS`, `SEA
 | 0/1 knapsack                                     | every subset of items; the chosen items fit and add up to the answer                                                                                              |
 | N-Queens                                         | the first safe permutation in column order; placed queens never attack; every conflict is real                                                                    |
 | Knuth–Morris–Pratt                               | the plain search over 300 random cases (overlaps included); the prefix table against its definition; the text index never moves back; at most 2n + 2m comparisons |
+| Kruskal, Prim                                    | a brute-force minimum spanning tree over every set of V − 1 edges, on 60 graphs; kept edges span without a loop; every skipped edge joins one group               |
+| Topological sort                                 | every node once, and each edge points forward in the order, on 60 graphs                                                                                          |
 
 ## Interface
 
