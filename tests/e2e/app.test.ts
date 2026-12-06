@@ -125,3 +125,29 @@ test('never requests anything from the network', async () => {
   assert.deepEqual(external, []);
   await page.close();
 });
+
+test('new sorts and searches play to their final step without errors', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await page.selectOption('#speed', 'fast');
+  const cases: Array<[string, RegExp]> = [
+    ['counting', /in place/],
+    ['radix', /in place/],
+    ['jump', /is here|not in the array/],
+    ['interpolation', /is here|not in the array/],
+    ['exponential', /is here|not in the array/],
+    ['ternary', /is here|not in the array/],
+  ];
+  for (const [algo, done] of cases) {
+    await page.selectOption('#algo', algo);
+    await page.click('#play');
+    await page.waitForFunction((re) => new RegExp(re).test(document.querySelector('#explain')?.textContent ?? ''), done.source, {
+      timeout: 20000,
+    });
+    const match = /Step (\d+) of (\d+)/.exec(await stepText(page));
+    assert.ok(match, `${algo} shows its step counter`);
+    assert.equal(match[1], match[2], `${algo} stops on its last step`);
+  }
+  assert.deepEqual(errors, []);
+  await page.close();
+});

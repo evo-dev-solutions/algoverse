@@ -1,6 +1,8 @@
 // Interface: choose an algorithm, replay its recorded trace forwards or backwards, and read what each step does.
 import { applyStatic, detectLang, lang, onLang, setLang, t } from './i18n';
 import { SEARCHES, SORTS, type ArrayStep, type Trace } from './sorting';
+import { LINEAR_SORTS } from './sorting-linear';
+import { ADVANCED_SEARCHES } from './search-advanced';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
 import { randomArray } from './rng';
 
@@ -13,11 +15,23 @@ const KIND: Record<string, Kind> = {
   merge: 'sort',
   quick: 'sort',
   heap: 'sort',
+  counting: 'sort',
+  radix: 'sort',
   linear: 'search',
   binary: 'search',
+  jump: 'search',
+  interpolation: 'search',
+  exponential: 'search',
+  ternary: 'search',
   bfs: 'graph',
   dfs: 'graph',
   dijkstra: 'graph',
+};
+
+const SORT_ALGOS: Record<string, (input: readonly number[]) => Trace> = { ...SORTS, ...LINEAR_SORTS };
+const SEARCH_ALGOS: Record<string, (input: readonly number[], target: number) => Trace> = {
+  ...SEARCHES,
+  ...ADVANCED_SEARCHES,
 };
 
 const GRID_W = 12;
@@ -245,9 +259,9 @@ function build(): void {
   stop();
   const sorted = [...values].sort((a, b) => a - b);
   if (kind() === 'sort') {
-    arrayTrace = SORTS[algo as keyof typeof SORTS](values);
+    arrayTrace = (SORT_ALGOS[algo] ?? SORTS.bubble)(values);
   } else if (kind() === 'search') {
-    arrayTrace = SEARCHES[algo as keyof typeof SEARCHES](sorted, target);
+    arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(sorted, target);
   } else {
     graphTrace = GRAPHS[algo as keyof typeof GRAPHS](grid);
   }

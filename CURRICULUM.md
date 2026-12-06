@@ -31,20 +31,20 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## C. Tris
 
-| Tri                          | Niveau        | Statut                                                |
-| ---------------------------- | ------------- | ----------------------------------------------------- |
-| Bulles, sélection, insertion | Fondamental   | Visualized (héritage 1.0.0)                           |
-| Fusion, rapide, tas          | Intermédiaire | Visualized (héritage 1.0.0)                           |
-| Comptage, radix, seau        | Intermédiaire | Comptage, radix : Tested (lot 4) ; seau : Not started |
-| Shell, Timsort, IntroSort    | Avancé        | Not started                                           |
+| Tri                          | Niveau        | Statut                                                                |
+| ---------------------------- | ------------- | --------------------------------------------------------------------- |
+| Bulles, sélection, insertion | Fondamental   | Visualized (héritage 1.0.0)                                           |
+| Fusion, rapide, tas          | Intermédiaire | Visualized (héritage 1.0.0)                                           |
+| Comptage, radix, seau        | Intermédiaire | Comptage, radix : Visualized (lot 4, e2e tested) ; seau : Not started |
+| Shell, Timsort, IntroSort    | Avancé        | Not started                                                           |
 
 ## D. Recherches
 
-| Recherche                                    | Niveau        | Statut                         |
-| -------------------------------------------- | ------------- | ------------------------------ |
-| Linéaire, binaire                            | Fondamental   | Visualized (héritage 1.0.0)    |
-| Saut, interpolation, exponentielle, ternaire | Intermédiaire | Tested (lot 3, traces + tests) |
-| Recherche par hachage, recherche dans un ABR | Intermédiaire | Not started                    |
+| Recherche                                    | Niveau        | Statut                                             |
+| -------------------------------------------- | ------------- | -------------------------------------------------- |
+| Linéaire, binaire                            | Fondamental   | Visualized (héritage 1.0.0)                        |
+| Saut, interpolation, exponentielle, ternaire | Intermédiaire | Visualized (lot 3, in the search menu, e2e tested) |
+| Recherche par hachage, recherche dans un ABR | Intermédiaire | Not started                                        |
 
 ## E. Graphes
 
