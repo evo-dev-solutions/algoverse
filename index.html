@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AlgoVerse — algorithms step by step</title>
+    <meta
+      name="description"
+      content="Watch sorting, searching and shortest-path algorithms step by step, forwards and backwards: bubble, merge, quick and heap sort, binary search, BFS, DFS and Dijkstra. Open source."
+    />
+    <meta property="og:title" content="AlgoVerse" />
+    <meta property="og:description" content="Bring computer science algorithms to life, one step at a time." />
+    <meta property="og:image" content="social-card.jpg" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+    <header class="top">
+      <div>
+        <h1 data-i18n="title">AlgoVerse</h1>
+        <p class="tagline" data-i18n="tagline"></p>
+      </div>
+      <button id="lang" type="button" data-i18n="langSwitch" data-i18n-attr="aria-label:langLabel"></button>
+    </header>
+    <p class="notice" role="note" data-i18n="notice"></p>
+
+    <main id="main" class="lab">
+      <section class="card stage-card" aria-labelledby="s-stage">
+        <h2 id="s-stage" class="sr-only" data-i18n="stage"></h2>
+        <canvas id="stage" role="img" data-i18n-attr="aria-label:stage"></canvas>
+        <ul class="legend" aria-hidden="true">
+          <li><i class="sw sw-active"></i><span data-i18n="legend_active"></span></li>
+          <li><i class="sw sw-settled"></i><span data-i18n="legend_settled"></span></li>
+          <li><i class="sw sw-frontier"></i><span data-i18n="legend_frontier"></span></li>
+          <li><i class="sw sw-visited"></i><span data-i18n="legend_visited"></span></li>
+          <li><i class="sw sw-path"></i><span data-i18n="legend_path"></span></li>
+          <li><i class="sw sw-wall"></i><span data-i18n="legend_wall"></span></li>
+        </ul>
+        <div class="actions">
+          <button id="back" type="button" data-i18n="back"></button>
+          <button id="play" type="button" class="primary" data-i18n="play"></button>
+          <button id="forward" type="button" data-i18n="forward"></button>
+          <button id="reset" type="button" data-i18n="reset"></button>
+        </div>
+        <h2 class="explain-title" data-i18n="explainTitle"></h2>
+        <p id="explain" class="explain" role="status" aria-live="polite"></p>
+      </section>
+
+      <div class="side">
+        <section class="card" aria-labelledby="s-controls">
+          <h2 id="s-controls" data-i18n="controls"></h2>
+          <label class="field"
+            ><span data-i18n="algorithm"></span>
+            <select id="algo">
+              <optgroup data-i18n-attr="label:g_sort" label="Sorting">
+                <option value="bubble" data-i18n="alg_bubble">Bubble sort</option>
+                <option value="insertion" data-i18n="alg_insertion">Insertion sort</option>
+                <option value="selection" data-i18n="alg_selection">Selection sort</option>
+                <option value="merge" data-i18n="alg_merge">Merge sort</option>
+                <option value="quick" data-i18n="alg_quick">Quick sort</option>
+                <option value="heap" data-i18n="alg_heap">Heap sort</option>
+              </optgroup>
+              <optgroup data-i18n-attr="label:g_search" label="Searching">
+                <option value="linear" data-i18n="alg_linear">Linear search</option>
+                <option value="binary" data-i18n="alg_binary">Binary search</option>
+              </optgroup>
+              <optgroup data-i18n-attr="label:g_graph" label="Graph search">
+                <option value="bfs" data-i18n="alg_bfs">Breadth-first search</option>
+                <option value="dfs" data-i18n="alg_dfs">Depth-first search</option>
+                <option value="dijkstra" data-i18n="alg_dijkstra">Dijkstra</option>
+              </optgroup>
+            </select>
+          </label>
+          <label class="field"
+            ><span data-i18n="size"></span>
+            <output id="size-out"></output>
+            <input id="size" type="range" min="5" max="40" step="1" value="12" />
+          </label>
+          <label class="field" id="target-field"
+            ><span data-i18n="target"></span>
+            <input id="target" type="number" min="0" max="99" value="0" />
+          </label>
+          <div class="actions">
+            <button id="new" type="button" data-i18n="newData"></button>
+          </div>
+          <label class="field"
+            ><span data-i18n="speed"></span>
+            <select id="speed">
+              <option value="slow" data-i18n="slow">Slow</option>
+              <option value="normal" selected data-i18n="normal">Normal</option>
+              <option value="fast" data-i18n="fast">Fast</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="card" aria-labelledby="s-measures">
+          <h2 id="s-measures" data-i18n="measures"></h2>
+          <dl id="measures" class="readouts"></dl>
+        </section>
+
+        <section class="card" aria-labelledby="s-about">
+          <h2 id="s-about" data-i18n="about"></h2>
+          <p id="about-text" class="about"></p>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="onboard" aria-labelledby="onboard-title">
+      <h2 id="onboard-title" data-i18n="onboardTitle"></h2>
+      <p data-i18n="onboardBody"></p>
+      <form method="dialog"><button type="submit" class="primary" data-i18n="onboardClose"></button></form>
+    </dialog>
+
+    <footer class="foot">
+      <p>MIT · <a href="https://github.com/evo-dev-solutions/algoverse">GitHub</a> · Evo Dev Solutions</p>
+    </footer>
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>
