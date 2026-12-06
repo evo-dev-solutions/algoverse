@@ -1,6 +1,8 @@
 // Linear data structures as traces. Every operation records full snapshots of the structure,
 // so the interface can replay forwards and backwards exactly as the real code ran.
 
+import { caption, type Say, type TraceKey, type Vars } from './trace-text';
+
 export type StructureAction =
   | 'start'
   | 'push'
@@ -25,6 +27,8 @@ export interface StructureStep {
   pointers: Record<string, number>;
   /** Short English description of this step. */
   message: string;
+  /** The same description as a caption key and values, for translation. */
+  say: Say;
 }
 
 export interface StructureTrace {
@@ -45,9 +49,10 @@ class Recorder {
     items: (number | null)[],
     active: number[],
     pointers: Record<string, number>,
-    message: string,
+    key: TraceKey,
+    vars: Vars = {},
   ): void {
-    this.steps.push({ action, items: [...items], active: [...active], pointers: { ...pointers }, message });
+    this.steps.push({ action, items: [...items], active: [...active], pointers: { ...pointers }, ...caption(key, vars) });
   }
 }
 
@@ -61,7 +66,7 @@ export class Stack {
     initial: readonly number[] = [],
   ) {
     for (const v of initial) this.values.push(v);
-    this.recorder.push('start', this.values, [], this.pointers(), 'Stack created');
+    this.recorder.push('start', this.values, [], this.pointers(), 'tr_st_created');
   }
 
   private pointers(): Record<string, number> {
@@ -72,17 +77,14 @@ export class Stack {
   push(v: number): boolean {
     if (this.values.length >= this.capacity) {
       this.recorder.ok = false;
-      this.recorder.push('error', this.values, [], this.pointers(), `Overflow: cannot push ${v}, stack is full`);
+      this.recorder.push('error', this.values, [], this.pointers(), 'tr_st_overflow', { v });
       return false;
     }
     this.values.push(v);
-    this.recorder.push(
-      'push',
-      this.values,
-      [this.values.length - 1],
-      this.pointers(),
-      `Push ${v}: TOP moves to index ${this.values.length - 1}`,
-    );
+    this.recorder.push('push', this.values, [this.values.length - 1], this.pointers(), 'tr_st_push', {
+      v,
+      i: this.values.length - 1,
+    });
     return true;
   }
 
@@ -90,12 +92,12 @@ export class Stack {
   pop(): number | undefined {
     if (this.values.length === 0) {
       this.recorder.ok = false;
-      this.recorder.push('error', this.values, [], this.pointers(), 'Underflow: cannot pop from an empty stack');
+      this.recorder.push('error', this.values, [], this.pointers(), 'tr_st_underflow');
       return undefined;
     }
     const top = this.values.length - 1;
     const v = this.values.pop() as number;
-    this.recorder.push('pop', this.values, [top], this.pointers(), `Pop ${v}: TOP moves down to index ${this.values.length - 1}`);
+    this.recorder.push('pop', this.values, [top], this.pointers(), 'tr_st_pop', { v, i: this.values.length - 1 });
     return v;
   }
 
@@ -103,7 +105,7 @@ export class Stack {
   peek(): number | undefined {
     if (this.values.length === 0) return undefined;
     const top = this.values.length - 1;
-    this.recorder.push('peek', this.values, [top], this.pointers(), `Peek: the top value is ${this.values[top]}`);
+    this.recorder.push('peek', this.values, [top], this.pointers(), 'tr_st_peek', { v: this.values[top] ?? '' });
     return this.values[top];
   }
 
@@ -117,7 +119,7 @@ export class Stack {
 
   trace(): StructureTrace {
     const final: (number | null)[] = [...this.values];
-    this.recorder.push('done', final, [], this.pointers(), 'Done');
+    this.recorder.push('done', final, [], this.pointers(), 'tr_done');
     return { steps: this.recorder.steps, final, ok: this.recorder.ok };
   }
 }
@@ -132,7 +134,7 @@ export class CircularQueue {
   constructor(readonly capacity: number) {
     if (!Number.isInteger(capacity) || capacity < 1) throw new RangeError('capacity must be a positive integer');
     this.slots = new Array<number | null>(capacity).fill(null);
-    this.recorder.push('start', this.slots, [], this.pointers(), `Circular queue created with ${capacity} slots`);
+    this.recorder.push('start', this.slots, [], this.pointers(), 'tr_q_created', { n: capacity });
   }
 
   private rear(): number {
@@ -146,20 +148,20 @@ export class CircularQueue {
   enqueue(v: number): boolean {
     if (this.count === this.capacity) {
       this.recorder.ok = false;
-      this.recorder.push('error', this.slots, [], this.pointers(), `Overflow: queue is full, ${v} is rejected`);
+      this.recorder.push('error', this.slots, [], this.pointers(), 'tr_q_overflow', { v });
       return false;
     }
     const idx = (this.front + this.count) % this.capacity;
     this.slots[idx] = v;
     this.count++;
-    this.recorder.push('enqueue', this.slots, [idx], this.pointers(), `Enqueue ${v} at slot ${idx}, REAR wraps if needed`);
+    this.recorder.push('enqueue', this.slots, [idx], this.pointers(), 'tr_q_enqueue', { v, i: idx });
     return true;
   }
 
   dequeue(): number | undefined {
     if (this.count === 0) {
       this.recorder.ok = false;
-      this.recorder.push('error', this.slots, [], this.pointers(), 'Underflow: queue is empty');
+      this.recorder.push('error', this.slots, [], this.pointers(), 'tr_q_underflow');
       return undefined;
     }
     const idx = this.front;
@@ -167,7 +169,7 @@ export class CircularQueue {
     this.slots[idx] = null;
     this.front = (this.front + 1) % this.capacity;
     this.count--;
-    this.recorder.push('dequeue', this.slots, [idx], this.pointers(), `Dequeue ${v} from slot ${idx}, FRONT moves forward`);
+    this.recorder.push('dequeue', this.slots, [idx], this.pointers(), 'tr_q_dequeue', { v, i: idx });
     return v;
   }
 
@@ -184,7 +186,7 @@ export class CircularQueue {
 
   trace(): StructureTrace {
     const final = [...this.slots];
-    this.recorder.push('done', final, [], this.pointers(), 'Done');
+    this.recorder.push('done', final, [], this.pointers(), 'tr_done');
     return { steps: this.recorder.steps, final, ok: this.recorder.ok };
   }
 }
@@ -200,7 +202,7 @@ export class LinkedList {
 
   constructor(initial: readonly number[] = []) {
     for (const v of initial) this.nodes.push({ value: v });
-    this.recorder.push('start', this.values(), [], this.pointers(), 'Linked list created');
+    this.recorder.push('start', this.values(), [], this.pointers(), 'tr_l_created');
   }
 
   private values(): number[] {
@@ -214,50 +216,44 @@ export class LinkedList {
   /** Inserts at the head: the new node points at the old head, then HEAD moves to it. */
   insertHead(v: number): void {
     this.nodes.unshift({ value: v });
-    this.recorder.push('insert', this.values(), [0], this.pointers(), `Insert ${v} at the head: new node points to the old HEAD`);
+    this.recorder.push('insert', this.values(), [0], this.pointers(), 'tr_l_head', { v });
   }
 
   /** Inserts at the tail by walking to the last node. */
   insertTail(v: number): void {
     for (let i = 0; i < this.nodes.length; i++) {
-      this.recorder.push('visit', this.values(), [i], this.pointers(), `Walk to the tail: at node ${i}`);
+      this.recorder.push('visit', this.values(), [i], this.pointers(), 'tr_l_walk', { i });
     }
     this.nodes.push({ value: v });
     const idx = this.nodes.length - 1;
-    this.recorder.push('insert', this.values(), [idx], this.pointers(), `Link ${v} after the old tail at index ${idx}`);
+    this.recorder.push('insert', this.values(), [idx], this.pointers(), 'tr_l_tail', { v, i: idx });
   }
 
   /** Deletes the first node holding v. Returns whether it was found. */
   delete(v: number): boolean {
     for (let i = 0; i < this.nodes.length; i++) {
-      this.recorder.push('visit', this.values(), [i], this.pointers(), `Check node ${i}: value ${this.nodes[i]?.value}`);
+      this.recorder.push('visit', this.values(), [i], this.pointers(), 'tr_l_check', { i, v: this.nodes[i]?.value ?? '' });
       if (this.nodes[i]?.value === v) {
         this.nodes.splice(i, 1);
-        this.recorder.push(
-          'delete',
-          this.values(),
-          [i],
-          this.pointers(),
-          `Unlink node ${i} (${v}): its predecessor now points past it`,
-        );
+        this.recorder.push('delete', this.values(), [i], this.pointers(), 'tr_l_unlink', { i, v });
         return true;
       }
     }
     this.recorder.ok = false;
-    this.recorder.push('error', this.values(), [], this.pointers(), `${v} is not in the list`);
+    this.recorder.push('error', this.values(), [], this.pointers(), 'tr_l_miss', { v });
     return false;
   }
 
   /** Finds the first node holding v and returns its index, or -1. */
   find(v: number): number {
     for (let i = 0; i < this.nodes.length; i++) {
-      this.recorder.push('visit', this.values(), [i], this.pointers(), `Compare node ${i} (${this.nodes[i]?.value}) with ${v}`);
+      this.recorder.push('visit', this.values(), [i], this.pointers(), 'tr_l_compare', { i, x: this.nodes[i]?.value ?? '', v });
       if (this.nodes[i]?.value === v) {
-        this.recorder.push('find', this.values(), [i], this.pointers(), `Found ${v} at index ${i}`);
+        this.recorder.push('find', this.values(), [i], this.pointers(), 'tr_l_found', { v, i });
         return i;
       }
     }
-    this.recorder.push('error', this.values(), [], this.pointers(), `${v} is not in the list`);
+    this.recorder.push('error', this.values(), [], this.pointers(), 'tr_l_miss', { v });
     return -1;
   }
 
@@ -271,7 +267,7 @@ export class LinkedList {
 
   trace(): StructureTrace {
     const final: (number | null)[] = this.values();
-    this.recorder.push('done', final, [], this.pointers(), 'Done');
+    this.recorder.push('done', final, [], this.pointers(), 'tr_done');
     return { steps: this.recorder.steps, final, ok: this.recorder.ok };
   }
 }

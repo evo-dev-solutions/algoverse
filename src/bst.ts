@@ -1,6 +1,8 @@
 // Binary search tree with distinct integer keys, recorded as traces. Each step holds a copy of the whole tree
 // and the value of the node being examined, so insertion, search, deletion and traversal can be replayed.
 
+import { caption, type Say, type TraceKey, type Vars } from './trace-text';
+
 export interface BstNode {
   value: number;
   left: BstNode | null;
@@ -16,6 +18,7 @@ export interface BstStep {
   /** Value of the node this step looks at, or null. */
   node: number | null;
   message: string;
+  say: Say;
 }
 
 function clone(n: BstNode | null): BstNode | null {
@@ -30,35 +33,35 @@ export class BinarySearchTree {
     for (const v of initial) this.insert(v);
   }
 
-  private record(action: BstAction, node: number | null, message: string): void {
-    this.steps.push({ action, root: clone(this.root), node, message });
+  private record(action: BstAction, node: number | null, text: TraceKey, vars: Vars = {}): void {
+    this.steps.push({ action, root: clone(this.root), node, ...caption(text, vars) });
   }
 
   /** Inserts a key. Returns false when the key is already present. */
   insert(v: number): boolean {
     if (this.root === null) {
       this.root = { value: v, left: null, right: null };
-      this.record('insert', v, `${v} becomes the root`);
+      this.record('insert', v, 'tr_b_root', { v });
       return true;
     }
     let cur: BstNode = this.root;
     for (;;) {
-      this.record('compare', cur.value, `Compare ${v} with ${cur.value}`);
+      this.record('compare', cur.value, 'tr_b_compare', { v, x: cur.value });
       if (v === cur.value) {
-        this.record('found', cur.value, `${v} is already in the tree`);
+        this.record('found', cur.value, 'tr_b_dup', { v });
         return false;
       }
       if (v < cur.value) {
         if (cur.left === null) {
           cur.left = { value: v, left: null, right: null };
-          this.record('insert', v, `${v} is smaller: it becomes the left child of ${cur.value}`);
+          this.record('insert', v, 'tr_b_left', { v, x: cur.value });
           return true;
         }
         cur = cur.left;
       } else {
         if (cur.right === null) {
           cur.right = { value: v, left: null, right: null };
-          this.record('insert', v, `${v} is larger: it becomes the right child of ${cur.value}`);
+          this.record('insert', v, 'tr_b_right', { v, x: cur.value });
           return true;
         }
         cur = cur.right;
@@ -70,14 +73,14 @@ export class BinarySearchTree {
   has(v: number): boolean {
     let cur = this.root;
     while (cur !== null) {
-      this.record('compare', cur.value, `Compare ${v} with ${cur.value}`);
+      this.record('compare', cur.value, 'tr_b_compare', { v, x: cur.value });
       if (v === cur.value) {
-        this.record('found', cur.value, `Found ${v}`);
+        this.record('found', cur.value, 'tr_b_found', { v });
         return true;
       }
       cur = v < cur.value ? cur.left : cur.right;
     }
-    this.record('miss', null, `${v} is not in the tree`);
+    this.record('miss', null, 'tr_b_miss', { v });
     return false;
   }
 
@@ -85,7 +88,7 @@ export class BinarySearchTree {
   delete(v: number): boolean {
     if (!this.has(v)) return false;
     this.root = this.remove(this.root, v);
-    this.record('delete', v, `${v} removed`);
+    this.record('delete', v, 'tr_b_delete', { v });
     return true;
   }
 
@@ -103,7 +106,7 @@ export class BinarySearchTree {
     if (n.right === null) return n.left;
     let succ = n.right;
     while (succ.left !== null) succ = succ.left;
-    this.record('compare', succ.value, `${n.value} has two children: its in-order successor is ${succ.value}`);
+    this.record('compare', succ.value, 'tr_b_succ', { v: n.value, x: succ.value });
     n.value = succ.value;
     n.right = this.remove(n.right, succ.value);
     return n;
@@ -116,7 +119,7 @@ export class BinarySearchTree {
       if (n === null) return;
       walk(n.left);
       out.push(n.value);
-      this.record('visit', n.value, `Visit ${n.value} (in order)`);
+      this.record('visit', n.value, 'tr_b_visit', { v: n.value });
       walk(n.right);
     };
     walk(this.root);
@@ -141,7 +144,7 @@ export class BinarySearchTree {
   }
 
   trace(): BstStep[] {
-    this.record('done', null, `Done: ${this.size} keys, height ${this.height()}`);
+    this.record('done', null, 'tr_b_done', { n: this.size, h: this.height() });
     return this.steps;
   }
 }

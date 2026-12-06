@@ -1,6 +1,7 @@
 // Hash table with open addressing and linear probing, recorded as traces.
 // Deleting leaves a tombstone so that later keys in the same probe run can still be found.
 // The table doubles when more than half of the slots hold live keys; doubling drops every tombstone.
+import { caption, type Say, type TraceKey, type Vars } from './trace-text';
 
 export type OpenAction = 'hash' | 'probe' | 'insert' | 'update' | 'delete' | 'find' | 'miss' | 'resize' | 'done';
 
@@ -14,6 +15,7 @@ export interface OpenStep {
   slot: number;
   key: number | null;
   message: string;
+  say: Say;
 }
 
 export class OpenHashTable {
@@ -29,8 +31,8 @@ export class OpenHashTable {
     this.dead = new Array<boolean>(capacity).fill(false);
   }
 
-  private record(action: OpenAction, slot: number, key: number | null, message: string): void {
-    this.steps.push({ action, slots: [...this.slots], tombstones: [...this.dead], slot, key, message });
+  private record(action: OpenAction, slot: number, key: number | null, text: TraceKey, vars: Vars = {}): void {
+    this.steps.push({ action, slots: [...this.slots], tombstones: [...this.dead], slot, key, ...caption(text, vars) });
   }
 
   private home(key: number): number {
@@ -42,7 +44,7 @@ export class OpenHashTable {
   set(key: number): void {
     const cap = this.slots.length;
     const h = this.home(key);
-    this.record('hash', h, key, `h(${key}) = ${key} mod ${cap} = ${h}`);
+    this.record('hash', h, key, 'tr_h_hash', { key, m: cap, b: h });
     let firstDead = -1;
     for (let k = 0; k < cap; k++) {
       const i = (h + k) % cap;
@@ -52,27 +54,27 @@ export class OpenHashTable {
         this.slots[target] = key;
         this.dead[target] = false;
         this.count++;
-        this.record('insert', target, key, `${key} placed in slot ${target}${firstDead !== -1 ? ' (reusing a tombstone)' : ''}`);
+        this.record('insert', target, key, firstDead !== -1 ? 'tr_o_place_reuse' : 'tr_o_place', { key, i: target });
         if (this.count * 2 > cap) this.grow();
         return;
       }
       if (this.dead[i]) {
         if (firstDead === -1) firstDead = i;
-        this.record('probe', i, key, `Slot ${i} holds a tombstone: keep looking for ${key}`);
+        this.record('probe', i, key, 'tr_o_tomb', { i, key });
         continue;
       }
       if (this.slots[i] === key) {
-        this.record('update', i, key, `${key} is already in slot ${i}`);
+        this.record('update', i, key, 'tr_o_update', { key, i });
         return;
       }
-      this.record('probe', i, key, `Slot ${i} holds ${this.slots[i]}: collision, probe the next slot`);
+      this.record('probe', i, key, 'tr_o_collision', { i, x: this.slots[i] ?? '' });
     }
     // No empty slot was found: the probe run covered the whole table. A tombstone may still take the key.
     if (firstDead !== -1) {
       this.slots[firstDead] = key;
       this.dead[firstDead] = false;
       this.count++;
-      this.record('insert', firstDead, key, `${key} placed in slot ${firstDead}, a tombstone`);
+      this.record('insert', firstDead, key, 'tr_o_place_tomb', { key, i: firstDead });
       return;
     }
     this.grow();
@@ -83,25 +85,18 @@ export class OpenHashTable {
   has(key: number): boolean {
     const cap = this.slots.length;
     const h = this.home(key);
-    this.record('hash', h, key, `h(${key}) = ${h}: start probing there`);
+    this.record('hash', h, key, 'tr_o_start', { key, b: h });
     for (let k = 0; k < cap; k++) {
       const i = (h + k) % cap;
       this.probes++;
       if (this.slots[i] === null) break;
       if (!this.dead[i] && this.slots[i] === key) {
-        this.record('find', i, key, `Found ${key} in slot ${i}`);
+        this.record('find', i, key, 'tr_o_found', { key, i });
         return true;
       }
-      this.record(
-        'probe',
-        i,
-        key,
-        this.dead[i]
-          ? `Slot ${i} holds a tombstone: keep probing for ${key}`
-          : `Slot ${i} holds ${this.slots[i]}, not ${key}: probe the next slot`,
-      );
+      this.record('probe', i, key, this.dead[i] ? 'tr_o_tomb' : 'tr_o_next', { i, key, x: this.slots[i] ?? '' });
     }
-    this.record('miss', -1, key, `${key} is not in the table`);
+    this.record('miss', -1, key, 'tr_o_miss', { key });
     return false;
   }
 
@@ -115,11 +110,11 @@ export class OpenHashTable {
       if (!this.dead[i] && this.slots[i] === key) {
         this.dead[i] = true;
         this.count--;
-        this.record('delete', i, key, `${key} removed from slot ${i}, which becomes a tombstone`);
+        this.record('delete', i, key, 'tr_o_delete', { key, i });
         return true;
       }
     }
-    this.record('miss', -1, key, `${key} is not in the table: nothing to delete`);
+    this.record('miss', -1, key, 'tr_o_miss_del', { key });
     return false;
   }
 
@@ -129,7 +124,7 @@ export class OpenHashTable {
     this.slots = new Array<number | null>(this.slots.length * 2).fill(null);
     this.dead = new Array<boolean>(this.slots.length).fill(false);
     this.count = 0;
-    this.record('resize', -1, null, `Table is more than half full: capacity doubles to ${this.slots.length}`);
+    this.record('resize', -1, null, 'tr_o_grow', { n: this.slots.length });
     for (const key of old) {
       const cap = this.slots.length;
       for (let k = 0; k < cap; k++) {
@@ -141,7 +136,7 @@ export class OpenHashTable {
         }
       }
     }
-    this.record('resize', -1, null, `Every live key is rehashed into ${this.slots.length} slots`);
+    this.record('resize', -1, null, 'tr_o_rehash', { n: this.slots.length });
   }
 
   get size(): number {
@@ -162,7 +157,7 @@ export class OpenHashTable {
   }
 
   trace(): OpenStep[] {
-    this.record('done', -1, null, `Done: ${this.count} keys in ${this.slots.length} slots`);
+    this.record('done', -1, null, 'tr_o_done', { n: this.count, m: this.slots.length });
     return this.steps;
   }
 }

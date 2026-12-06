@@ -1,6 +1,8 @@
 // Binary min-heap used as a priority queue, recorded as traces. Each step holds the full heap array,
 // so sift-up and sift-down can be replayed forwards and backwards.
 
+import { caption, type Say, type TraceKey, type Vars } from './trace-text';
+
 export type HeapAction = 'start' | 'insert' | 'compare' | 'swap' | 'extract' | 'peek' | 'done';
 
 export interface HeapStep {
@@ -10,6 +12,7 @@ export interface HeapStep {
   /** Indices touched by this step. */
   active: number[];
   message: string;
+  say: Say;
 }
 
 /** Min-heap. Values are integers; the smallest comes out first. */
@@ -18,22 +21,22 @@ export class MinHeap {
   readonly steps: HeapStep[] = [];
 
   constructor(initial: readonly number[] = []) {
-    this.record('start', [], 'Empty min-heap');
+    this.record('start', [], 'tr_p_start');
     for (const v of initial) this.insert(v);
   }
 
-  private record(action: HeapAction, active: number[], message: string): void {
-    this.steps.push({ action, items: [...this.heap], active: [...active], message });
+  private record(action: HeapAction, active: number[], text: TraceKey, vars: Vars = {}): void {
+    this.steps.push({ action, items: [...this.heap], active: [...active], ...caption(text, vars) });
   }
 
   /** Adds a value and sifts it up until its parent is smaller. */
   insert(v: number): void {
     this.heap.push(v);
     let i = this.heap.length - 1;
-    this.record('insert', [i], `Insert ${v} at the end (index ${i}), then sift it up`);
+    this.record('insert', [i], 'tr_p_insert', { v, i });
     while (i > 0) {
       const parent = (i - 1) >> 1;
-      this.record('compare', [i, parent], `Compare ${this.heap[i]} with its parent ${this.heap[parent]}`);
+      this.record('compare', [i, parent], 'tr_p_parent', { a: this.heap[i] ?? '', b: this.heap[parent] ?? '' });
       if ((this.heap[parent] as number) <= (this.heap[i] as number)) break;
       this.swap(i, parent);
       i = parent;
@@ -43,7 +46,7 @@ export class MinHeap {
   /** Returns the smallest value without removing it, or undefined when empty. */
   peek(): number | undefined {
     if (this.heap.length === 0) return undefined;
-    this.record('peek', [0], `Peek: the root is the smallest value, ${this.heap[0]}`);
+    this.record('peek', [0], 'tr_p_peek', { v: this.heap[0] ?? '' });
     return this.heap[0];
   }
 
@@ -53,11 +56,11 @@ export class MinHeap {
     const top = this.heap[0] as number;
     const last = this.heap.pop() as number;
     if (this.heap.length === 0) {
-      this.record('extract', [], `Extract ${top}: the heap is now empty`);
+      this.record('extract', [], 'tr_p_last', { v: top });
       return top;
     }
     this.heap[0] = last;
-    this.record('extract', [0], `Extract ${top}: move ${last} to the root, then sift it down`);
+    this.record('extract', [0], 'tr_p_extract', { v: top, x: last });
     let i = 0;
     const n = this.heap.length;
     for (;;) {
@@ -65,11 +68,11 @@ export class MinHeap {
       const r = l + 1;
       let smallest = i;
       if (l < n) {
-        this.record('compare', [l, smallest], `Compare left child ${this.heap[l]} with ${this.heap[smallest]}`);
+        this.record('compare', [l, smallest], 'tr_p_left', { a: this.heap[l] ?? '', b: this.heap[smallest] ?? '' });
         if ((this.heap[l] as number) < (this.heap[smallest] as number)) smallest = l;
       }
       if (r < n) {
-        this.record('compare', [r, smallest], `Compare right child ${this.heap[r]} with ${this.heap[smallest]}`);
+        this.record('compare', [r, smallest], 'tr_p_right', { a: this.heap[r] ?? '', b: this.heap[smallest] ?? '' });
         if ((this.heap[r] as number) < (this.heap[smallest] as number)) smallest = r;
       }
       if (smallest === i) break;
@@ -83,7 +86,7 @@ export class MinHeap {
     const t = this.heap[a] as number;
     this.heap[a] = this.heap[b] as number;
     this.heap[b] = t;
-    this.record('swap', [a, b], `Swap ${this.heap[a]} and ${this.heap[b]}`);
+    this.record('swap', [a, b], 'tr_p_swap', { a: this.heap[a] ?? '', b: this.heap[b] ?? '' });
   }
 
   get size(): number {
@@ -104,7 +107,7 @@ export class MinHeap {
   }
 
   trace(): HeapStep[] {
-    this.record('done', [], `Done: ${this.heap.length} values in the heap`);
+    this.record('done', [], 'tr_p_done', { n: this.heap.length });
     return this.steps;
   }
 }
