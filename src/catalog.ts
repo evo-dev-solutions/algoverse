@@ -3,7 +3,7 @@
 // that says what exists. Costs describe the code in this repository, not an idealised version; where the two
 // differ, a note says so.
 
-export type Category = 'search' | 'sort' | 'structure' | 'graph' | 'dp' | 'backtrack';
+export type Category = 'search' | 'sort' | 'structure' | 'graph' | 'dp' | 'backtrack' | 'string';
 
 /** 1 beginner, 2 intermediate, 3 advanced. */
 export type Level = 1 | 2 | 3;
@@ -24,7 +24,7 @@ export interface Topic {
 }
 
 /** Categories in the order a learner meets them. */
-export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph', 'dp', 'backtrack'];
+export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph', 'dp', 'backtrack', 'string'];
 
 const searchCost = (best: string, avg: string, worst: string): [string, string][] => [
   ['cx_best', best],
@@ -270,6 +270,18 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(n)'],
     ],
     note: 'note_queens',
+  },
+
+  // Strings: finding a pattern in a text without reading any letter twice in a row of matches.
+  {
+    id: 'kmp',
+    category: 'string',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(n + m)'],
+      ['cx_space', 'O(m)'],
+    ],
+    note: 'note_kmp',
   },
 ];
 

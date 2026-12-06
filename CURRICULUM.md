@@ -77,6 +77,13 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | N reines                             | Intermédiaire | Visualized, Tested (échiquier 4 à 8, conflits et retours, comparé aux permutations) |
 | Sudoku, sous-ensembles, permutations | Intermédiaire | Not started                                                                         |
 
-## G. Glouton, I. Chaînes, J. Avancé
+## I. Chaînes
+
+| Algorithme                          | Niveau | Statut                                                                              |
+| ----------------------------------- | ------ | ----------------------------------------------------------------------------------- |
+| Knuth–Morris–Pratt (KMP)            | Avancé | Visualized, Tested (table des préfixes, glissements, comparé à la recherche simple) |
+| Rabin–Karp, Z, tableau des suffixes | Avancé | Not started                                                                         |
+
+## G. Glouton, J. Avancé
 
 Non commencé. Voir `ROADMAP.md` (phases 8 et 9).

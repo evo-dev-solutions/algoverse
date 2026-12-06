@@ -16,6 +16,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ### Algorithms and structures
 
+- String matching chapter (`src/text-search.ts`): Knuth–Morris–Pratt with its prefix table built step by step, then the pattern sliding under the text; on a slide, the table entry that decides the jump is circled. The final caption compares its comparisons with the plain search, honestly (on short inputs the plain search can win). Learners type their own text and pattern.
 - Backtracking chapter (`src/backtracking.ts`): N-Queens on a drawn board from 4 × 4 to 8 × 8. Every square tried is shown; a conflict draws a dashed line from the queen that attacks it; a dead end takes back the queen above. Tested against trying every permutation.
 - Dynamic programming chapter (`src/dp.ts`): longest common subsequence, edit distance and 0/1 knapsack, drawn as tables filled cell by cell. Each fill lights the cells it reads, with arrows; a traceback then rebuilds the answer itself (the shared letters, the edit script, the chosen items). Learners can type their own pair of words. Tested against brute force.
 
@@ -34,7 +35,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 ### Project
 
 - Mission tracking documents: `PROJECT_PROGRESS.md`, `ROADMAP.md`, `CURRICULUM.md`, `DECISIONS.md`.
-- 114 unit tests and 19 browser tests.
+- 119 unit tests and 20 browser tests.
 
 ## [1.0.0]
 

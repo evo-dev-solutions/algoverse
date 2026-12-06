@@ -4,20 +4,21 @@
 
 - **Mission** : transformer AlgoVerse (1.0.0) en plateforme complète d'apprentissage des algorithmes et structures de données (voir `GOAL.md` dans le dossier personnel, et `ROADMAP.md`).
 - **Mission start time** : 2026-12-06 20:18 (heure de Paris, date de `GOAL.md`).
-- **Last update** : 2026-12-06 22:06.
-- **Elapsed execution time** : environ 1 h 50 (20:18 → 22:06). Le minimum de 12 h du GOAL n'est pas atteint.
-- **Overall completion estimate** : environ 25 % de la mission complète. Le socle (traces, interface, système d'apprentissage, tests) est en place ; la plupart des chapitres du programme restent à écrire.
+- **Last update** : 2026-12-06 22:11.
+- **Elapsed execution time** : environ 2 h (20:18 → 22:11). Le minimum de 12 h du GOAL n'est pas atteint.
+- **Overall completion estimate** : environ 28 % de la mission complète. Le socle (traces, interface, système d'apprentissage, tests) est en place ; la plupart des chapitres du programme restent à écrire.
 - **Current development phase** : expérience d'apprentissage (phase 7) et chapitres structures, recherches, tris (phases 5 et 6).
 - **Cycle de livraison** : toutes les 2 heures, fusion de la PR dans `main`, nouvelle PR, publication sur GitHub Pages (`DECISIONS.md`, D6 et D10). En ligne : https://evo-dev-solutions.github.io/algoverse/.
 
 ## Completed work
 
-- 29 sujets jouables pas à pas, en français et en anglais :
+- 30 sujets jouables pas à pas, en français et en anglais :
   - **Recherche** : linéaire, dichotomique, par saut, exponentielle, par interpolation, ternaire.
   - **Tri** : bulles, sélection, insertion, fusion, rapide, tas, comptage, radix, seau.
   - **Structures** : pile, file circulaire, liste chaînée, table de hachage (chaînage), table à adressage ouvert, file de priorité (tas min), arbre binaire de recherche.
   - **Graphes** : parcours en largeur, en profondeur, Dijkstra.
   - **Retour arrière** : N reines, de 4 × 4 à 8 × 8.
+  - **Chaînes** : Knuth–Morris–Pratt (table des préfixes, glissements).
   - **Programmation dynamique** : plus longue sous-suite commune, distance d'édition, sac à dos 0/1 (tableaux tracés, retour en arrière).
 - Interface d'apprentissage :
   - barre latérale par catégorie, avec niveaux, recherche et progression mémorisée ;
@@ -75,14 +76,15 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 | Système d'apprentissage (parcours, progression, recherche, fiches)       | Implemented, Tested            |
 | Programmation dynamique (LCS, distance d'édition, sac à dos 0/1)         | Visualized, Tested, Documented |
 | Retour arrière (N reines)                                                | Visualized, Tested, Documented |
-| AVL, rouge-noir, trie, graphes avancés, glouton, chaînes                 | Not started                    |
+| Chaînes (KMP)                                                            | Visualized, Tested, Documented |
+| AVL, rouge-noir, trie, graphes avancés, glouton                          | Not started                    |
 | Quiz « étape suivante » (tris et recherches)                             | Implemented, Tested            |
 | Quiz des structures et graphes, panneau de code, exemples multiples      | Not started                    |
 
 ## Testing
 
-- Unitaires (`npm test`) : 114 / 114 passent.
-- End-to-end (`npm run test:e2e`) : 19 / 19 passent. Ils couvrent la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, le quiz, et chacun des 29 sujets joué jusqu'à sa dernière étape sans erreur console.
+- Unitaires (`npm test`) : 119 / 119 passent.
+- End-to-end (`npm run test:e2e`) : 20 / 20 passent. Ils couvrent la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, le quiz, et chacun des 30 sujets joué jusqu'à sa dernière étape sans erreur console.
 - Typecheck, lint, build, `prettier --check` : passent.
 - Bugs corrigés dans ce lot : bouton Lecture resté sur « Pause » un temps après la dernière étape ; tiroir fermé encore atteignable au clavier.
 
@@ -96,7 +98,7 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 
 1. Vers minuit : fusionner la PR #3 (CI verte), ouvrir la suivante, relancer la publication GitHub Pages et vérifier la page en ligne.
 2. Fusionner la PR #11 du studio (passage à GitHub Pages) dès que sa CI est verte.
-3. Chapitres suivants : KMP (chaînes), arbre AVL, trie, tri topologique, union-find.
+3. Chapitres suivants : arbre AVL, trie, tri topologique, union-find.
 4. Panneau de code synchronisé avec les étapes ; quiz des structures.
 
 ## Decisions

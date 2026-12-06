@@ -121,6 +121,18 @@ const EN = {
   tr_bt_back: 'Row {r} has no safe column left: take back the queen in row {p} and move it right',
   tr_bt_solved: 'All {n} queens are safe, found after {k} squares tried',
   tr_bt_none: 'No layout works: {n} queens cannot all be safe on this board',
+
+  tr_kmp_start: 'First the prefix table of {p}: for each letter, the longest start of the pattern that also ends there',
+  tr_kmp_first: 'One letter has no shorter start that is also an end: the first entry is 0',
+  tr_kmp_extend: '{a} extends the prefix: entry {i} is {v}',
+  tr_kmp_fallback: '{a} ≠ {b}: fall back to the shorter prefix the table already knows, {v}',
+  tr_kmp_zero: '{a} starts no prefix: entry {i} is 0',
+  tr_kmp_search: 'Now scan the text. The position in the text never moves back',
+  tr_kmp_match: '{a} matches: letter {t} of the text, letter {j} of the pattern',
+  tr_kmp_slide: '{a} ≠ {b}: the table says {v} letter(s) still match, so the pattern slides on without going back in the text',
+  tr_kmp_step: '{a} ≠ {b} at the start of the pattern: move one letter on in the text',
+  tr_kmp_found: 'Match at position {s}. Keep the {v} letter(s) already matched and carry on',
+  tr_kmp_done: '{n} match(es) in {k} comparisons, table included. Restarting after every mismatch takes {naive}',
 } as const;
 
 export type TraceKey = keyof typeof EN;
@@ -246,6 +258,18 @@ const FR: Record<TraceKey, string> = {
   tr_bt_back: 'La ligne {r} n’a plus de colonne sûre : on reprend la reine de la ligne {p} et on la décale à droite',
   tr_bt_solved: 'Les {n} reines sont en sécurité, trouvées après {k} cases essayées',
   tr_bt_none: 'Aucune disposition ne marche : {n} reines ne peuvent pas toutes être en sécurité sur cet échiquier',
+
+  tr_kmp_start: 'D’abord la table des préfixes de {p} : pour chaque lettre, le plus long début du motif qui finit aussi là',
+  tr_kmp_first: 'Une lettre seule n’a pas de début plus court qui soit aussi une fin : la première case vaut 0',
+  tr_kmp_extend: '{a} prolonge le préfixe : la case {i} vaut {v}',
+  tr_kmp_fallback: '{a} ≠ {b} : on se replie sur le préfixe plus court que la table connaît déjà, {v}',
+  tr_kmp_zero: '{a} ne commence aucun préfixe : la case {i} vaut 0',
+  tr_kmp_search: 'On parcourt maintenant le texte. La position dans le texte ne recule jamais',
+  tr_kmp_match: '{a} correspond : lettre {t} du texte, lettre {j} du motif',
+  tr_kmp_slide: '{a} ≠ {b} : la table dit que {v} lettre(s) correspondent encore, le motif glisse sans reculer dans le texte',
+  tr_kmp_step: '{a} ≠ {b} au début du motif : on avance d’une lettre dans le texte',
+  tr_kmp_found: 'Trouvé à la position {s}. On garde les {v} lettre(s) déjà reconnue(s) et on continue',
+  tr_kmp_done: '{n} occurrence(s) en {k} comparaisons, table comprise. Tout recommencer après chaque échec en demande {naive}',
 };
 
 export const TRACE_STRINGS: { en: Record<TraceKey, string>; fr: Record<TraceKey, string> } = { en: EN, fr: FR };

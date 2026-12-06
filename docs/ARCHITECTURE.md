@@ -26,26 +26,31 @@ The interface merges these registries with the original ones (`SORT_ALGOS`, `SEA
 
 `src/backtracking.ts` records `QueensStep` values for N-Queens: the column of each placed queen, the square tried, the queen that attacks it on a conflict, and counters for squares tried and queens taken back. `drawBoard` in `src/main.ts` draws the board, the queens (as a drawn crown), the tried square and the line of attack.
 
+## String matching
+
+`src/text-search.ts` records `KmpStep` values: the phase (prefix table or search), the table so far, the positions compared in the text and the pattern, where the pattern sits under the text, the outcome of the comparison and the matches found. It also counts what the plain search would compare on the same input, so the page can say when KMP is worth it. `drawText` in `src/main.ts` draws the rows.
+
 ## Quiz
 
 `src/quiz.ts` builds "predict the next step" questions from an array trace: it asks on a comparison, and the answer is the action of the step that really follows. The choices are the actions that ever follow a comparison in that trace, so the quiz cannot disagree with the animation.
 
 ## Algorithms and what the tests check
 
-| Algorithm                                        | Test against                                                                                   |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Bubble, insertion, selection, merge, quick, heap | native `Array.prototype.sort` over many seeds and sizes; the input array is not changed        |
-| Linear and binary search                         | each other on sorted data; binary search stays within log2(n) + 1 comparisons                  |
-| Breadth-first search                             | the expected hop count on an open grid                                                         |
-| Dijkstra                                         | Bellman-Ford over 60 random grids                                                              |
-| Breadth-first and depth-first                    | they find a valid path exactly when one exists                                                 |
-| Stack, circular queue, linked list               | a native array model over random operations; overflow, underflow, wrap-around, pointers        |
-| Jump, interpolation, exponential, ternary search | every present value is found at its index; misses reported; comparison-count bounds            |
-| Counting and radix sort                          | native sort over many seeds and sizes; duplicates; negatives (counting); input unchanged       |
-| Longest common subsequence                       | every subsequence of the first word (brute force); the rebuilt answer is in both words         |
-| Edit distance                                    | the plain recursion; the traceback replayed as edits turns the first word into the second      |
-| 0/1 knapsack                                     | every subset of items; the chosen items fit and add up to the answer                           |
-| N-Queens                                         | the first safe permutation in column order; placed queens never attack; every conflict is real |
+| Algorithm                                        | Test against                                                                                                                                                      |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bubble, insertion, selection, merge, quick, heap | native `Array.prototype.sort` over many seeds and sizes; the input array is not changed                                                                           |
+| Linear and binary search                         | each other on sorted data; binary search stays within log2(n) + 1 comparisons                                                                                     |
+| Breadth-first search                             | the expected hop count on an open grid                                                                                                                            |
+| Dijkstra                                         | Bellman-Ford over 60 random grids                                                                                                                                 |
+| Breadth-first and depth-first                    | they find a valid path exactly when one exists                                                                                                                    |
+| Stack, circular queue, linked list               | a native array model over random operations; overflow, underflow, wrap-around, pointers                                                                           |
+| Jump, interpolation, exponential, ternary search | every present value is found at its index; misses reported; comparison-count bounds                                                                               |
+| Counting and radix sort                          | native sort over many seeds and sizes; duplicates; negatives (counting); input unchanged                                                                          |
+| Longest common subsequence                       | every subsequence of the first word (brute force); the rebuilt answer is in both words                                                                            |
+| Edit distance                                    | the plain recursion; the traceback replayed as edits turns the first word into the second                                                                         |
+| 0/1 knapsack                                     | every subset of items; the chosen items fit and add up to the answer                                                                                              |
+| N-Queens                                         | the first safe permutation in column order; placed queens never attack; every conflict is real                                                                    |
+| Knuth–Morris–Pratt                               | the plain search over 300 random cases (overlaps included); the prefix table against its definition; the text index never moves back; at most 2n + 2m comparisons |
 
 ## Interface
 

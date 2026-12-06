@@ -1,4 +1,4 @@
-// Text for the later chapters (dynamic programming, backtracking): topic names, lessons, costs, legends and fields.
+// Text for the later chapters (dynamic programming, backtracking, strings): topic names, lessons, costs, legends and fields.
 // Merged into DICTS in strings.ts, so the i18n tests check that English and French have the same keys.
 
 export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
@@ -48,6 +48,25 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_q_queen: 'Queen',
     legend_q_solved: 'Solution',
     boardSize: 'Board size',
+
+    g_string: 'String matching',
+    alg_kmp: 'Knuth–Morris–Pratt (KMP)',
+    d_kmp:
+      'Find every place a pattern appears in a text. First build the prefix table: for each letter of the pattern, how long a start of the pattern also ends there. Then scan the text: after a mismatch, the table says how many letters still match, so the pattern slides forward and the text is never read backwards.',
+    use_kmp: 'Searching a long text or a stream for a pattern that repeats parts of itself: logs, DNA, network packets.',
+    avoid_kmp:
+      'Short texts or patterns with no repeated parts: the plain search is just as fast and simpler. For many patterns at once, use Aho–Corasick.',
+    note_kmp:
+      'n is the length of the text and m of the pattern. The prefix table costs up to 2m comparisons and the scan up to 2n, so on short inputs KMP can compare more than the plain search.',
+    m_matches: 'Matches',
+    legend_kmp_compare: 'Being compared',
+    legend_kmp_match: 'Letters that match',
+    legend_kmp_miss: 'Mismatch',
+    textLabel: 'Text',
+    patternLabel: 'Pattern',
+    kmpRowText: 'text',
+    kmpRowPattern: 'pattern',
+    kmpRowTable: 'table',
   },
   fr: {
     g_dp: 'Programmation dynamique',
@@ -98,5 +117,25 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_q_queen: 'Reine',
     legend_q_solved: 'Solution',
     boardSize: 'Taille de l’échiquier',
+
+    g_string: 'Recherche de motif',
+    alg_kmp: 'Knuth–Morris–Pratt (KMP)',
+    d_kmp:
+      'Trouver toutes les positions d’un motif dans un texte. D’abord la table des préfixes : pour chaque lettre du motif, la longueur du plus long début du motif qui finit aussi là. Puis on parcourt le texte : après un échec, la table dit combien de lettres correspondent encore, le motif glisse en avant et le texte n’est jamais relu en arrière.',
+    use_kmp:
+      'Chercher dans un long texte ou un flux un motif qui répète des morceaux de lui-même : journaux, ADN, paquets réseau.',
+    avoid_kmp:
+      'Textes courts ou motifs sans répétition : la recherche simple est aussi rapide et plus simple. Pour beaucoup de motifs à la fois, utilise Aho–Corasick.',
+    note_kmp:
+      'n est la longueur du texte et m celle du motif. La table des préfixes coûte jusqu’à 2m comparaisons et le parcours jusqu’à 2n : sur de petites entrées, KMP peut comparer plus que la recherche simple.',
+    m_matches: 'Occurrences',
+    legend_kmp_compare: 'Comparées',
+    legend_kmp_match: 'Lettres qui correspondent',
+    legend_kmp_miss: 'Échec',
+    textLabel: 'Texte',
+    patternLabel: 'Motif',
+    kmpRowText: 'texte',
+    kmpRowPattern: 'motif',
+    kmpRowTable: 'table',
   },
 };

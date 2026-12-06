@@ -18,6 +18,7 @@ test('the catalog lists exactly the implemented algorithms and structures, each 
   for (const id of STRUCTURES) implemented.set(id, 'structure');
   for (const id of DP_IDS) implemented.set(id, 'dp');
   implemented.set('queens', 'backtrack');
+  implemented.set('kmp', 'string');
   const ids = TOPICS.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length, 'no duplicate ids');
   assert.deepEqual([...ids].sort(), [...implemented.keys()].sort());
