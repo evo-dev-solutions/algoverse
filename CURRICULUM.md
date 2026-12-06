@@ -31,12 +31,12 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## C. Tris
 
-| Tri                          | Niveau        | Statut                                                       |
-| ---------------------------- | ------------- | ------------------------------------------------------------ |
-| Bulles, sélection, insertion | Fondamental   | Visualized (héritage 1.0.0)                                  |
-| Fusion, rapide, tas          | Intermédiaire | Visualized (héritage 1.0.0)                                  |
-| Comptage, radix, seau        | Intermédiaire | Comptage et radix : In progress (lot 4) ; seau : Not started |
-| Shell, Timsort, IntroSort    | Avancé        | Not started                                                  |
+| Tri                          | Niveau        | Statut                                                |
+| ---------------------------- | ------------- | ----------------------------------------------------- |
+| Bulles, sélection, insertion | Fondamental   | Visualized (héritage 1.0.0)                           |
+| Fusion, rapide, tas          | Intermédiaire | Visualized (héritage 1.0.0)                           |
+| Comptage, radix, seau        | Intermédiaire | Comptage, radix : Tested (lot 4) ; seau : Not started |
+| Shell, Timsort, IntroSort    | Avancé        | Not started                                           |
 
 ## D. Recherches
 
