@@ -13,7 +13,8 @@ Because every step is a complete snapshot, Back is just an index change. Merge s
 
 - `src/structures.ts`: stack, circular queue and singly linked list. Each operation records full snapshots with named pointers (TOP, FRONT, REAR, HEAD) in `StructureStep`. Overflow and underflow are recorded as `error` steps and never change the contents.
 - `src/search-advanced.ts`: jump, interpolation, exponential and ternary search, recorded with the shared `Recorder` from `sorting.ts`.
-- `src/sorting-linear.ts`: counting and radix sort. These never compare two values. The counter in the interface counts each element read as a comparison, and the explanation text says so.
+- `src/hashtable.ts`: chained hash table. Each step copies every bucket, so chains and collisions can be replayed. Not drawn in the interface yet.
+- `src/sorting-linear.ts`: counting, radix and bucket sort. These never compare two values; the counter counts each element read. Bucket sort traces its distribution and write-back, not the insertion inside a bucket.
 
 The interface merges these registries with the original ones (`SORT_ALGOS`, `SEARCH_ALGOS` in `src/main.ts`). Structures in `src/structures.ts` have their own step type and are not yet drawn in the interface; that is the next lot.
 

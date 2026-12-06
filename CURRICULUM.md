@@ -15,28 +15,29 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## B. Structures de données
 
-| Structure                                                     | Niveau        | Statut                           |
-| ------------------------------------------------------------- | ------------- | -------------------------------- |
-| Pile (stack)                                                  | Fondamental   | Tested (lot 2, traces + tests)   |
-| File (queue)                                                  | Fondamental   | Tested (lot 2, traces + tests)   |
-| File circulaire                                               | Fondamental   | Tested (lot 2, traces + tests)   |
-| Liste chaînée simple                                          | Fondamental   | Tested (lot 2, traces + tests)   |
-| Tableau, tableau dynamique, chaînes                           | Fondamental   | Not started                      |
-| Liste doublement chaînée, circulaire, deque, file de priorité | Fondamental   | Not started                      |
-| Tables de hachage, ensembles, dictionnaires                   | Fondamental   | Not started                      |
-| Arbres binaires, ABR, AVL, rouge-noir, tas                    | Intermédiaire | Not started                      |
-| Tries, B-arbres, B+ arbres                                    | Avancé        | Not started                      |
-| Arbres de segments, Fenwick, Union-Find                       | Avancé        | Not started                      |
-| Graphes (matrice et liste d'adjacence)                        | Fondamental   | Partiel (grille, héritage 1.0.0) |
+| Structure                                                     | Niveau        | Statut                                                          |
+| ------------------------------------------------------------- | ------------- | --------------------------------------------------------------- |
+| Pile (stack)                                                  | Fondamental   | Tested (lot 2, traces + tests)                                  |
+| File (queue)                                                  | Fondamental   | Tested (lot 2, traces + tests)                                  |
+| File circulaire                                               | Fondamental   | Tested (lot 2, traces + tests)                                  |
+| Liste chaînée simple                                          | Fondamental   | Tested (lot 2, traces + tests)                                  |
+| Tableau, tableau dynamique, chaînes                           | Fondamental   | Not started                                                     |
+| Liste doublement chaînée, circulaire, deque, file de priorité | Fondamental   | Not started                                                     |
+| Tables de hachage (chaînage)                                  | Fondamental   | Visualized (lot 6 : traces + tests ; adressage ouvert non fait) |
+| Ensembles, dictionnaires                                      | Fondamental   | Not started                                                     |
+| Arbres binaires, ABR, AVL, rouge-noir, tas                    | Intermédiaire | Not started                                                     |
+| Tries, B-arbres, B+ arbres                                    | Avancé        | Not started                                                     |
+| Arbres de segments, Fenwick, Union-Find                       | Avancé        | Not started                                                     |
+| Graphes (matrice et liste d'adjacence)                        | Fondamental   | Partiel (grille, héritage 1.0.0)                                |
 
 ## C. Tris
 
-| Tri                          | Niveau        | Statut                                                                |
-| ---------------------------- | ------------- | --------------------------------------------------------------------- |
-| Bulles, sélection, insertion | Fondamental   | Visualized (héritage 1.0.0)                                           |
-| Fusion, rapide, tas          | Intermédiaire | Visualized (héritage 1.0.0)                                           |
-| Comptage, radix, seau        | Intermédiaire | Comptage, radix : Visualized (lot 4, e2e tested) ; seau : Not started |
-| Shell, Timsort, IntroSort    | Avancé        | Not started                                                           |
+| Tri                          | Niveau        | Statut                                                       |
+| ---------------------------- | ------------- | ------------------------------------------------------------ |
+| Bulles, sélection, insertion | Fondamental   | Visualized (héritage 1.0.0)                                  |
+| Fusion, rapide, tas          | Intermédiaire | Visualized (héritage 1.0.0)                                  |
+| Comptage, radix, seau        | Intermédiaire | Comptage, radix, seau : Visualized (lots 4 et 7, e2e tested) |
+| Shell, Timsort, IntroSort    | Avancé        | Not started                                                  |
 
 ## D. Recherches
 
