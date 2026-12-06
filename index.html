@@ -68,6 +68,10 @@
           <div class="caption">
             <h2 class="sr-only" data-i18n="explainTitle"></h2>
             <p id="explain" role="status" aria-live="polite"></p>
+            <a id="code-now" class="code-now" href="#code-card" hidden>
+              <span id="code-now-n"></span>
+              <code id="code-now-text"></code>
+            </a>
           </div>
 
           <div class="transport">
@@ -128,6 +132,18 @@
               <span data-i18n="k_step"></span> · <kbd>/</kbd> <span data-i18n="k_search"></span>
             </p>
           </div>
+        </section>
+
+        <section id="code-card" class="card code-card" aria-labelledby="s-code">
+          <div class="code-head">
+            <h2 id="s-code" data-i18n="codeTitle"></h2>
+            <span class="code-lang">TypeScript</span>
+            <button id="code-copy" class="small" type="button" data-i18n="copyCode"></button>
+          </div>
+          <p class="note" data-i18n="codeNote"></p>
+          <pre id="code" class="code" tabindex="0" aria-labelledby="s-code"><code id="code-lines"></code></pre>
+          <h3 class="code-sub" data-i18n="codeExample"></h3>
+          <pre class="code code-example"><code id="code-example"></code></pre>
         </section>
 
         <section id="quiz" class="card quiz" aria-labelledby="s-quiz">

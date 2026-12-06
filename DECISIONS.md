@@ -67,3 +67,12 @@ Choix pris en autonomie, avec la raison. Chaque entrée peut être remise en cau
   - Il tourne à la demande (`gh workflow run deploy.yml -R evo-dev-solutions/evo-dev-solutions.github.io`), à chaque push sur ce dépôt et toutes les 2 heures.
 - **Raison** : demande explicite de l'utilisateur le 2026-12-06 vers 21:48 (« utilise github.io et publie là-bas. On va plus utiliser Netlify »). GitHub Pages n'a pas de crédits de déploiement.
 - **Conséquence pour D6** : après chaque fusion dans `main`, je lance le workflow et je vérifie la page en ligne dans le navigateur.
+
+## D11 — Carte de code : TypeScript testé, sous la scène
+
+- **Décision** : chaque sujet affiche son code en TypeScript seulement (conforme à D3), sous la scène, avec la ligne de l'étape en cours éclairée.
+  - Le code est écrit pour être lu : pas d'astuces d'écriture, des commentaires courts en anglais. Les commentaires restent en anglais aussi dans l'interface française, comme dans la plupart du code réel.
+  - La ligne éclairée est répétée en une ligne sous la légende de l'étape, car sur un écran de 1440 × 900 la carte de code commence sous le bas de l'écran.
+  - Les étapes de tri reçoivent une étiquette (`tag`) quand l'action seule désignerait une autre ligne (pivot du tri rapide, extraction du tri par tas, restes de la fusion).
+- **Raison** : le GOAL (§5) demande un code cohérent avec le visualiseur. Les tests exécutent chaque code et le comparent à la trace : résultat identique, mêmes comparaisons et mêmes échanges. Ils vérifient aussi que chaque étape éclaire une ligne. Le code ne peut donc pas diverger de l'animation sans faire échouer les tests.
+- **Reste à faire** : 17 sujets n'ont pas encore de code (la carte est masquée pour eux). Aucun autre langage n'est affiché tant qu'il n'est pas testé de la même façon.

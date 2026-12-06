@@ -96,6 +96,14 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_n_ready: 'Ready or candidate',
     legend_n_kept: 'Kept or done',
     legend_n_dropped: 'Left out',
+    codeTitle: 'The code',
+    codeNote:
+      'Plain TypeScript, the same algorithm as the animation. The lit line is the one doing the step shown above; the tests run this code and check it agrees with the animation.',
+    codeExample: 'Example',
+    copyCode: 'Copy',
+    copied: 'Copied',
+    copySelect: 'Selected: press Ctrl+C',
+    codeLine: 'Code, line {n}',
   },
   fr: {
     g_dp: 'Programmation dynamique',
@@ -199,5 +207,13 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_n_ready: 'Prêt ou candidat',
     legend_n_kept: 'Gardé ou terminé',
     legend_n_dropped: 'Écarté',
+    codeTitle: 'Le code',
+    codeNote:
+      "Du TypeScript simple, le même algorithme que l'animation. La ligne éclairée est celle qui fait l'étape affichée au-dessus ; les tests exécutent ce code et vérifient qu'il suit l'animation.",
+    codeExample: 'Exemple',
+    copyCode: 'Copier',
+    copied: 'Copié',
+    copySelect: 'Sélectionné : appuyez sur Ctrl+C',
+    codeLine: 'Code, ligne {n}',
   },
 };
