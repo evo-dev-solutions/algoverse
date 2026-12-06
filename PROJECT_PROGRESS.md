@@ -27,7 +27,7 @@
 ## Current work
 
 - PR #1 fusionnée ; la suite se fait sur `feat/design-pass` (PR #2). Prochaine fusion vers 23:30 (D6).
-- Ensuite : passe de design avec le skill Impeccable (demande de l'utilisateur), sur AlgoVerse puis sur le site du studio.
+- Passe de design Impeccable faite (commit `66ea5b4`, détecteur : 9 constats → 0). Site du studio : PR #10 ouverte.
 
 ## Recent Git activity
 
@@ -84,7 +84,7 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 ## Next actions
 
 1. Vers 23:30 : fusionner la PR #2 (CI verte), ouvrir la suivante, déployer si Netlify le permet.
-2. Installer le skill Impeccable (après relecture) et l'appliquer à AlgoVerse, puis au site du studio.
+2. Vers 23:30 : fusionner aussi la PR #10 du studio (CI verte).
 3. Chapitres suivants : arbre AVL, trie, tri topologique, union-find, premiers problèmes de programmation dynamique.
 4. Quiz par sujet et panneau de code synchronisé avec les étapes.
 5. Le 2026-12-10 après 09:00 : redéployer le site Netlify depuis `main`.
