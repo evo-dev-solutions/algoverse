@@ -217,6 +217,7 @@ input[type='range'] {
 .brand {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   gap: 0.55rem;
   font-weight: 750;
   font-size: 1.12rem;
@@ -243,6 +244,7 @@ input[type='range'] {
 }
 .top-actions {
   display: flex;
+  flex-shrink: 0;
   gap: 0.3rem;
   margin-left: auto;
 }
@@ -691,6 +693,19 @@ dialog p {
   }
   .tagline {
     display: none;
+  }
+  /* Tighter header so the menu, brand and actions fit a 320 px phone whatever its fonts. */
+  .top {
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .logo {
+    flex-shrink: 0;
   }
   .shell {
     grid-template-columns: minmax(0, 1fr);
