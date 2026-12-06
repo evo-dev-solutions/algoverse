@@ -4,10 +4,10 @@
 
 - **Mission** : transformer AlgoVerse (1.0.0) en plateforme complète d'apprentissage des algorithmes et structures de données (voir `GOAL.md` dans le dossier personnel, et `ROADMAP.md`).
 - **Mission start time** : 2026-12-06 20:18 (heure locale, date de `GOAL.md`).
-- **Last update** : 2026-12-06 (voir l'historique git pour l'heure exacte de chaque commit).
-- **Elapsed execution time** : ~ 15 minutes au moment de ce point de contrôle.
-- **Overall completion estimate** : ~ 8 % de la mission complète (lots 2 et 3 testés, sur une base 1.0.0).
-- **Current development phase** : Phase 1 (analyse et architecture) bouclée ; Phase 3 (moteur de visualisation) en cours, avec un lot d'extension des traces.
+- **Last update** : 2026-12-06 20:27 CET (commit `5f21bb4`).
+- **Elapsed execution time** : ~ 10 minutes de temps réel (20:18 → 20:27). Le minimum de 12 h du GOAL n'est donc pas atteint.
+- **Overall completion estimate** : ~ 10 % de la mission complète.
+- **Current development phase** : Phase 5 à 6 (structures, recherches et tris) ; phase 3 (moteur de visualisation) à étendre aux structures.
 - **Minimum 12 h requirement** : non atteint à ce stade. Ce document est tenu à jour pour qu'une reprise puisse continuer exactement où l'on s'est arrêté.
 
 ## Completed work
@@ -19,15 +19,20 @@
 
 ## Current work
 
-- Lot 4 : tri par comptage et tri radix avec traces et tests.
+- Aucun lot en cours. Prochain lot : dessiner la pile, la file circulaire et la liste chaînée dans l'interface (ils ont déjà leurs traces et tests).
 
 ## Recent Git activity
 
-Mis à jour à chaque commit (voir la section « Historique » plus bas).
+Branche `feat/curriculum-expansion`, poussée sur `origin`. PR ouverte : https://github.com/evo-dev-solutions/algoverse/pull/1 (non fusionnée).
 
-| Commit    | Message                                                               | Push                |
-| --------- | --------------------------------------------------------------------- | ------------------- |
-| `7693096` | AlgoVerse 1.0.0: algorithms step by step (base de départ, sur `main`) | origin/main présent |
+| Commit    | Message                                                                      | Push   |
+| --------- | ---------------------------------------------------------------------------- | ------ |
+| `5f21bb4` | feat(ui): expose counting, radix and four advanced searches in the menus     | poussé |
+| `3139ff4` | feat(sorting): add traced counting and radix sort                            | poussé |
+| `6d09544` | docs(progress): record lots 2 and 3, format markdown                         | poussé |
+| `351e423` | feat(search): add jump, interpolation, exponential and ternary search traces | poussé |
+| `1fb75c3` | feat(structures): add traced stack, circular queue and linked list           | poussé |
+| `06d0644` | docs(progress): add mission tracking, roadmap, curriculum and decisions      | poussé |
 
 ## Curriculum coverage
 
@@ -44,11 +49,11 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 
 ## Testing
 
-- Tests exécutés : `npm test` (node:test, unitaires).
-- Tests passés : 17 / 17 sur la baseline.
-- Tests échoués : 0.
-- Tests end-to-end (Playwright) : non exécutés à ce stade (à lancer avant la PR).
-- Bugs connus : aucun identifié dans le code hérité. Limite connue : la fusion ne peut pas se rejouer en permutation à chaque étape (documentée dans `docs/ARCHITECTURE.md`).
+- Unitaires (`npm test`) : 46 / 46 passent (17 hérités, 29 nouveaux).
+- Typecheck, lint, build : passent.
+- End-to-end (`npm run test:e2e`) : 8 / 8 passent, dont un test qui joue chaque nouvel algorithme jusqu'à sa dernière étape sans erreur console.
+- `prettier --check` : passe sur les fichiers suivis (seul `HANDOFF.md`, fichier local exclu de git, est signalé).
+- Bugs connus : aucun identifié. Limites : la fusion ne se rejoue pas en permutation (documenté) ; le tri par comptage et radix comptent les lectures comme comparaisons (documenté dans l'interface).
 
 ## Problems and blockers
 
@@ -58,11 +63,11 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 
 ## Next actions
 
-1. Terminer le lot 2 : `src/structures.ts` (pile, file, file circulaire, liste chaînée) avec traces et tests.
-2. Lot 3 : recherches avancées (saut, interpolation, exponentielle, ternaire) avec traces et tests.
-3. Lot 4 : tri par comptage et tri radix avec traces et tests.
-4. Lot 5 : intégrer les nouveaux algorithmes dans l'interface (sélecteur, contrôles existants).
-5. Lancer `npm run check` complet (dont e2e), mettre à jour `CHANGELOG.md`, ouvrir une PR vers `main` (CI sur PR).
+1. Dessiner pile, file circulaire et liste chaînée dans l'interface (nouvelle option de menu, rendu dédié, contrôles de lecture).
+2. Lot : tri par seau (bucket) avec traces et tests.
+3. Lot : tables de hachage (chaînage et adressage ouvert) avec traces.
+4. Ajouter un test unitaire de cohérence des dictionnaires i18n pour les nouvelles clés.
+5. Après relecture de la PR par l'utilisateur : rebaser sur `main` si nécessaire, puis continuer les lots suivants.
 
 ## Decisions
 
