@@ -222,6 +222,31 @@ test('the theme button cycles light, dark and automatic, and is remembered', asy
   await page.close();
 });
 
+test('the quiz asks what follows a comparison, checks the answer against the trace and keeps score', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  assert.equal(await page.isVisible('#quiz'), true, 'sorting topics have a quiz');
+  await page.click('#quiz-start');
+  const options = await page.$$eval('.quiz-option', (els) => els.map((el) => el.textContent ?? ''));
+  assert.ok(options.length >= 2, 'there is a real choice');
+  const before = await counter(page);
+  await page.keyboard.press('2');
+  const after = await counter(page);
+  assert.equal(after[0], before[0] + 1, 'answering plays the real next step');
+  assert.match((await page.textContent('#quiz-feedback')) ?? '', /Right|Not this time/);
+  assert.match((await page.textContent('#quiz-score')) ?? '', /of 1 right/);
+  assert.equal(await page.isVisible('.quiz-option[data-state="right"]'), true, 'the right answer is shown');
+  await page.click('#quiz-start');
+  await page.click('.quiz-option >> nth=0');
+  assert.match((await page.textContent('#quiz-score')) ?? '', /of 2 right/);
+  await choose(page, 'stack');
+  assert.equal(await page.isHidden('#quiz'), true, 'structures have no quiz yet');
+  await choose(page, 'binary');
+  assert.equal((await page.textContent('#quiz-score'))?.trim(), '', 'the score starts again for a new topic');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('switches to French and translates the controls and explanation', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
