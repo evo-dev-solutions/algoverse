@@ -38,6 +38,12 @@ The interface merges these registries with the original ones (`SORT_ALGOS`, `SEA
 
 `src/quiz.ts` builds "predict the next step" questions from an array trace: it asks on a comparison, and the answer is the action of the step that really follows. The choices are the actions that ever follow a comparison in that trace, so the quiz cannot disagree with the animation.
 
+## Code listings
+
+`src/listings.ts` holds a TypeScript listing per topic, with its example arguments and expected result. A line that does a kind of step ends with a marker in its comment, such as `// @swap` or `// @tr_kmp_slide`: a step's action, its caption key, or a tag. `parseListing` strips the markers and records which line each one points at; `lineFor` picks the line for a step from its most specific key (tag, then caption key, then action). Sort steps carry a `tag` when the action alone would point at the wrong line: a quick-sort pivot swap, a heap-sort extraction, merge sort's leftover copies. `src/code-panel.ts` draws the card and the one-line strip under the caption, and scrolls only the code box, never the page.
+
+`tests/unit/listings.test.ts` compiles every listing with esbuild and runs it on random inputs. Each run must return what the traced algorithm returns. For sorts, searches and KMP it must also do the same work: values are boxed to count comparisons, and the array is wrapped to count reads, writes and swaps. Every non-start step must light a line, every marker must be reached by some step, and every tag must have its own line.
+
 ## Algorithms and what the tests check
 
 | Algorithm                                        | Test against                                                                                                                                                      |
@@ -57,6 +63,7 @@ The interface merges these registries with the original ones (`SORT_ALGOS`, `SEA
 | Knuth–Morris–Pratt                               | the plain search over 300 random cases (overlaps included); the prefix table against its definition; the text index never moves back; at most 2n + 2m comparisons |
 | Kruskal, Prim                                    | a brute-force minimum spanning tree over every set of V − 1 edges, on 60 graphs; kept edges span without a loop; every skipped edge joins one group               |
 | Topological sort                                 | every node once, and each edge points forward in the order, on 60 graphs                                                                                          |
+| Code listings                                    | the traced algorithm on random inputs: same result; for sorts, searches and KMP the same comparisons, swaps, writes and letter reads; every step lights a line    |
 
 ## Interface
 

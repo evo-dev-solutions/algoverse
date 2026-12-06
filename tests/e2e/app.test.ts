@@ -336,6 +336,38 @@ test('graph topics on nodes and edges: Kruskal and Prim agree, and the topologic
   await page.close();
 });
 
+test('the code card lights the line doing each step and hides for topics without a listing', async () => {
+  const { page, errors } = await openPage(browser, `${url}?alg=bubble`);
+  await ready(page);
+  assert.equal(await page.isVisible('#code-card'), true);
+  assert.match((await page.textContent('#code-lines')) ?? '', /function bubbleSort\(a: number\[\]\): number\[\]/);
+  assert.match((await page.textContent('#code-example')) ?? '', /bubbleSort\(\[5, 2, 9, 1\]\);\s*\/\/ → \[1, 2, 5, 9\]/);
+  // The first step does nothing yet: no line is lit and the strip under the caption keeps its place, hidden.
+  assert.equal(await page.$('#code-lines .ln.now'), null);
+  assert.equal(await page.getAttribute('#code-now', 'class'), 'code-now idle');
+  await page.click('#forward');
+  assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /if \(a\[j \+ 1\] < a\[j\]\)/);
+  assert.match((await page.textContent('#code-now')) ?? '', /line 5[\s\S]*if \(a\[j \+ 1\] < a\[j\]\) \{/);
+  // Step until a swap: the lit line follows.
+  for (let i = 0; i < 40; i++) {
+    if ((await page.textContent('#explain'))?.includes('swap')) break;
+    await page.click('#forward');
+  }
+  assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /\[a\[j\], a\[j \+ 1\]\] = \[a\[j \+ 1\], a\[j\]\];/);
+  assert.equal(await page.$$eval('#code-lines .ln.now', (els) => els.length), 1, 'one line lit at a time');
+  // KMP's search phase starts on its own line.
+  await choose(page, 'kmp');
+  assert.match((await page.textContent('#code-lines')) ?? '', /function kmp\(text: string, pattern: string\)/);
+  await page.click('#forward');
+  assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /lps\[0\] is always 0/);
+  // Counting sort has no listing yet: the card and the strip are hidden rather than empty.
+  await choose(page, 'counting');
+  assert.equal(await page.isVisible('#code-card'), false);
+  assert.equal(await page.isVisible('#code-now'), false);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('switches to French and translates the controls and explanation', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);

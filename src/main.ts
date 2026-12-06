@@ -25,6 +25,7 @@ import {
 import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } from './backtracking';
 import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } from './text-search';
 import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
+import { copyListing, lightStep, showListing, type Lightable } from './code-panel';
 
 type Kind = Category | 'network';
 
@@ -1037,6 +1038,7 @@ function render(): void {
     }
   }
   renderMeasures();
+  lightStep(currentStep());
   $('explain').textContent = captionText();
   const total = totalSteps();
   $('back').toggleAttribute('disabled', index === 0);
@@ -1052,6 +1054,26 @@ function render(): void {
   if (question && answered === null && index !== question.at) {
     question = null;
     renderQuiz();
+  }
+}
+
+/** The step on screen, whatever the kind of topic, for the code card to light its line. */
+function currentStep(): Lightable | undefined {
+  switch (kind()) {
+    case 'graph':
+      return graphTrace.steps[index];
+    case 'structure':
+      return demoSteps[index];
+    case 'dp':
+      return dpTrace.steps[index];
+    case 'backtrack':
+      return queensTrace.steps[index];
+    case 'string':
+      return kmpTrace.steps[index];
+    case 'network':
+      return netTrace.steps[index];
+    default:
+      return arrayTrace.steps[index];
   }
 }
 
@@ -1133,6 +1155,7 @@ function renderLesson(): void {
   $('use-text').textContent = t('use_' + algo);
   $('avoid-text').textContent = t('avoid_' + algo);
   renderCost(tp);
+  showListing(algo);
   const next = nextTopic(algo);
   const btn = $<HTMLButtonElement>('next');
   btn.disabled = next === undefined;
@@ -1532,6 +1555,7 @@ function boot(): void {
   $input('scrub').addEventListener('input', (ev) => goTo(Number((ev.target as HTMLInputElement).value)));
   $('new').addEventListener('click', newData);
   $('quiz-start').addEventListener('click', askQuestion);
+  $('code-copy').addEventListener('click', () => void copyListing());
   $('play').addEventListener('click', togglePlay);
   $('back').addEventListener('click', () => goTo(index - 1));
   $('forward').addEventListener('click', () => goTo(index + 1));
