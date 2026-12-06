@@ -59,25 +59,16 @@
       <main id="main" class="work">
         <section class="card stage-card" aria-labelledby="topic-title">
           <div class="topic-head">
-            <div>
-              <p id="crumb" class="crumb"></p>
-              <h1 id="topic-title"></h1>
-            </div>
-            <span id="level" class="badge"></span>
+            <h1 id="topic-title"></h1>
+            <p class="meta"><span id="crumb"></span><span id="level" class="badge"></span></p>
           </div>
           <div class="canvas-wrap">
             <canvas id="stage" role="img" data-i18n-attr="aria-label:stage"></canvas>
           </div>
-          <ul id="legend" class="legend" aria-hidden="true">
-            <li data-kinds="sort search graph"><i class="sw sw-active"></i><span data-i18n="legend_active"></span></li>
-            <li data-kinds="structure"><i class="sw sw-active"></i><span data-i18n="legend_changed"></span></li>
-            <li data-kinds="sort"><i class="sw sw-settled"></i><span data-i18n="legend_settled"></span></li>
-            <li data-kinds="search"><i class="sw sw-target"></i><span data-i18n="legend_target"></span></li>
-            <li data-kinds="graph"><i class="sw sw-frontier"></i><span data-i18n="legend_frontier"></span></li>
-            <li data-kinds="sort search graph"><i class="sw sw-visited"></i><span data-i18n="legend_visited"></span></li>
-            <li data-kinds="graph"><i class="sw sw-path"></i><span data-i18n="legend_path"></span></li>
-            <li data-kinds="graph"><i class="sw sw-wall"></i><span data-i18n="legend_wall"></span></li>
-          </ul>
+          <div class="caption">
+            <h2 class="sr-only" data-i18n="explainTitle"></h2>
+            <p id="explain" role="status" aria-live="polite"></p>
+          </div>
 
           <div class="transport">
             <button id="reset" class="icon" type="button" data-i18n-attr="aria-label:reset;title:reset">
@@ -106,11 +97,33 @@
             </label>
           </div>
 
-          <div class="caption">
-            <h2 class="caption-title" data-i18n="explainTitle"></h2>
-            <p id="explain" role="status" aria-live="polite"></p>
+          <div class="stage-foot">
+            <ul id="legend" class="legend" aria-hidden="true">
+              <li data-kinds="sort search graph"><i class="sw sw-active"></i><span data-i18n="legend_active"></span></li>
+              <li data-kinds="structure"><i class="sw sw-active"></i><span data-i18n="legend_changed"></span></li>
+              <li data-kinds="sort"><i class="sw sw-settled"></i><span data-i18n="legend_settled"></span></li>
+              <li data-kinds="search"><i class="sw sw-target"></i><span data-i18n="legend_target"></span></li>
+              <li data-kinds="graph"><i class="sw sw-frontier"></i><span data-i18n="legend_frontier"></span></li>
+              <li data-kinds="sort search graph"><i class="sw sw-visited"></i><span data-i18n="legend_visited"></span></li>
+              <li data-kinds="graph"><i class="sw sw-path"></i><span data-i18n="legend_path"></span></li>
+              <li data-kinds="graph"><i class="sw sw-wall"></i><span data-i18n="legend_wall"></span></li>
+            </ul>
+            <p class="keys">
+              <kbd data-i18n="k_space">Space</kbd> <span data-i18n="k_play"></span> · <kbd>←</kbd> <kbd>→</kbd>
+              <span data-i18n="k_step"></span> · <kbd>/</kbd> <span data-i18n="k_search"></span>
+            </p>
           </div>
-          <p class="keys" data-i18n="keys"></p>
+        </section>
+
+        <section id="quiz" class="card quiz" aria-labelledby="s-quiz">
+          <div class="quiz-head">
+            <h2 id="s-quiz" data-i18n="quizTitle"></h2>
+            <span id="quiz-score" class="quiz-score"></span>
+          </div>
+          <p id="quiz-prompt" class="quiz-prompt"></p>
+          <div id="quiz-options" class="quiz-options" role="group" aria-labelledby="quiz-prompt"></div>
+          <p id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite"></p>
+          <button id="quiz-start" type="button"></button>
         </section>
 
         <section class="card data-card" aria-labelledby="s-controls">
@@ -134,9 +147,17 @@
         <section class="card">
           <h2 id="s-about" data-i18n="howItWorks"></h2>
           <p id="about-text" class="about"></p>
-          <h3 class="use" data-i18n="useWhen"></h3>
+          <h3 class="use">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z" /></svg>
+            <span data-i18n="useWhen"></span>
+          </h3>
           <p id="use-text"></p>
-          <h3 class="avoid" data-i18n="avoidWhen"></h3>
+          <h3 class="avoid">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3 1.6 21h20.8zm0 4.2L18.9 19H5.1zM11 10v5h2v-5zm0 6.2v2h2v-2z" />
+            </svg>
+            <span data-i18n="avoidWhen"></span>
+          </h3>
           <p id="avoid-text"></p>
         </section>
         <section class="card">
