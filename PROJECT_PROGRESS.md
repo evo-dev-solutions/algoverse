@@ -6,7 +6,7 @@
 - **Mission start time** : 2026-12-06 20:18 (heure locale, date de `GOAL.md`).
 - **Last update** : 2026-12-06 (voir l'historique git pour l'heure exacte de chaque commit).
 - **Elapsed execution time** : ~ 15 minutes au moment de ce point de contrôle.
-- **Overall completion estimate** : ~ 3 % de la mission complète (fondations + un premier lot de contenu testé).
+- **Overall completion estimate** : ~ 8 % de la mission complète (lots 2 et 3 testés, sur une base 1.0.0).
 - **Current development phase** : Phase 1 (analyse et architecture) bouclée ; Phase 3 (moteur de visualisation) en cours, avec un lot d'extension des traces.
 - **Minimum 12 h requirement** : non atteint à ce stade. Ce document est tenu à jour pour qu'une reprise puisse continuer exactement où l'on s'est arrêté.
 
@@ -19,14 +19,14 @@
 
 ## Current work
 
-- Lot 2 : moteur de traces pour structures de données linéaires (pile, file, file circulaire, liste chaînée) avec tests de correction et de complexité.
+- Lot 4 : tri par comptage et tri radix avec traces et tests.
 
 ## Recent Git activity
 
 Mis à jour à chaque commit (voir la section « Historique » plus bas).
 
-| Commit | Message | Push |
-| ------ | ------- | ---- |
+| Commit    | Message                                                               | Push                |
+| --------- | --------------------------------------------------------------------- | ------------------- |
 | `7693096` | AlgoVerse 1.0.0: algorithms step by step (base de départ, sur `main`) | origin/main présent |
 
 ## Curriculum coverage
@@ -34,13 +34,13 @@ Mis à jour à chaque commit (voir la section « Historique » plus bas).
 Statuts : `Not started` · `In progress` · `Implemented` · `Tested` · `Visualized` · `Documented`.
 Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail complet dans `CURRICULUM.md`.
 
-| Sujet | Statut |
-| ----- | ------ |
-| Tri à bulles, insertion, sélection, fusion, rapide, tas | Visualized, Tested, Documented (héritage 1.0.0) |
-| Recherche linéaire, binaire | Visualized, Tested, Documented (héritage 1.0.0) |
-| Parcours en largeur, en profondeur, Dijkstra (grille) | Visualized, Tested, Documented (héritage 1.0.0) |
-| Pile, file, file circulaire, liste chaînée (moteur de traces) | In progress |
-| Autres sujets du GOAL | Not started |
+| Sujet                                                         | Statut                                          |
+| ------------------------------------------------------------- | ----------------------------------------------- |
+| Tri à bulles, insertion, sélection, fusion, rapide, tas       | Visualized, Tested, Documented (héritage 1.0.0) |
+| Recherche linéaire, binaire                                   | Visualized, Tested, Documented (héritage 1.0.0) |
+| Parcours en largeur, en profondeur, Dijkstra (grille)         | Visualized, Tested, Documented (héritage 1.0.0) |
+| Pile, file, file circulaire, liste chaînée (moteur de traces) | In progress                                     |
+| Autres sujets du GOAL                                         | Not started                                     |
 
 ## Testing
 
