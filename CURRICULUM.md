@@ -70,6 +70,13 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Fibonacci (mémoïsation et tabulation)               | Fondamental   | Not started                                                          |
 | Rendu de monnaie, plus longue sous-suite croissante | Intermédiaire | Not started                                                          |
 
-## G. Glouton, H. Retour arrière, I. Chaînes, J. Avancé
+## H. Retour arrière
+
+| Problème                             | Niveau        | Statut                                                                              |
+| ------------------------------------ | ------------- | ----------------------------------------------------------------------------------- |
+| N reines                             | Intermédiaire | Visualized, Tested (échiquier 4 à 8, conflits et retours, comparé aux permutations) |
+| Sudoku, sous-ensembles, permutations | Intermédiaire | Not started                                                                         |
+
+## G. Glouton, I. Chaînes, J. Avancé
 
 Non commencé. Voir `ROADMAP.md` (phases 8 et 9).

@@ -112,6 +112,15 @@ const EN = {
   tr_dp_ks_skip: 'Same value as the row above: item {i} stays out',
   tr_dp_ks_done: 'Best value {v}, with item(s) {items}',
   tr_dp_ks_empty: 'Nothing fits: the best value is 0',
+
+  tr_bt_start: 'Place {n} queens so that no two share a row, a column or a diagonal: one queen per row, from the top',
+  tr_bt_try: 'Row {r}: try column {c}',
+  tr_bt_col: 'Row {r}, column {c}: the queen in row {q} already holds this column',
+  tr_bt_diag: 'Row {r}, column {c}: the queen in row {q} attacks along a diagonal',
+  tr_bt_place: 'Row {r}, column {c} is safe: place a queen and go to the next row',
+  tr_bt_back: 'Row {r} has no safe column left: take back the queen in row {p} and move it right',
+  tr_bt_solved: 'All {n} queens are safe, found after {k} squares tried',
+  tr_bt_none: 'No layout works: {n} queens cannot all be safe on this board',
 } as const;
 
 export type TraceKey = keyof typeof EN;
@@ -227,6 +236,16 @@ const FR: Record<TraceKey, string> = {
   tr_dp_ks_skip: 'Même valeur que la ligne du dessus : l’objet {i} reste dehors',
   tr_dp_ks_done: 'Meilleure valeur {v}, avec le ou les objets {items}',
   tr_dp_ks_empty: 'Rien ne rentre : la meilleure valeur est 0',
+
+  tr_bt_start:
+    'Placer {n} reines sans que deux partagent une ligne, une colonne ou une diagonale : une reine par ligne, depuis le haut',
+  tr_bt_try: 'Ligne {r} : on essaie la colonne {c}',
+  tr_bt_col: 'Ligne {r}, colonne {c} : la reine de la ligne {q} occupe déjà cette colonne',
+  tr_bt_diag: 'Ligne {r}, colonne {c} : la reine de la ligne {q} attaque en diagonale',
+  tr_bt_place: 'Ligne {r}, colonne {c} est sûre : on pose une reine et on passe à la ligne suivante',
+  tr_bt_back: 'La ligne {r} n’a plus de colonne sûre : on reprend la reine de la ligne {p} et on la décale à droite',
+  tr_bt_solved: 'Les {n} reines sont en sécurité, trouvées après {k} cases essayées',
+  tr_bt_none: 'Aucune disposition ne marche : {n} reines ne peuvent pas toutes être en sécurité sur cet échiquier',
 };
 
 export const TRACE_STRINGS: { en: Record<TraceKey, string>; fr: Record<TraceKey, string> } = { en: EN, fr: FR };

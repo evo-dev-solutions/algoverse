@@ -539,6 +539,9 @@ input[type='range'] {
 .sw-wall {
   background: var(--fg);
 }
+.sw-bad {
+  background: var(--bad);
+}
 .sw-trail {
   background: color-mix(in srgb, var(--ok) 30%, transparent);
 }

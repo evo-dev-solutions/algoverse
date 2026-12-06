@@ -5,7 +5,7 @@
 - **Mission** : transformer AlgoVerse (1.0.0) en plateforme complète d'apprentissage des algorithmes et structures de données (voir `GOAL.md` dans le dossier personnel, et `ROADMAP.md`).
 - **Mission start time** : 2026-12-06 20:18 (heure de Paris, date de `GOAL.md`).
 - **Last update** : 2026-12-06 22:01.
-- **Elapsed execution time** : environ 2 heures (20:18 → 22:01). Le minimum de 12 h du GOAL n'est pas atteint.
+- **Elapsed execution time** : environ 1 h 45 (20:18 → 22:01). Le minimum de 12 h du GOAL n'est pas atteint.
 - **Overall completion estimate** : environ 25 % de la mission complète. Le socle (traces, interface, système d'apprentissage, tests) est en place ; la plupart des chapitres du programme restent à écrire.
 - **Current development phase** : expérience d'apprentissage (phase 7) et chapitres structures, recherches, tris (phases 5 et 6).
 - **Cycle de livraison** : toutes les 2 heures, fusion de la PR dans `main`, nouvelle PR, publication sur GitHub Pages (`DECISIONS.md`, D6 et D10). En ligne : https://evo-dev-solutions.github.io/algoverse/.

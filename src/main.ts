@@ -11,6 +11,7 @@ import { CATEGORIES, TOPICS, nextTopic, searchTopics, topic, type Category, type
 import { loadExplored, loadTheme, nextTheme, saveExplored, saveTheme, type Theme } from './prefs';
 import { nextQuestion, record, type Question, type Score } from './quiz';
 import { WORD_PAIRS, cleanWord, editDistance, knapsack, lcs, randomItems, type Cell, type DpStep, type DpTrace } from './dp';
+import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } from './backtracking';
 
 type Kind = Category;
 
@@ -47,6 +48,8 @@ let demoSteps: DemoStep[] = runDemo('stack', values, target);
 // The two words of the string tables, shared by both topics so a learner can compare them on the same pair.
 let [wordA, wordB] = WORD_PAIRS[0] ?? ['KITTEN', 'SITTING'];
 let dpTrace: DpTrace = lcs(wordA, wordB);
+let queensN = 4;
+let queensTrace: QueensTrace = queens(queensN);
 let index = 0;
 let timer: ReturnType<typeof setInterval> | undefined;
 let interval = SPEEDS['normal'] ?? 400;
@@ -64,10 +67,11 @@ const totalSteps = (): number => {
   if (kind() === 'graph') return graphTrace.steps.length;
   if (kind() === 'structure') return demoSteps.length;
   if (kind() === 'dp') return dpTrace.steps.length;
+  if (kind() === 'backtrack') return queensTrace.steps.length;
   return arrayTrace.steps.length;
 };
 
-function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'line' | 'card' | 'bg' | 'bar' | 'font' | 'mono', string> {
+function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'bad' | 'line' | 'card' | 'bg' | 'bar' | 'font' | 'mono', string> {
   const css = getComputedStyle(document.documentElement);
   const v = (n: string): string => css.getPropertyValue(n).trim();
   return {
@@ -75,6 +79,7 @@ function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'line' | 'card' | '
     muted: v('--muted'),
     accent: v('--accent'),
     ok: v('--ok'),
+    bad: v('--bad'),
     line: v('--line'),
     card: v('--card'),
     bg: v('--bg'),
@@ -525,6 +530,116 @@ function drawTable(
   }
 }
 
+/** A queen: a crown with three points on a band, drawn so it reads at every board size. */
+function crown(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string): void {
+  const w = s * 0.62;
+  const h = s * 0.5;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x - w / 2, y + h * 0.32);
+  ctx.lineTo(x - w / 2, y - h * 0.22);
+  ctx.lineTo(x - w / 4, y + h * 0.04);
+  ctx.lineTo(x, y - h * 0.42);
+  ctx.lineTo(x + w / 4, y + h * 0.04);
+  ctx.lineTo(x + w / 2, y - h * 0.22);
+  ctx.lineTo(x + w / 2, y + h * 0.32);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillRect(x - w / 2, y + h * 0.4, w, h * 0.16);
+  for (const [px, py] of [
+    [x - w / 2, y - h * 0.22],
+    [x, y - h * 0.42],
+    [x + w / 2, y - h * 0.22],
+  ] as const) {
+    ctx.beginPath();
+    ctx.arc(px, py, Math.max(1.5, s * 0.05), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/**
+ * Draws one step of the N-Queens search: the board, the queens placed so far, the square being tried and, on a
+ * conflict, a line from the queen that attacks it. A queen just taken back stays as a faint outline for one step.
+ */
+function drawBoard(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: QueensStep,
+  n: number,
+  c: ReturnType<typeof colors>,
+): void {
+  const label = 22;
+  const size = Math.max(16, Math.min(72, (h - 16 - label) / n, (w - 16 - label) / n));
+  const ox = (w - size * n + label) / 2;
+  const oy = (h - size * n - label) / 2;
+  const center = (r: number, k: number): [number, number] => [ox + k * size + size / 2, oy + r * size + size / 2];
+  const [cr, ck] = step.cell ?? [-1, -1];
+  const solved = step.action === 'solved';
+  for (let r = 0; r < n; r++) {
+    for (let k = 0; k < n; k++) {
+      const x = ox + k * size;
+      const y = oy + r * size;
+      ctx.fillStyle = c.card;
+      ctx.fillRect(x, y, size, size);
+      if ((r + k) % 2 === 1) {
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle = c.bar;
+        ctx.fillRect(x, y, size, size);
+        ctx.globalAlpha = 1;
+      }
+      if (r === cr && k === ck && step.action !== 'back') {
+        ctx.globalAlpha = step.action === 'conflict' ? 0.3 : 0.45;
+        ctx.fillStyle = step.action === 'conflict' ? c.bad : c.accent;
+        ctx.fillRect(x, y, size, size);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = step.action === 'conflict' ? c.bad : c.accent;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 1.5, y + 1.5, size - 3, size - 3);
+      }
+    }
+  }
+  ctx.strokeStyle = c.line;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(ox, oy, size * n, size * n);
+
+  // Row numbers down the side and column numbers along the bottom, as the captions count them.
+  ctx.font = `600 ${Math.max(10, Math.round(Math.min(size * 0.3, 13)))}px ${c.mono}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < n; i++) {
+    ctx.fillStyle = i === cr ? c.accent : c.muted;
+    ctx.fillText(String(i + 1), ox - label / 2, oy + i * size + size / 2);
+    ctx.fillStyle = i === ck ? c.accent : c.muted;
+    ctx.fillText(String(i + 1), ox + i * size + size / 2, oy + n * size + label / 2);
+  }
+
+  if (step.action === 'conflict' && step.attacker && step.cell) {
+    const [x1, y1] = center(step.attacker[0], step.attacker[1]);
+    const [x2, y2] = center(step.cell[0], step.cell[1]);
+    ctx.strokeStyle = c.bad;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  step.queens.forEach((k, r) => {
+    if (k < 0) return;
+    const [x, y] = center(r, k);
+    const attacker = step.action === 'conflict' && step.attacker?.[0] === r;
+    crown(ctx, x, y, size, solved ? c.ok : attacker ? c.bad : c.fg);
+  });
+  if (step.action === 'back' && step.cell) {
+    const [x, y] = center(step.cell[0], step.cell[1]);
+    ctx.globalAlpha = 0.3;
+    crown(ctx, x, y, size, c.fg);
+    ctx.globalAlpha = 1;
+  }
+}
+
 function explainKey(): string {
   const step = kind() === 'graph' ? graphTrace.steps[index] : arrayTrace.steps[index];
   const action = step?.action ?? 'start';
@@ -564,6 +679,10 @@ function renderMeasures(): void {
   if (kind() === 'structure') {
     const step = demoSteps[index];
     add(t('m_items'), String(step ? demoCount(algo as DemoKind, step) : 0));
+  } else if (kind() === 'backtrack') {
+    const step = queensTrace.steps[index];
+    add(t('m_tries'), String(step?.tries ?? 0));
+    add(t('m_backs'), String(step?.backs ?? 0));
   } else if (kind() === 'dp') {
     const step = dpTrace.steps[index];
     const filled = step ? step.table.flat().filter((v) => v !== null).length : 0;
@@ -626,6 +745,9 @@ function render(): void {
     } else if (kind() === 'dp') {
       const step = dpTrace.steps[index];
       if (step) drawTable(ctx, w, h, step, dpTrace, c);
+    } else if (kind() === 'backtrack') {
+      const step = queensTrace.steps[index];
+      if (step) drawBoard(ctx, w, h, step, queensTrace.n, c);
     } else {
       const step = arrayTrace.steps[index];
       if (step) drawBars(ctx, w, h, step, c);
@@ -652,9 +774,15 @@ function render(): void {
 
 /** What the current step says: a recorded caption for structures and tables, a generic one for arrays and grids. */
 function captionText(): string {
-  const said = kind() === 'structure' ? demoSteps[index]?.say : kind() === 'dp' ? dpTrace.steps[index]?.say : undefined;
-  if (said) return t(said.key, said.vars);
-  return kind() === 'structure' || kind() === 'dp' ? '' : t(explainKey());
+  const recorded: Record<string, () => { key: string; vars: Record<string, string | number> } | undefined> = {
+    structure: () => demoSteps[index]?.say,
+    dp: () => dpTrace.steps[index]?.say,
+    backtrack: () => queensTrace.steps[index]?.say,
+  };
+  const read = recorded[kind()];
+  if (!read) return t(explainKey());
+  const said = read();
+  return said ? t(said.key, said.vars) : '';
 }
 
 function stop(): void {
@@ -682,6 +810,8 @@ function build(): void {
     arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(sorted, target);
   } else if (kind() === 'structure') {
     demoSteps = runDemo(algo as DemoKind, values, target);
+  } else if (kind() === 'backtrack') {
+    queensTrace = queens(queensN);
   } else if (kind() === 'dp') {
     if (algo === 'knapsack') {
       const { items, capacity } = randomItems(seed);
@@ -915,8 +1045,13 @@ function onKey(ev: KeyboardEvent): void {
 
 function syncControls(): void {
   const noSize = kind() === 'graph' || kind() === 'dp';
+  const board = kind() === 'backtrack';
   $input('size').disabled = noSize;
   $('size-field').hidden = noSize;
+  // The same slider sets the array size, or the board size for N-Queens.
+  $input('size').min = String(board ? MIN_QUEENS : 5);
+  $input('size').max = String(board ? MAX_QUEENS : 40);
+  $('size-label').textContent = t(board ? 'boardSize' : 'size');
   const words = algo === 'lcs' || algo === 'edit';
   for (const [field, value] of [
     ['word-a', wordA],
@@ -930,8 +1065,8 @@ function syncControls(): void {
   $input('target').disabled = !usesTarget;
   $('target-field').hidden = !usesTarget;
   $input('target').value = String(target);
-  $input('size').value = String(size);
-  $('size-out').textContent = kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : String(size);
+  $input('size').value = String(board ? queensN : size);
+  $('size-out').textContent = kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : board ? `${queensN} × ${queensN}` : String(size);
 }
 
 function newData(): void {
@@ -1059,6 +1194,12 @@ function boot(): void {
     }
   });
   $input('size').addEventListener('input', (ev) => {
+    if (kind() === 'backtrack') {
+      queensN = Number((ev.target as HTMLInputElement).value);
+      syncControls();
+      build();
+      return;
+    }
     size = Number((ev.target as HTMLInputElement).value);
     values = randomArray(size, seed);
     target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? 1;

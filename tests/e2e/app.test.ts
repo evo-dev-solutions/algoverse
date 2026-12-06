@@ -190,15 +190,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 28/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 29/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 28/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 29/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 28/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 29/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -274,6 +274,27 @@ test('dynamic programming tables follow typed words and end on the rebuilt answe
   await page.close();
 });
 
+test('N-Queens backs up on conflicts and the slider sets the board size', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'queens');
+  assert.equal((await page.textContent('#size-label'))?.trim(), 'Board size');
+  assert.equal((await page.textContent('#size-out'))?.trim(), '4 × 4');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.equal((await page.textContent('#explain'))?.trim(), 'All 4 queens are safe, found after 26 squares tried');
+  assert.match((await page.textContent('#measures')) ?? '', /Steps back\s*[1-9]/, 'four queens needs to back up');
+  await page.locator('#size').fill('8');
+  assert.equal((await page.textContent('#size-out'))?.trim(), '8 × 8');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.equal((await page.textContent('#explain'))?.trim(), 'All 8 queens are safe, found after 876 squares tried');
+  await choose(page, 'bubble');
+  assert.equal((await page.textContent('#size-label'))?.trim(), 'Array size', 'the slider is the array size again');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('switches to French and translates the controls and explanation', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
@@ -332,7 +353,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 28);
+  assert.equal(ids.length, 29);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -341,7 +362,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^28 of 28/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^29 of 29/);
   assert.deepEqual(errors, []);
   await page.close();
 });
