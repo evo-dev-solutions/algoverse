@@ -7,7 +7,7 @@
 
 **AlgoVerse brings computer science algorithms to life.** Pick a sort, a search or a shortest-path algorithm, press play or step through it, and go back when you want to see an earlier step. Every comparison, swap and visit is recorded, so the picture is always the real run of the algorithm.
 
-Live demo: <https://evo-dev-solutions.netlify.app/algoverse/> (English by default, French via the **FR** button or `?lang=fr`).
+Live demo: <https://evo-dev-solutions.github.io/algoverse/> (English by default, French via the **FR** button or `?lang=fr`).
 
 ![AlgoVerse in English](docs/screenshots/desktop.png)
 

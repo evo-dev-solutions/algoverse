@@ -10,7 +10,7 @@ web
 
 ## Stack
 
-TypeScript (strict), no runtime dependencies, bundled with esbuild into a static site. Canvas 2D for the stage. Tests with `node:test` and Playwright. Hosted on Netlify under `/algoverse/` of the studio site.
+TypeScript (strict), no runtime dependencies, bundled with esbuild into a static site. Canvas 2D for the stage. Tests with `node:test` and Playwright. Hosted on GitHub Pages under `/algoverse/` of the studio site.
 
 ## Users
 
