@@ -133,6 +133,20 @@ const EN = {
   tr_kmp_step: '{a} ≠ {b} at the start of the pattern: move one letter on in the text',
   tr_kmp_found: 'Match at position {s}. Keep the {v} letter(s) already matched and carry on',
   tr_kmp_done: '{n} match(es) in {k} comparisons, table included. Restarting after every mismatch takes {naive}',
+
+  tr_topo_start: 'Count the arrows coming into each node. Nodes with none can go first: {r}',
+  tr_topo_take: 'Output {u}: nothing is left before it. Order so far: {order}',
+  tr_topo_edge: 'Cross out {u} → {v}: {v} still waits for {k} arrow(s)',
+  tr_topo_ready: '{v} has nothing left before it: it can go next',
+  tr_topo_done: 'Topological order: {order}',
+  tr_kr_start: 'Sort the {m} edges by weight, then take each one unless it closes a loop',
+  tr_kr_keep: '{u}–{v} ({w}) joins two separate groups: keep it. Total {t}',
+  tr_kr_skip: '{u}–{v} ({w}) would close a loop: {u} and {v} are already in the same group',
+  tr_pr_start: 'Grow one tree from {s}, always adding the cheapest edge that leaves it',
+  tr_pr_first: '{v} starts the tree',
+  tr_pr_take: 'Add {v} through {u}–{v} ({w}), the cheapest edge leaving the tree. Total {t}',
+  tr_pr_update: '{u}–{x} ({w}) is now the cheapest known way to reach {x}',
+  tr_mst_done: 'Minimum spanning tree: {k} edges, total weight {t}',
 } as const;
 
 export type TraceKey = keyof typeof EN;
@@ -270,6 +284,20 @@ const FR: Record<TraceKey, string> = {
   tr_kmp_step: '{a} ≠ {b} au début du motif : on avance d’une lettre dans le texte',
   tr_kmp_found: 'Trouvé à la position {s}. On garde les {v} lettre(s) déjà reconnue(s) et on continue',
   tr_kmp_done: '{n} occurrence(s) en {k} comparaisons, table comprise. Tout recommencer après chaque échec en demande {naive}',
+
+  tr_topo_start: 'On compte les flèches qui arrivent sur chaque nœud. Ceux qui n’en ont aucune peuvent passer en premier : {r}',
+  tr_topo_take: 'On sort {u} : plus rien ne doit passer avant lui. Ordre pour l’instant : {order}',
+  tr_topo_edge: 'On barre {u} → {v} : {v} attend encore {k} flèche(s)',
+  tr_topo_ready: '{v} n’attend plus rien : il peut passer',
+  tr_topo_done: 'Ordre topologique : {order}',
+  tr_kr_start: 'On trie les {m} arêtes par poids, puis on prend chacune sauf si elle ferme une boucle',
+  tr_kr_keep: '{u}–{v} ({w}) relie deux groupes séparés : on la garde. Total {t}',
+  tr_kr_skip: '{u}–{v} ({w}) fermerait une boucle : {u} et {v} sont déjà dans le même groupe',
+  tr_pr_start: 'On fait pousser un seul arbre depuis {s}, en ajoutant toujours l’arête la moins chère qui en sort',
+  tr_pr_first: '{v} commence l’arbre',
+  tr_pr_take: 'On ajoute {v} par {u}–{v} ({w}), l’arête la moins chère qui sort de l’arbre. Total {t}',
+  tr_pr_update: '{u}–{x} ({w}) est maintenant le moyen connu le moins cher d’atteindre {x}',
+  tr_mst_done: 'Arbre couvrant minimal : {k} arêtes, poids total {t}',
 };
 
 export const TRACE_STRINGS: { en: Record<TraceKey, string>; fr: Record<TraceKey, string> } = { en: EN, fr: FR };
