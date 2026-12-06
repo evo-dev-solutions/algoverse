@@ -26,12 +26,13 @@
 
 ## Current work
 
-- Fusion de la PR #1 dans `main`, puis nouvelle PR pour la suite (D6).
+- PR #1 fusionnée ; la suite se fait sur `feat/design-pass` (PR #2). Prochaine fusion vers 23:30 (D6).
 - Ensuite : passe de design avec le skill Impeccable (demande de l'utilisateur), sur AlgoVerse puis sur le site du studio.
 
 ## Recent Git activity
 
-PR #1 (`feat/curriculum-expansion`) : https://github.com/evo-dev-solutions/algoverse/pull/1
+- PR #1 (`feat/curriculum-expansion`) fusionnée dans `main` le 2026-12-06 à 21:31 (commit de fusion `ccffe90`).
+- Branche en cours : `feat/design-pass` (PR #2), passe de design et suite du programme.
 
 | Commit    | Message                                                                      |
 | --------- | ---------------------------------------------------------------------------- |
@@ -82,7 +83,7 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 
 ## Next actions
 
-1. Fusionner la PR #1 (CI verte), ouvrir la PR suivante.
+1. Vers 23:30 : fusionner la PR #2 (CI verte), ouvrir la suivante, déployer si Netlify le permet.
 2. Installer le skill Impeccable (après relecture) et l'appliquer à AlgoVerse, puis au site du studio.
 3. Chapitres suivants : arbre AVL, trie, tri topologique, union-find, premiers problèmes de programmation dynamique.
 4. Quiz par sujet et panneau de code synchronisé avec les étapes.
