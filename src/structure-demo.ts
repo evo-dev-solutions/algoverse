@@ -1,9 +1,10 @@
 // Scripted runs of the traced data structures, for the interface. Each run performs real operations on the
 // structure in src/structures.ts or src/hashtable.ts and maps every recorded step to one shape the canvas can draw.
 import { ChainedHashTable } from './hashtable';
+import { MinHeap } from './priority-queue';
 import { CircularQueue, LinkedList, Stack } from './structures';
 
-export type DemoKind = 'stack' | 'queue' | 'list' | 'hash';
+export type DemoKind = 'stack' | 'queue' | 'list' | 'hash' | 'pq';
 
 export interface DemoStep {
   action: string;
@@ -67,6 +68,23 @@ export function runDemo(kind: DemoKind, values: readonly number[], target: numbe
     l.find(target);
     l.delete(at(values, 2, target));
     return fromStructure(l.trace().steps);
+  }
+  if (kind === 'pq') {
+    const heap = new MinHeap();
+    for (let i = 0; i < 6; i++) heap.insert(at(values, i, target));
+    heap.peek();
+    heap.extractMin();
+    heap.insert(target);
+    heap.extractMin();
+    return heap.trace().map((s) => ({
+      action: s.action,
+      message: s.message,
+      items: s.items,
+      active: s.active,
+      pointers: {},
+      buckets: null,
+      bucket: -1,
+    }));
   }
   const h = new ChainedHashTable(4);
   for (let i = 0; i < 8; i++) h.set(at(values, i, target));
