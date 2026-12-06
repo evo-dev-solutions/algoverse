@@ -7,36 +7,13 @@ import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './
 import { randomArray } from './rng';
 import { demoCount, runDemo, type DemoKind, type DemoStep } from './structure-demo';
 import type { BstNode } from './bst';
+import { CATEGORIES, TOPICS, nextTopic, searchTopics, topic, type Category, type Topic } from './catalog';
+import { loadExplored, loadTheme, nextTheme, saveExplored, saveTheme, type Theme } from './prefs';
 
-type Kind = 'sort' | 'search' | 'graph' | 'structure';
+type Kind = Category;
 
-const KIND: Record<string, Kind> = {
-  bubble: 'sort',
-  insertion: 'sort',
-  selection: 'sort',
-  merge: 'sort',
-  quick: 'sort',
-  heap: 'sort',
-  counting: 'sort',
-  radix: 'sort',
-  bucket: 'sort',
-  linear: 'search',
-  binary: 'search',
-  jump: 'search',
-  interpolation: 'search',
-  exponential: 'search',
-  ternary: 'search',
-  bfs: 'graph',
-  dfs: 'graph',
-  dijkstra: 'graph',
-  stack: 'structure',
-  queue: 'structure',
-  list: 'structure',
-  hash: 'structure',
-  pq: 'structure',
-  open: 'structure',
-  bst: 'structure',
-};
+/** Which kind of picture each topic draws, straight from the catalog. */
+const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.category]));
 
 const SORT_ALGOS: Record<string, (input: readonly number[]) => Trace> = { ...SORTS, ...LINEAR_SORTS };
 const SEARCH_ALGOS: Record<string, (input: readonly number[], target: number) => Trace> = {
@@ -68,6 +45,8 @@ let demoSteps: DemoStep[] = runDemo('stack', values, target);
 let index = 0;
 let timer: ReturnType<typeof setInterval> | undefined;
 let interval = SPEEDS['normal'] ?? 400;
+const explored: Set<string> = loadExplored();
+let theme: Theme = loadTheme();
 
 const kind = (): Kind => KIND[algo] ?? 'sort';
 const totalSteps = (): number => {
@@ -209,6 +188,27 @@ function drawStructure(
     ctx.fillStyle = c.muted;
     ctx.fillText(text, x, y);
   };
+  // A tree node: a filled circle with its value, lit when it is the node the step is about.
+  const node = (x: number, y: number, r: number, label: string, lit: boolean): void => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = lit ? c.accent : c.card;
+    ctx.fill();
+    ctx.strokeStyle = lit ? c.accent : c.line;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.font = `600 ${Math.round(Math.max(11, Math.min(16, r * 0.62)))}px system-ui, sans-serif`;
+    ctx.fillStyle = lit ? c.bg : c.fg;
+    ctx.fillText(label, x, y + 0.5);
+  };
+  const edge = (a: { x: number; y: number }, b: { x: number; y: number }): void => {
+    ctx.strokeStyle = c.muted;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  };
 
   if (which === 'hash' && step.buckets) {
     const n = step.buckets.length;
@@ -239,28 +239,21 @@ function drawStructure(
     };
     walk(step.tree, 0);
     if (placed.size === 0) {
-      tag(w / 2, h / 2, 'empty');
+      tag(w / 2, h / 2, t('tr_empty'));
       return;
     }
-    const s = Math.min(40, (w / (placed.size + 1)) * 0.8);
-    const gap = depth > 0 ? Math.min(70, (h - 70) / depth) : 0;
+    // Nodes as large as the width allows; levels spread over the canvas height, centred when the tree is shallow.
+    const r = Math.max(10, Math.min(26, (w / (placed.size + 1)) * 0.42));
+    const gap = depth > 0 ? Math.min(110, (h - 2 * (r + 16)) / depth) : 0;
+    const y0 = (h - gap * depth) / 2;
     const pos = (n: BstNode): { x: number; y: number } => {
       const p = placed.get(n) ?? { i: 0, d: 0 };
-      return { x: ((p.i + 1) * w) / (placed.size + 1), y: 30 + p.d * gap };
+      return { x: ((p.i + 1) * w) / (placed.size + 1), y: y0 + p.d * gap };
     };
-    ctx.strokeStyle = c.muted;
-    ctx.lineWidth = 1.5;
-    for (const [a, b] of edges) {
-      const p = pos(a);
-      const q = pos(b);
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-      ctx.lineTo(q.x, q.y);
-      ctx.stroke();
-    }
+    for (const [a, b] of edges) edge(pos(a), pos(b));
     for (const n of placed.keys()) {
       const q = pos(n);
-      box(q.x - s / 2, q.y - s / 2, s, s, String(n.value), n.value === step.focus);
+      node(q.x, q.y, r, String(n.value), n.value === step.focus);
     }
     return;
   }
@@ -293,27 +286,20 @@ function drawStructure(
   const items = step.items;
   if (which === 'pq') {
     const n = items.length;
-    if (n === 0) tag(w / 2, h / 2, 'empty');
+    if (n === 0) tag(w / 2, h / 2, t('tr_empty'));
     const levels = Math.floor(Math.log2(Math.max(1, n))) + 1;
-    const gap = levels > 1 ? (h - 90) / (levels - 1) : 0;
-    const s = Math.min(40, (w / 2 ** (levels - 1)) * 0.6);
+    const r = Math.max(10, Math.min(26, (w / 2 ** (levels - 1)) * 0.36));
+    const gap = levels > 1 ? Math.min(110, (h - 2 * (r + 16)) / (levels - 1)) : 0;
+    const y0 = (h - gap * (levels - 1)) / 2;
     const at = (i: number): { x: number; y: number } => {
       const level = Math.floor(Math.log2(i + 1));
       const k = i - (2 ** level - 1);
-      return { x: ((k + 0.5) * w) / 2 ** level, y: 30 + level * gap };
+      return { x: ((k + 0.5) * w) / 2 ** level, y: y0 + level * gap };
     };
-    ctx.strokeStyle = c.muted;
-    for (let i = 1; i < n; i++) {
-      const p = at((i - 1) >> 1);
-      const q = at(i);
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-      ctx.lineTo(q.x, q.y);
-      ctx.stroke();
-    }
+    for (let i = 1; i < n; i++) edge(at((i - 1) >> 1), at(i));
     items.forEach((v, i) => {
       const q = at(i);
-      box(q.x - s / 2, q.y - s / 2, s, s, String(v), step.active.includes(i));
+      node(q.x, q.y, r, String(v), step.active.includes(i));
     });
     return;
   }
@@ -322,7 +308,7 @@ function drawStructure(
     const bw = Math.min(160, w * 0.3);
     const bh = 30;
     const x = w / 2 - bw / 2;
-    if (items.length === 0) tag(w / 2, h / 2, 'empty');
+    if (items.length === 0) tag(w / 2, h / 2, t('tr_empty'));
     items.forEach((v, i) => {
       const y = h - 16 - (i + 1) * (bh + 4);
       box(x, y, bw, bh, v === null ? '' : String(v), step.active.includes(i));
@@ -351,7 +337,7 @@ function drawStructure(
   const nw = Math.min(80, (w - 80) / Math.max(1, n));
   const x0 = w / 2 - (nw * n) / 2 + 20;
   const y = h / 2 - 20;
-  if (n === 0) tag(w / 2, h / 2, 'empty');
+  if (n === 0) tag(w / 2, h / 2, t('tr_empty'));
   items.forEach((v, i) => {
     const x = x0 + i * nw;
     if (i < n - 1) {
@@ -395,14 +381,14 @@ function renderMeasures(): void {
   const box = $('measures');
   box.replaceChildren();
   const add = (label: string, value: string): void => {
+    const pair = document.createElement('div');
     const dt = document.createElement('dt');
     dt.textContent = label;
     const dd = document.createElement('dd');
     dd.textContent = value;
-    box.append(dt, dd);
+    pair.append(dt, dd);
+    box.append(pair);
   };
-  const total = totalSteps();
-  add(t('m_step'), t('stepOf', { n: index + 1, total }));
   if (kind() === 'structure') {
     const step = demoSteps[index];
     add(t('m_items'), String(step ? demoCount(algo as DemoKind, step) : 0));
@@ -435,11 +421,18 @@ function render(): void {
   }
   renderMeasures();
   const current = demoSteps[index];
-  $('explain').textContent = kind() === 'structure' ? (current?.message ?? '') : t(explainKey());
+  $('explain').textContent = kind() === 'structure' ? (current ? t(current.say.key, current.say.vars) : '') : t(explainKey());
+  const total = totalSteps();
   $('back').toggleAttribute('disabled', index === 0);
-  $('forward').toggleAttribute('disabled', index >= totalSteps() - 1);
-  $('play').textContent = t(timer ? 'pause' : 'play');
+  $('forward').toggleAttribute('disabled', index >= total - 1);
+  $('play-label').textContent = t(timer ? 'pause' : 'play');
   $('play').setAttribute('aria-pressed', String(timer !== undefined));
+  const scrub = $input('scrub');
+  scrub.max = String(Math.max(0, total - 1));
+  scrub.value = String(index);
+  scrub.setAttribute('aria-valuetext', t('stepOf', { n: index + 1, total }));
+  $('stepcount').textContent = t('stepOf', { n: index + 1, total });
+  if (total > 1 && index >= total - 1) markExplored(algo);
 }
 
 function stop(): void {
@@ -450,11 +443,9 @@ function stop(): void {
 function start(): void {
   stop();
   timer = setInterval(() => {
-    if (index >= totalSteps() - 1) {
-      stop();
-    } else {
-      index++;
-    }
+    if (index < totalSteps() - 1) index++;
+    // Stop as soon as the last step shows, so the button reads "Play" again on that same frame.
+    if (index >= totalSteps() - 1) stop();
     render();
   }, interval);
 }
@@ -473,16 +464,219 @@ function build(): void {
     graphTrace = GRAPHS[algo as keyof typeof GRAPHS](grid);
   }
   index = 0;
-  renderAbout();
+  renderLesson();
   render();
 }
 
-function renderAbout(): void {
+/** Fills the lesson panel, the topic header and the legend for the current topic. */
+function renderLesson(): void {
+  const tp = topic(algo);
+  if (!tp) return;
+  const name = t('alg_' + algo);
+  $('crumb').textContent = t('g_' + tp.category);
+  $('topic-title').textContent = name;
+  const badge = $('level');
+  badge.className = `badge lvl-${tp.level}`;
+  badge.textContent = t(`lvl${tp.level}`);
+  document.title = `${name} · AlgoVerse`;
   $('about-text').textContent = t('d_' + algo);
+  $('use-text').textContent = t('use_' + algo);
+  $('avoid-text').textContent = t('avoid_' + algo);
+  renderCost(tp);
+  const next = nextTopic(algo);
+  const btn = $<HTMLButtonElement>('next');
+  btn.disabled = next === undefined;
+  btn.textContent = next ? t('next', { name: t('alg_' + next.id) }) : t('lastTopic');
+  btn.dataset['topic'] = next?.id ?? '';
+  for (const li of $('legend').querySelectorAll<HTMLElement>('li')) {
+    li.hidden = !(li.dataset['kinds'] ?? '').split(' ').includes(kind());
+  }
+}
+
+/** The cost table: translated labels for cases, code font for operation names. */
+function renderCost(tp: Topic): void {
+  const body = document.createElement('tbody');
+  const row = (label: string, value: string): void => {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.scope = 'row';
+    if (label.startsWith('cx_')) {
+      th.textContent = t(label);
+    } else {
+      const code = document.createElement('code');
+      code.textContent = label;
+      th.append(code);
+    }
+    const td = document.createElement('td');
+    td.textContent = value;
+    tr.append(th, td);
+    body.append(tr);
+  };
+  for (const [label, value] of tp.cost) row(label, value);
+  if (tp.stable !== undefined) row('cx_stable', t(tp.stable ? 'yes' : 'no'));
+  $('cost').replaceChildren(body);
+  const note = $('cost-note');
+  note.textContent = tp.note ? t(tp.note) : '';
+  note.hidden = tp.note === undefined;
+}
+
+/** Builds the topic list once per language: one group per category, one button per topic. */
+function buildNav(): void {
+  const list = $('topic-list');
+  list.replaceChildren();
+  for (const cat of CATEGORIES) {
+    const group = document.createElement('section');
+    group.className = 'nav-group';
+    const heading = document.createElement('h2');
+    heading.textContent = t('g_' + cat);
+    const ul = document.createElement('ul');
+    for (const tp of TOPICS.filter((x) => x.category === cat)) {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'topic-btn';
+      b.dataset['topic'] = tp.id;
+      const dot = document.createElement('span');
+      dot.className = `dot lvl-${tp.level}`;
+      dot.title = t(`lvl${tp.level}`);
+      const label = document.createElement('span');
+      label.className = 'topic-name';
+      label.textContent = t('alg_' + tp.id);
+      const tick = document.createElement('span');
+      tick.className = 'tick';
+      tick.setAttribute('aria-hidden', 'true');
+      b.append(dot, label, tick);
+      b.addEventListener('click', () => selectTopic(tp.id));
+      li.append(b);
+      ul.append(li);
+    }
+    group.append(heading, ul);
+    list.append(group);
+  }
+  renderNav();
+}
+
+/** Updates the current topic, ticks, search filter and progress bar without rebuilding the list. */
+function renderNav(): void {
+  const query = $input('search').value;
+  const shown = new Set(
+    searchTopics(query, (tp) => `${t('alg_' + tp.id)} ${t('d_' + tp.id)} ${t('g_' + tp.category)}`).map((tp) => tp.id),
+  );
+  for (const b of $('topic-list').querySelectorAll<HTMLButtonElement>('.topic-btn')) {
+    const id = b.dataset['topic'] ?? '';
+    const li = b.parentElement;
+    if (li) li.hidden = !shown.has(id);
+    if (id === algo) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+    const done = explored.has(id);
+    const tick = b.querySelector('.tick');
+    if (tick) tick.textContent = done ? '✓' : '';
+    const level = t(`lvl${topic(id)?.level ?? 1}`);
+    b.setAttribute('aria-label', `${t('alg_' + id)}, ${level}${done ? `, ${t('exploredMark')}` : ''}`);
+  }
+  for (const g of $('topic-list').querySelectorAll<HTMLElement>('.nav-group')) {
+    g.hidden = g.querySelectorAll('li:not([hidden])').length === 0;
+  }
+  $('no-results').hidden = shown.size > 0;
+  const n = TOPICS.filter((tp) => explored.has(tp.id)).length;
+  $('progress-count').textContent = t('progressCount', { n, total: TOPICS.length });
+  $('progress-bar').style.width = `${(100 * n) / TOPICS.length}%`;
+}
+
+/** Records that the learner played the current topic to its last step. */
+function markExplored(id: string): void {
+  if (explored.has(id)) return;
+  explored.add(id);
+  saveExplored(explored);
+  renderNav();
+}
+
+function openNav(): void {
+  document.body.classList.add('nav-open');
+  $('menu').setAttribute('aria-expanded', 'true');
+}
+
+function closeNav(): void {
+  document.body.classList.remove('nav-open');
+  $('menu').setAttribute('aria-expanded', 'false');
+}
+
+const narrow = (): boolean => matchMedia('(max-width: 880px)').matches;
+
+/** Switches to a topic: rebuilds its trace, updates the lesson and the address bar. */
+function selectTopic(id: string): void {
+  if (!KIND[id]) return;
+  algo = id;
+  const url = new URL(location.href);
+  url.searchParams.set('alg', algo);
+  history.replaceState(null, '', url);
+  closeNav();
+  syncControls();
+  build();
+  renderNav();
+}
+
+function applyTheme(): void {
+  if (theme === 'auto') delete document.documentElement.dataset['theme'];
+  else document.documentElement.dataset['theme'] = theme;
+  const label = t('theme' + theme);
+  $('theme').setAttribute('aria-label', label);
+  $('theme').title = label;
+  render();
+}
+
+function togglePlay(): void {
+  if (timer !== undefined) {
+    stop();
+  } else {
+    if (index >= totalSteps() - 1) index = 0;
+    start();
+  }
+  render();
+}
+
+function goTo(i: number): void {
+  stop();
+  index = Math.max(0, Math.min(totalSteps() - 1, i));
+  render();
+}
+
+/** Keyboard shortcuts. Keys typed into a field, or Space and Enter on a focused button, keep their usual meaning. */
+function onKey(ev: KeyboardEvent): void {
+  if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+  if (ev.key === 'Escape' && document.body.classList.contains('nav-open')) {
+    closeNav();
+    $('menu').focus();
+    return;
+  }
+  const el = ev.target instanceof HTMLElement ? ev.target : null;
+  const tag = el?.tagName ?? '';
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || el?.isContentEditable) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (ev.key === '/') {
+    ev.preventDefault();
+    if (narrow()) openNav();
+    $input('search').focus();
+    return;
+  }
+  if (tag === 'BUTTON' && (ev.key === ' ' || ev.key === 'Enter')) return;
+  const actions: Record<string, () => void> = {
+    ' ': togglePlay,
+    ArrowRight: () => goTo(index + 1),
+    ArrowLeft: () => goTo(index - 1),
+    Home: () => goTo(0),
+    End: () => goTo(totalSteps() - 1),
+  };
+  const act = actions[ev.key];
+  if (act) {
+    ev.preventDefault();
+    act();
+  }
 }
 
 function syncControls(): void {
   $input('size').disabled = kind() === 'graph';
+  $('size-field').hidden = kind() === 'graph';
   const usesTarget = kind() === 'search' || kind() === 'structure';
   $input('target').disabled = !usesTarget;
   $('target-field').hidden = !usesTarget;
@@ -502,7 +696,9 @@ function newData(): void {
 
 function renderAlgorithms(): void {
   applyStatic();
-  $('about-text').textContent = t('d_' + algo);
+  buildNav();
+  renderLesson();
+  applyTheme();
 }
 
 function boot(): void {
@@ -511,17 +707,17 @@ function boot(): void {
   if (want && KIND[want]) algo = want;
   target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? 1;
   applyStatic();
-  $<HTMLSelectElement>('algo').value = algo;
+  buildNav();
+  applyTheme();
   syncControls();
   build();
 
-  $<HTMLSelectElement>('algo').addEventListener('change', (ev) => {
-    algo = (ev.target as HTMLSelectElement).value;
-    const url = new URL(location.href);
-    url.searchParams.set('alg', algo);
-    history.replaceState(null, '', url);
-    syncControls();
-    build();
+  $input('search').addEventListener('input', renderNav);
+  $input('search').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      const first = $('topic-list').querySelector<HTMLButtonElement>('li:not([hidden]) .topic-btn');
+      first?.click();
+    }
   });
   $input('size').addEventListener('input', (ev) => {
     size = Number((ev.target as HTMLInputElement).value);
@@ -534,32 +730,33 @@ function boot(): void {
     target = Number((ev.target as HTMLInputElement).value) || 0;
     build();
   });
+  $input('scrub').addEventListener('input', (ev) => goTo(Number((ev.target as HTMLInputElement).value)));
   $('new').addEventListener('click', newData);
-  $('play').addEventListener('click', () => {
-    if (timer !== undefined) {
-      stop();
-      render();
-    } else {
-      if (index >= totalSteps() - 1) index = 0;
-      start();
-      render();
-    }
+  $('play').addEventListener('click', togglePlay);
+  $('back').addEventListener('click', () => goTo(index - 1));
+  $('forward').addEventListener('click', () => goTo(index + 1));
+  $('reset').addEventListener('click', () => goTo(0));
+  $('next').addEventListener('click', () => {
+    const id = $('next').dataset['topic'];
+    if (!id) return;
+    selectTopic(id);
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
   });
-  $('back').addEventListener('click', () => {
-    stop();
-    index = Math.max(0, index - 1);
-    render();
+  $('menu').addEventListener('click', () => (document.body.classList.contains('nav-open') ? closeNav() : openNav()));
+  // A tap outside the open drawer (on the dimmed backdrop) closes it.
+  document.addEventListener('click', (ev) => {
+    if (!document.body.classList.contains('nav-open')) return;
+    const el = ev.target instanceof Node ? ev.target : null;
+    if (el && !$('nav').contains(el) && !$('menu').contains(el)) closeNav();
   });
-  $('forward').addEventListener('click', () => {
-    stop();
-    index = Math.min(totalSteps() - 1, index + 1);
-    render();
+  $('theme').addEventListener('click', () => {
+    theme = nextTheme(theme);
+    saveTheme(theme);
+    applyTheme();
   });
-  $('reset').addEventListener('click', () => {
-    stop();
-    index = 0;
-    render();
-  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+  addEventListener('keydown', onKey);
   $<HTMLSelectElement>('speed').addEventListener('change', (ev) => {
     interval = SPEEDS[(ev.target as HTMLSelectElement).value] ?? 400;
     if (timer !== undefined) start();
@@ -573,7 +770,13 @@ function boot(): void {
   addEventListener('resize', render);
 
   const dlg = $<HTMLDialogElement>('onboard');
-  if (!localStorage.getItem('algoverse:onboarded') && typeof dlg.showModal === 'function') {
+  let onboarded = false;
+  try {
+    onboarded = localStorage.getItem('algoverse:onboarded') !== null;
+  } catch {
+    // blocked storage: show the welcome each visit rather than fail to boot
+  }
+  if (!onboarded && typeof dlg.showModal === 'function') {
     dlg.showModal();
     dlg.addEventListener('close', () => {
       try {

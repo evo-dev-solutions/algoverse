@@ -6,12 +6,15 @@ import { ChainedHashTable } from './hashtable';
 import { OpenHashTable } from './hashtable-open';
 import { MinHeap } from './priority-queue';
 import { CircularQueue, LinkedList, Stack } from './structures';
+import type { Say } from './trace-text';
 
 export type DemoKind = 'stack' | 'queue' | 'list' | 'hash' | 'pq' | 'open' | 'bst';
 
 export interface DemoStep {
   action: string;
   message: string;
+  /** The message as a caption key and values, so the page can show it in the learner's language. */
+  say: Say;
   /** Slots or values in order (stack bottom to top, queue or open-addressing slots, list nodes, heap array). */
   items: (number | null)[];
   /** Indices touched by this step. */
@@ -31,7 +34,7 @@ export interface DemoStep {
 }
 
 /** A step with every structure-specific field empty; callers fill in what their structure records. */
-function step(fields: Partial<DemoStep> & Pick<DemoStep, 'action' | 'message'>): DemoStep {
+function step(fields: Partial<DemoStep> & Pick<DemoStep, 'action' | 'message' | 'say'>): DemoStep {
   return {
     items: [],
     active: [],
@@ -98,7 +101,7 @@ export function runDemo(kind: DemoKind, values: readonly number[], target: numbe
     heap.extractMin();
     heap.insert(target);
     heap.extractMin();
-    return heap.trace().map((x) => step({ action: x.action, message: x.message, items: x.items, active: x.active }));
+    return heap.trace().map((x) => step({ action: x.action, message: x.message, say: x.say, items: x.items, active: x.active }));
   }
   if (kind === 'open') {
     // The second key is the first plus the capacity, so both share a home slot: a guaranteed collision.
@@ -116,6 +119,7 @@ export function runDemo(kind: DemoKind, values: readonly number[], target: numbe
       step({
         action: x.action,
         message: x.message,
+        say: x.say,
         items: x.slots,
         dead: x.tombstones,
         active: x.slot >= 0 ? [x.slot] : [],
@@ -128,11 +132,13 @@ export function runDemo(kind: DemoKind, values: readonly number[], target: numbe
     tree.has(target);
     tree.delete(at(values, 0, target)); // the root: usually the two-children case, replaced by its successor
     tree.inorder();
-    return tree.trace().map((x) => step({ action: x.action, message: x.message, tree: x.root, focus: x.node }));
+    return tree.trace().map((x) => step({ action: x.action, message: x.message, say: x.say, tree: x.root, focus: x.node }));
   }
   const h = new ChainedHashTable(4);
   for (let i = 0; i < 8; i++) h.set(at(values, i, target));
   h.has(target);
   h.delete(at(values, 1, target));
-  return h.trace().steps.map((x) => step({ action: x.action, message: x.message, buckets: x.buckets, bucket: x.bucket }));
+  return h
+    .trace()
+    .steps.map((x) => step({ action: x.action, message: x.message, say: x.say, buckets: x.buckets, bucket: x.bucket }));
 }

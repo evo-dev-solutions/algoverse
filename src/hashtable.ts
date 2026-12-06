@@ -1,6 +1,7 @@
 // Hash table with separate chaining, recorded as traces. Keys are integers; the hash is key mod capacity.
 // Each step holds a copy of every bucket, so the interface can show the chains, the chosen bucket and the
 // collisions exactly as the table holds them.
+import { caption, type Say, type TraceKey, type Vars } from './trace-text';
 
 export type HashAction = 'hash' | 'probe' | 'insert' | 'update' | 'delete' | 'find' | 'miss' | 'resize' | 'done';
 
@@ -13,6 +14,7 @@ export interface HashStep {
   /** Key being handled, or null for steps that concern no key. */
   key: number | null;
   message: string;
+  say: Say;
 }
 
 export interface HashTrace {
@@ -37,8 +39,8 @@ export class ChainedHashTable {
     return this.buckets.map((b) => [...b]);
   }
 
-  private record(action: HashAction, bucket: number, key: number | null, message: string): void {
-    this.steps.push({ action, buckets: this.copy(), bucket, key, message });
+  private record(action: HashAction, bucket: number, key: number | null, text: TraceKey, vars: Vars = {}): void {
+    this.steps.push({ action, buckets: this.copy(), bucket, key, ...caption(text, vars) });
   }
 
   private index(key: number): number {
@@ -49,54 +51,54 @@ export class ChainedHashTable {
   /** Stores or updates a key. */
   set(key: number): void {
     const b = this.index(key);
-    this.record('hash', b, key, `h(${key}) = ${key} mod ${this.buckets.length} = ${b}`);
+    this.record('hash', b, key, 'tr_h_hash', { key, m: this.buckets.length, b });
     const chain = this.buckets[b] ?? [];
     const at = chain.indexOf(key);
     this.probes += chain.length;
     if (at !== -1) {
-      this.record('update', b, key, `${key} is already in bucket ${b}: its value is replaced`);
+      this.record('update', b, key, 'tr_h_update', { key, b });
       return;
     }
     if (chain.length > 0) {
-      this.record('probe', b, key, `Collision: bucket ${b} already holds ${chain.length} key(s); chain it at the front`);
+      this.record('probe', b, key, 'tr_h_collision', { b, n: chain.length });
     }
     chain.unshift(key);
     this.buckets[b] = chain;
     this.size++;
-    this.record('insert', b, key, `${key} inserted at the front of bucket ${b}`);
+    this.record('insert', b, key, 'tr_h_insert', { key, b });
     if (this.size / this.buckets.length > 0.75) this.grow();
   }
 
   /** Returns whether the key is present. */
   has(key: number): boolean {
     const b = this.index(key);
-    this.record('hash', b, key, `h(${key}) = ${b}: look in bucket ${b}`);
+    this.record('hash', b, key, 'tr_h_look', { key, b });
     const chain = this.buckets[b] ?? [];
     for (const k of chain) {
       this.probes++;
-      this.record('probe', b, key, `Compare ${k} with ${key}`);
+      this.record('probe', b, key, 'tr_h_compare', { k, key });
       if (k === key) {
-        this.record('find', b, key, `Found ${key} in bucket ${b}`);
+        this.record('find', b, key, 'tr_h_found', { key, b });
         return true;
       }
     }
-    this.record('miss', b, key, `${key} is not in bucket ${b}`);
+    this.record('miss', b, key, 'tr_h_miss', { key, b });
     return false;
   }
 
   /** Removes a key. Returns whether it was present. */
   delete(key: number): boolean {
     const b = this.index(key);
-    this.record('hash', b, key, `h(${key}) = ${b}: look in bucket ${b}`);
+    this.record('hash', b, key, 'tr_h_look', { key, b });
     const chain = this.buckets[b] ?? [];
     const at = chain.indexOf(key);
     if (at === -1) {
-      this.record('miss', b, key, `${key} is not in bucket ${b}: nothing to delete`);
+      this.record('miss', b, key, 'tr_h_miss_del', { key, b });
       return false;
     }
     chain.splice(at, 1);
     this.size--;
-    this.record('delete', b, key, `${key} unlinked from bucket ${b}`);
+    this.record('delete', b, key, 'tr_h_delete', { key, b });
     return true;
   }
 
@@ -112,18 +114,18 @@ export class ChainedHashTable {
   private grow(): void {
     const old = this.buckets;
     this.buckets = Array.from({ length: old.length * 2 }, () => []);
-    this.record('resize', -1, null, `Load factor above 0.75: capacity doubles to ${this.buckets.length}`);
+    this.record('resize', -1, null, 'tr_h_grow', { n: this.buckets.length });
     for (const chain of old) {
       for (const k of chain.slice().reverse()) {
         const b = this.index(k);
         this.buckets[b]?.unshift(k);
       }
     }
-    this.record('resize', -1, null, `Every key is rehashed into ${this.buckets.length} buckets`);
+    this.record('resize', -1, null, 'tr_h_rehash', { n: this.buckets.length });
   }
 
   trace(): HashTrace {
-    this.record('done', -1, null, `Done: ${this.size} keys in ${this.buckets.length} buckets`);
+    this.record('done', -1, null, 'tr_h_done', { n: this.size, m: this.buckets.length });
     return { steps: this.steps, probes: this.probes };
   }
 }
