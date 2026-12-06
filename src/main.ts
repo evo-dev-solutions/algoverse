@@ -55,7 +55,7 @@ const totalSteps = (): number => {
   return arrayTrace.steps.length;
 };
 
-function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'line' | 'card' | 'bg', string> {
+function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'line' | 'card' | 'bg' | 'bar' | 'font' | 'mono', string> {
   const css = getComputedStyle(document.documentElement);
   const v = (n: string): string => css.getPropertyValue(n).trim();
   return {
@@ -66,6 +66,9 @@ function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'line' | 'card' | '
     line: v('--line'),
     card: v('--card'),
     bg: v('--bg'),
+    bar: v('--bar'),
+    font: v('--font'),
+    mono: v('--mono'),
   };
 }
 
@@ -83,30 +86,69 @@ function fit(c: HTMLCanvasElement): [CanvasRenderingContext2D | null, number, nu
   return [ctx, w, h];
 }
 
-function drawBars(ctx: CanvasRenderingContext2D, w: number, h: number, step: ArrayStep, c: ReturnType<typeof colors>): void {
+/** A step being animated in: the step it comes from and the progress, 0 to 1. */
+interface Tween {
+  from: ArrayStep;
+  p: number;
+}
+
+function drawBars(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: ArrayStep,
+  c: ReturnType<typeof colors>,
+  tween?: Tween,
+): void {
   const n = step.values.length;
   if (n === 0) return;
-  const max = Math.max(1, ...step.values);
+  const max = Math.max(1, ...step.values, ...(tween ? tween.from.values : []));
   const slot = w / n;
+  const top = 26; // room above the tallest bar for its value
   const settled = new Set(step.settled);
   const active = new Set(step.active);
+  const e = tween ? 1 - (1 - tween.p) ** 3 : 1; // ease-out cubic
+  // A swap: the two bars trade places along a low arc, so the eye can follow each value to its new place.
+  const swap = tween && step.action === 'swap' && step.active.length === 2 ? step.active : null;
+  const labels = n <= 24;
+  ctx.font = `600 ${Math.max(10, Math.min(13, slot * 0.5))}px ${c.mono}`;
+  ctx.textAlign = 'center';
   step.values.forEach((v, i) => {
-    const bh = Math.max(4, (v / max) * (h - 28));
-    ctx.fillStyle = active.has(i) ? c.accent : settled.has(i) ? c.ok : c.muted;
-    ctx.globalAlpha = settled.has(i) || active.has(i) ? 1 : 0.55;
-    ctx.fillRect(i * slot + slot * 0.12, h - bh, slot * 0.76, bh);
-    ctx.globalAlpha = 1;
-    if (n <= 24) {
-      ctx.fillStyle = c.fg;
-      ctx.font = `${Math.min(13, slot * 0.6)}px system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(String(v), i * slot + slot / 2, h - bh - 4 < 12 ? h - bh + 14 : h - bh - 4);
+    let x = i * slot;
+    let lift = 0;
+    let shown = v;
+    if (swap) {
+      const [a = -1, b = -1] = swap;
+      if (i === a || i === b) {
+        const other = i === a ? b : a;
+        x = (other + (i - other) * e) * slot;
+        lift = Math.sin(Math.PI * e) * Math.min(18, h * 0.06);
+      }
+    } else if (tween && step.action === 'write' && active.has(i)) {
+      // A write: the bar grows or shrinks from the value it replaced.
+      const old = tween.from.values[i] ?? v;
+      shown = old + (v - old) * e;
+    }
+    const bh = Math.max(4, (shown / max) * (h - top));
+    const bx = x + slot * 0.12;
+    const bw = slot * 0.76;
+    const by = h - bh - lift;
+    ctx.fillStyle = active.has(i) ? c.accent : settled.has(i) ? c.ok : c.bar;
+    const r = Math.min(6, bw / 3);
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, bw, bh, [r, r, 2, 2]);
+    else ctx.rect(bx, by, bw, bh);
+    ctx.fill();
+    if (labels) {
+      ctx.fillStyle = active.has(i) ? c.accent : c.fg;
+      ctx.fillText(String(v), x + slot / 2, by - 6 < 12 ? by + 14 : by - 6);
     }
   });
   if (kind() === 'search') {
-    const y = h - (target / max) * (h - 28);
+    const y = h - (target / max) * (h - top);
     ctx.strokeStyle = c.fg;
-    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 5]);
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(w, y);
@@ -144,7 +186,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number, step: Gra
         ctx.fillRect(x + 4, y + 4, cell - 8, cell - 8);
       }
       ctx.fillStyle = c.muted;
-      ctx.font = `${Math.max(9, cell * 0.28)}px system-ui, sans-serif`;
+      ctx.font = `${Math.max(9, cell * 0.28)}px ${c.font}`;
       ctx.textAlign = 'right';
       ctx.fillText(String(grid.cost[v] ?? ''), x + cell - 4, y + cell - 4);
     }
@@ -156,7 +198,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number, step: Gra
     }
   }
   ctx.fillStyle = c.fg;
-  ctx.font = `bold ${Math.max(11, cell * 0.36)}px system-ui, sans-serif`;
+  ctx.font = `bold ${Math.max(11, cell * 0.36)}px ${c.font}`;
   ctx.textAlign = 'left';
   ctx.fillText('S', ox + 6, oy + cell * 0.45);
   ctx.textAlign = 'right';
@@ -172,7 +214,7 @@ function drawStructure(
   which: DemoKind,
   c: ReturnType<typeof colors>,
 ): void {
-  ctx.font = '13px system-ui, sans-serif';
+  ctx.font = `14px ${c.font}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const box = (x: number, y: number, bw: number, bh: number, label: string, lit: boolean): void => {
@@ -197,7 +239,7 @@ function drawStructure(
     ctx.strokeStyle = lit ? c.accent : c.line;
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.font = `600 ${Math.round(Math.max(11, Math.min(16, r * 0.62)))}px system-ui, sans-serif`;
+    ctx.font = `700 ${Math.round(Math.max(11, Math.min(16, r * 0.62)))}px ${c.mono}`;
     ctx.fillStyle = lit ? c.bg : c.fg;
     ctx.fillText(label, x, y + 0.5);
   };
@@ -403,11 +445,43 @@ function renderMeasures(): void {
   }
 }
 
+/** The step index drawn last, and the animation frame in flight, for the move between two array steps. */
+let drawn = 0;
+let frame = 0;
+
+/** Animates one step forward on an array: a swap slides two bars past each other, a write resizes one. */
+function animateStep(canvas: HTMLCanvasElement, from: ArrayStep, to: ArrayStep, c: ReturnType<typeof colors>): void {
+  const duration = Math.min(280, interval * 0.7);
+  const t0 = performance.now();
+  const tick = (now: number): void => {
+    const p = Math.min(1, (now - t0) / duration);
+    const [ctx, w, h] = fit(canvas);
+    if (ctx) drawBars(ctx, w, h, to, c, { from, p });
+    if (p < 1) frame = requestAnimationFrame(tick);
+  };
+  tick(t0);
+}
+
 function render(): void {
   const c = colors();
   const canvas = $<HTMLCanvasElement>('stage');
+  const from = drawn;
+  drawn = index;
+  cancelAnimationFrame(frame);
+  const prev = arrayTrace.steps[from];
+  const next = arrayTrace.steps[index];
+  const moving =
+    kind() !== 'graph' &&
+    kind() !== 'structure' &&
+    from === index - 1 &&
+    prev !== undefined &&
+    next !== undefined &&
+    (next.action === 'swap' || next.action === 'write') &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [ctx, w, h] = fit(canvas);
-  if (ctx) {
+  if (moving) {
+    animateStep(canvas, prev, next, c);
+  } else if (ctx) {
     if (kind() === 'graph') {
       const step = graphTrace.steps[index];
       if (step) drawGrid(ctx, w, h, step, c);
@@ -786,6 +860,8 @@ function boot(): void {
       }
     });
   }
+  // The canvas draws its labels in the web fonts: draw again once they have loaded.
+  void document.fonts?.ready.then(render);
   document.body.dataset['ready'] = 'true';
 }
 

@@ -41,3 +41,19 @@ Choix pris en autonomie, avec la raison. Chaque entrée peut être remise en cau
 
 - **Décision** : les structures enregistrent une clé de légende et ses valeurs (`say: { key, vars }`) en plus du message anglais. La page affiche `t(key, vars)` dans la langue choisie. Les gabarits anglais et français sont dans `src/trace-text.ts` ; un test vérifie que les deux langues ont les mêmes clés et les mêmes valeurs.
 - **Raison** : le message anglais reste lisible dans les tests, et les structures ne dépendent pas de l'interface.
+
+## D9 — Passe de design avec le skill Impeccable
+
+- **Décision** : le skill Impeccable (impeccable.style, Apache 2.0) est installé globalement dans `~/.claude/skills/impeccable` à la demande de l'utilisateur, après relecture de `SKILL.md`, du lanceur et des instructions. Son moteur (binaire 0.1.35) est téléchargé depuis les releases GitHub officielles et vérifié par SHA-256 contre la liste figée dans le skill.
+- **Choix faits en mode autonome** :
+  - télémétrie coupée (option la plus protectrice pour la vie privée) ;
+  - hooks automatiques non activés : le détecteur est lancé à la main après chaque changement ;
+  - les questions d'entretien du skill sont remplacées par le brief (`GOAL.md`), et `PRODUCT.md` signale les faits déduits.
+- **Ce qui a changé** :
+  - polices Atkinson Hyperlegible Next et Mono auto-hébergées (OFL), à la place d'Inter non chargé ;
+  - plus d'étiquette au-dessus du titre, plus de bandeau latéral sur les blocs arrondis, plus de cartes imbriquées, plus de dégradé décoratif ;
+  - l'explication passe juste sous le canevas, en grand ;
+  - les barres glissent quand elles s'échangent et changent de taille quand une valeur est écrite (désactivé si l'utilisateur réduit les animations) ;
+  - couleurs relevées au-dessus de 4,5:1 ;
+  - sélection, barres de défilement et curseur aux couleurs du site.
+- **Vérification** : le détecteur Impeccable passe de 9 constats (7 sur la page rendue, 3 dans le code) à 0, en 1440 × 900 comme en 390 × 844.
