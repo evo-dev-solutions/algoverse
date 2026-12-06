@@ -6,55 +6,55 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## A. Fondamentaux
 
-| Sujet | Niveau | Statut |
-| ----- | ------ | ------ |
-| Complexité temporelle et spatiale, Big O, Ω, Θ | Fondamental | Not started |
-| Meilleur, moyen, pire cas ; analyse amortie | Fondamental | Not started |
-| Récursion, itération, diviser pour régner | Fondamental | Not started |
+| Sujet                                                                      | Niveau      | Statut      |
+| -------------------------------------------------------------------------- | ----------- | ----------- |
+| Complexité temporelle et spatiale, Big O, Ω, Θ                             | Fondamental | Not started |
+| Meilleur, moyen, pire cas ; analyse amortie                                | Fondamental | Not started |
+| Récursion, itération, diviser pour régner                                  | Fondamental | Not started |
 | Glouton, programmation dynamique, retour arrière, force brute, mémoïsation | Fondamental | Not started |
 
 ## B. Structures de données
 
-| Structure | Niveau | Statut |
-| --------- | ------ | ------ |
-| Pile (stack) | Fondamental | Tested (lot 2, traces + tests) |
-| File (queue) | Fondamental | Tested (lot 2, traces + tests) |
-| File circulaire | Fondamental | Tested (lot 2, traces + tests) |
-| Liste chaînée simple | Fondamental | Tested (lot 2, traces + tests) |
-| Tableau, tableau dynamique, chaînes | Fondamental | Not started |
-| Liste doublement chaînée, circulaire, deque, file de priorité | Fondamental | Not started |
-| Tables de hachage, ensembles, dictionnaires | Fondamental | Not started |
-| Arbres binaires, ABR, AVL, rouge-noir, tas | Intermédiaire | Not started |
-| Tries, B-arbres, B+ arbres | Avancé | Not started |
-| Arbres de segments, Fenwick, Union-Find | Avancé | Not started |
-| Graphes (matrice et liste d'adjacence) | Fondamental | Partiel (grille, héritage 1.0.0) |
+| Structure                                                     | Niveau        | Statut                           |
+| ------------------------------------------------------------- | ------------- | -------------------------------- |
+| Pile (stack)                                                  | Fondamental   | Tested (lot 2, traces + tests)   |
+| File (queue)                                                  | Fondamental   | Tested (lot 2, traces + tests)   |
+| File circulaire                                               | Fondamental   | Tested (lot 2, traces + tests)   |
+| Liste chaînée simple                                          | Fondamental   | Tested (lot 2, traces + tests)   |
+| Tableau, tableau dynamique, chaînes                           | Fondamental   | Not started                      |
+| Liste doublement chaînée, circulaire, deque, file de priorité | Fondamental   | Not started                      |
+| Tables de hachage, ensembles, dictionnaires                   | Fondamental   | Not started                      |
+| Arbres binaires, ABR, AVL, rouge-noir, tas                    | Intermédiaire | Not started                      |
+| Tries, B-arbres, B+ arbres                                    | Avancé        | Not started                      |
+| Arbres de segments, Fenwick, Union-Find                       | Avancé        | Not started                      |
+| Graphes (matrice et liste d'adjacence)                        | Fondamental   | Partiel (grille, héritage 1.0.0) |
 
 ## C. Tris
 
-| Tri | Niveau | Statut |
-| --- | ------ | ------ |
-| Bulles, sélection, insertion | Fondamental | Visualized (héritage 1.0.0) |
-| Fusion, rapide, tas | Intermédiaire | Visualized (héritage 1.0.0) |
-| Comptage, radix, seau | Intermédiaire | Comptage et radix : In progress (lot 4) ; seau : Not started |
-| Shell, Timsort, IntroSort | Avancé | Not started |
+| Tri                          | Niveau        | Statut                                                       |
+| ---------------------------- | ------------- | ------------------------------------------------------------ |
+| Bulles, sélection, insertion | Fondamental   | Visualized (héritage 1.0.0)                                  |
+| Fusion, rapide, tas          | Intermédiaire | Visualized (héritage 1.0.0)                                  |
+| Comptage, radix, seau        | Intermédiaire | Comptage et radix : In progress (lot 4) ; seau : Not started |
+| Shell, Timsort, IntroSort    | Avancé        | Not started                                                  |
 
 ## D. Recherches
 
-| Recherche | Niveau | Statut |
-| --------- | ------ | ------ |
-| Linéaire, binaire | Fondamental | Visualized (héritage 1.0.0) |
-| Saut, interpolation, exponentielle, ternaire | Intermédiaire | In progress (lot 3) |
-| Recherche par hachage, recherche dans un ABR | Intermédiaire | Not started |
+| Recherche                                    | Niveau        | Statut                         |
+| -------------------------------------------- | ------------- | ------------------------------ |
+| Linéaire, binaire                            | Fondamental   | Visualized (héritage 1.0.0)    |
+| Saut, interpolation, exponentielle, ternaire | Intermédiaire | Tested (lot 3, traces + tests) |
+| Recherche par hachage, recherche dans un ABR | Intermédiaire | Not started                    |
 
 ## E. Graphes
 
-| Algorithme | Niveau | Statut |
-| ---------- | ------ | ------ |
-| Parcours en largeur, en profondeur | Fondamental | Visualized (héritage 1.0.0, sur grille) |
-| Dijkstra | Intermédiaire | Visualized (héritage 1.0.0, sur grille) |
-| Bellman-Ford, Floyd-Warshall, A* | Intermédiaire | Not started |
-| Tri topologique, Kruskal, Prim | Intermédiaire | Not started |
-| Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé | Not started |
+| Algorithme                                                           | Niveau        | Statut                                  |
+| -------------------------------------------------------------------- | ------------- | --------------------------------------- |
+| Parcours en largeur, en profondeur                                   | Fondamental   | Visualized (héritage 1.0.0, sur grille) |
+| Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille) |
+| Bellman-Ford, Floyd-Warshall, A\*                                    | Intermédiaire | Not started                             |
+| Tri topologique, Kruskal, Prim                                       | Intermédiaire | Not started                             |
+| Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                             |
 
 ## F. Programmation dynamique, G. Glouton, H. Retour arrière, I. Chaînes, J. Avancé
 
