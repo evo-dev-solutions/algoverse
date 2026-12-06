@@ -49,6 +49,12 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     alg_heap: 'Heap sort',
     alg_linear: 'Linear search',
     alg_binary: 'Binary search',
+    alg_counting: 'Counting sort',
+    alg_radix: 'Radix sort',
+    alg_jump: 'Jump search',
+    alg_interpolation: 'Interpolation search',
+    alg_exponential: 'Exponential search',
+    alg_ternary: 'Ternary search',
     alg_bfs: 'Breadth-first search',
     alg_dfs: 'Depth-first search',
     alg_dijkstra: 'Dijkstra',
@@ -67,6 +73,18 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     d_linear: 'Look at each position in turn until the value is found. Works on any array.',
     d_binary:
       'On sorted data, look at the middle and discard the half that cannot hold the value. Each look halves the search space.',
+    d_counting:
+      'Count how often each value appears, then place every value at its position. No values are compared, so the counter here counts reads. Fast for a small range of integers; needs memory for the counts.',
+    d_radix:
+      'Sort the numbers one digit at a time, starting from the last digit. Each pass is a stable counting sort on that digit. Fast for integers with few digits.',
+    d_jump:
+      'On sorted data, check block boundaries (about the square root of n), then scan the one block that may hold the value. Fewer looks than linear search, and it never moves backwards.',
+    d_interpolation:
+      'On sorted data, guess the position from the value itself, as you would in a phone book. Very fast when values are spread evenly; slow in the worst case.',
+    d_exponential:
+      'On sorted data, double an index until it passes the value, then binary search that range. Useful when the value is near the start of a long or unbounded list.',
+    d_ternary:
+      'On sorted data, split the range into three and keep the third that can hold the value. Each step makes two looks, so it does more work than binary search.',
     d_bfs:
       'Explore the grid in rings of equal hop count from the start. The first path found uses the fewest steps, whatever the costs.',
     d_dfs: 'Follow one path as far as it goes, then backtrack. It finds a path quickly, but not necessarily a short one.',
@@ -139,6 +157,12 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     alg_heap: 'Tri par tas',
     alg_linear: 'Recherche linéaire',
     alg_binary: 'Recherche dichotomique',
+    alg_counting: 'Tri par comptage',
+    alg_radix: 'Tri radix',
+    alg_jump: 'Recherche par saut',
+    alg_interpolation: 'Recherche par interpolation',
+    alg_exponential: 'Recherche exponentielle',
+    alg_ternary: 'Recherche ternaire',
     alg_bfs: 'Parcours en largeur',
     alg_dfs: 'Parcours en profondeur',
     alg_dijkstra: 'Dijkstra',
@@ -157,6 +181,18 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     d_linear: 'Regarde chaque position à tour de rôle jusqu’à trouver la valeur. Fonctionne sur tout tableau.',
     d_binary:
       'Sur des données triées, regarde le milieu et écarte la moitié qui ne peut pas contenir la valeur. Chaque regard divise l’espace par deux.',
+    d_counting:
+      'Compte combien de fois chaque valeur apparaît, puis place chaque valeur à sa position. Aucune valeur n’est comparée : le compteur ici compte les lectures. Rapide pour un petit intervalle d’entiers ; demande de la mémoire pour les compteurs.',
+    d_radix:
+      'Trie les nombres chiffre par chiffre, en commençant par le dernier chiffre. Chaque passage est un tri par comptage stable sur ce chiffre. Rapide pour des entiers ayant peu de chiffres.',
+    d_jump:
+      'Sur des données triées, regarde les bornes de blocs (environ la racine de n), puis parcourt le seul bloc qui peut contenir la valeur. Moins de regards que la recherche linéaire, et jamais de retour en arrière.',
+    d_interpolation:
+      'Sur des données triées, devine la position à partir de la valeur elle-même, comme dans un annuaire. Très rapide si les valeurs sont réparties régulièrement ; lente au pire cas.',
+    d_exponential:
+      'Sur des données triées, double un indice jusqu’à dépasser la valeur, puis cherche par dichotomie dans cet intervalle. Utile quand la valeur est près du début d’une liste longue ou illimitée.',
+    d_ternary:
+      'Sur des données triées, coupe l’intervalle en trois et garde le tiers qui peut contenir la valeur. Chaque étape fait deux regards, donc plus de travail que la recherche dichotomique.',
     d_bfs:
       'Explore la grille en anneaux de même nombre de pas depuis le départ. Le premier chemin trouvé a le moins de pas, quels que soient les coûts.',
     d_dfs: 'Suit un chemin aussi loin que possible, puis revient en arrière. Il trouve vite un chemin, pas forcément un court.',
