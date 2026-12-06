@@ -1,0 +1,313 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { transformSync } from 'esbuild';
+import { LISTINGS, lineFor, parseListing, show, stepKeys, tokenize } from '../../src/listings';
+import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
+import { WORD_PAIRS, editDistance, knapsack, lcs, randomItems, type DpStep, type Item } from '../../src/dp';
+import { queens, type QueensStep } from '../../src/backtracking';
+import { KMP_PAIRS, kmp, type KmpStep } from '../../src/text-search';
+import { NETWORK_ALGOS, makeNet, type NetStep } from '../../src/network';
+import { mulberry32 } from '../../src/rng';
+
+// Each listing is real code: it is compiled and run here on many inputs and must return what the traced algorithm
+// finds. Then every step of those traces must have a line to light, and every marker in a listing must be used by
+// some step, so the code shown and the animation stay the same algorithm.
+
+type AnyStep = ArrayStep | DpStep | QueensStep | KmpStep | NetStep;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Fn = (...args: any[]) => unknown;
+
+function load(id: string): Fn {
+  const listing = LISTINGS[id];
+  assert.ok(listing, `no listing for ${id}`);
+  const js = transformSync(listing.source, { loader: 'ts' }).code;
+  return new Function(`${js}\nreturn ${listing.fn};`)() as Fn;
+}
+
+const rnd = mulberry32(20261206);
+const int = (lo: number, hi: number): number => lo + Math.floor(rnd() * (hi - lo + 1));
+const arrays = (count: number): number[][] =>
+  Array.from({ length: count }, () => Array.from({ length: int(0, 12) }, () => int(1, 20)));
+const word = (letters: string, max: number): string =>
+  Array.from({ length: int(0, max) }, () => letters[int(0, letters.length - 1)]).join('');
+
+/** For each topic: the traces of many inputs, after checking the listing returns the same answer on each. */
+const traces = new Map<string, AnyStep[][]>();
+const record = (id: string, steps: AnyStep[]): void => {
+  const list = traces.get(id) ?? [];
+  list.push(steps);
+  traces.set(id, list);
+};
+
+const isIndex = (k: string | symbol): k is string => typeof k === 'string' && /^\d+$/.test(k);
+
+/**
+ * Watches an array while a listing works on it: every value is boxed so each comparison (which reads two values)
+ * is counted, and the array counts its index reads, its writes, and the writes that put a different value there.
+ */
+function watched(values: readonly number[]) {
+  const counts = { compares: 0, reads: 0, writes: 0, changes: 0 };
+  const boxes = values.map((v) => ({
+    v,
+    valueOf(): number {
+      counts.compares += 0.5;
+      return v;
+    },
+  }));
+  const array = new Proxy(boxes, {
+    get(target, k, receiver) {
+      if (isIndex(k)) counts.reads++;
+      return Reflect.get(target, k, receiver);
+    },
+    set(target, k, value, receiver) {
+      if (isIndex(k)) {
+        counts.writes++;
+        if (target[Number(k)] !== value) counts.changes++;
+      }
+      return Reflect.set(target, k, value, receiver);
+    },
+  });
+  return { array, counts, result: (): number[] => boxes.map((b) => b.v) };
+}
+
+const count = (steps: readonly ArrayStep[], action: ArrayStep['action']): number =>
+  steps.filter((st) => st.action === action).length;
+
+for (const id of Object.keys(SORTS) as (keyof typeof SORTS)[]) {
+  test(`listing ${id} sorts like the traced ${id}, with the same comparisons and moves`, () => {
+    const run = load(id);
+    for (const values of arrays(80)) {
+      const trace = SORTS[id](values);
+      const w = watched(values);
+      run(w.array);
+      const what = `${id} on ${values.join(',') || 'nothing'}`;
+      assert.deepEqual(w.result(), trace.steps.at(-1)?.values, what);
+      assert.equal(w.counts.compares, count(trace.steps, 'compare'), `comparisons, ${what}`);
+      // Merge sort writes values back one at a time; the others swap pairs (a swap of a value with itself is no step).
+      if (id === 'merge') assert.equal(w.counts.writes, count(trace.steps, 'write'), `writes, ${what}`);
+      else assert.equal(w.counts.changes / 2, count(trace.steps, 'swap'), `swaps, ${what}`);
+      record(id, trace.steps);
+    }
+  });
+}
+
+for (const id of Object.keys(SEARCHES) as (keyof typeof SEARCHES)[]) {
+  test(`listing ${id} finds what the traced ${id} finds, looking at the same number of values`, () => {
+    const run = load(id);
+    for (const raw of arrays(80)) {
+      const values = id === 'binary' ? [...new Set(raw)].sort((x, y) => x - y) : raw;
+      const target = rnd() < 0.7 && values.length ? (values[int(0, values.length - 1)] ?? 0) : int(1, 20);
+      const trace = SEARCHES[id](values, target);
+      let reads = 0;
+      const array = new Proxy([...values], {
+        get(t, k, r) {
+          if (isIndex(k)) reads++;
+          return Reflect.get(t, k, r);
+        },
+      });
+      const what = `${id} for ${target} in ${values.join(',')}`;
+      assert.equal(run(array, target), trace.result, what);
+      assert.equal(reads, count(trace.steps, 'compare'), `values looked at, ${what}`);
+      record(id, trace.steps);
+    }
+  });
+}
+
+const wordPairs = (): [string, string][] => [
+  ...WORD_PAIRS.map(([a, b]): [string, string] => [a, b]),
+  ['', 'ABC'],
+  ['XYZ', 'ABC'],
+  ...Array.from({ length: 40 }, (): [string, string] => [word('ABC', 7), word('ABC', 7)]),
+];
+
+test('listing lcs returns the subsequence the traced table walks back to', () => {
+  const run = load('lcs');
+  for (const [a, b] of wordPairs()) {
+    const trace = lcs(a, b);
+    const letters = trace.steps.at(-1)?.picks.map(([i]) => a[i - 1]) ?? [];
+    const s = run(a, b) as string;
+    assert.equal(s, letters.reverse().join(''), `${a} / ${b}`);
+    assert.equal(s.length, trace.answer);
+    record('lcs', trace.steps);
+  }
+});
+
+test('listing edit returns the edits the traced table walks back to', () => {
+  const run = load('edit');
+  for (const [a, b] of wordPairs()) {
+    const trace = editDistance(a, b);
+    const kinds = trace.steps
+      .filter((st) => /^tr_dp_ed_(replace|delete|insert)$/.test(st.say.key))
+      .map((st) => st.say.key.replace('tr_dp_ed_', ''))
+      .reverse();
+    const edits = run(a, b) as string[];
+    assert.equal(edits.length, trace.answer, `${a} / ${b}`);
+    assert.deepEqual(
+      edits.map((e) => e.split(' ')[0]),
+      kinds,
+    );
+    record('edit', trace.steps);
+  }
+});
+
+test('listing knapsack takes the items the traced table walks back to', () => {
+  const run = load('knapsack');
+  const cases: { items: Item[]; capacity: number }[] = [
+    ...Array.from({ length: 40 }, (_, seed) => randomItems(seed + 1)),
+    { items: [{ w: 9, v: 4 }], capacity: 8 },
+    { items: [], capacity: 5 },
+  ];
+  for (const { items, capacity } of cases) {
+    const trace = knapsack(items, capacity);
+    const picked = (trace.steps.at(-1)?.picks.map(([i]) => i) ?? []).reverse();
+    const chosen = run(items, capacity) as number[];
+    assert.deepEqual(chosen, picked);
+    assert.equal(
+      chosen.reduce((sum, i) => sum + (items[i - 1]?.v ?? 0), 0),
+      trace.answer,
+    );
+    record('knapsack', trace.steps);
+  }
+});
+
+test('listing queens places the queens where the traced search does', () => {
+  const run = load('queens');
+  for (let n = 1; n <= 8; n++) {
+    const trace = queens(n);
+    assert.deepEqual(run(n), trace.solution, `n = ${n}`);
+    record('queens', trace.steps);
+  }
+});
+
+/** A string that counts how often its letters are read. */
+function countedText(s: string): { text: string; reads: () => number } {
+  let n = 0;
+  const text = new Proxy(new String(s), {
+    get(t, k) {
+      if (isIndex(k)) n++;
+      const v = Reflect.get(t, k, t) as unknown;
+      return typeof v === 'function' ? v.bind(t) : v;
+    },
+  }) as unknown as string;
+  return { text, reads: () => n };
+}
+
+test('listing kmp finds the matches the traced search finds, with the same letter comparisons', () => {
+  const run = load('kmp');
+  const pairs: [string, string][] = [
+    ...KMP_PAIRS.map(([a, b]): [string, string] => [a, b]),
+    ...Array.from({ length: 50 }, (): [string, string] => [word('AB', 20), word('AB', 4)]),
+  ];
+  for (const [text, pattern] of pairs) {
+    const trace = kmp(text, pattern);
+    const t = countedText(text);
+    const p = countedText(pattern);
+    assert.deepEqual(run(t.text, p.text), trace.matches, `${pattern} in ${text}`);
+    // A table comparison reads two pattern letters; a search comparison reads one text letter and one pattern letter.
+    if (pattern.length) {
+      const search = t.reads();
+      const table = (p.reads() - search) / 2;
+      assert.equal(table + search, trace.comparisons, `comparisons, ${pattern} in ${text}`);
+    }
+    record('kmp', trace.steps);
+  }
+});
+
+for (const id of Object.keys(NETWORK_ALGOS) as (keyof typeof NETWORK_ALGOS)[]) {
+  test(`listing ${id} gives the result of the traced ${id}`, () => {
+    const run = load(id);
+    const { directed, run: traced } = NETWORK_ALGOS[id];
+    for (let seed = 1; seed <= 40; seed++) {
+      const net = makeNet(seed, directed);
+      const trace = traced(net);
+      const last = trace.steps.at(-1);
+      const expected = id === 'topo' ? last?.order : last?.order.map((k) => net.edges[k]);
+      assert.deepEqual(
+        run(
+          net.pos.length,
+          net.edges.map((e) => ({ ...e })),
+        ),
+        expected,
+        `${id}, seed ${seed}`,
+      );
+      record(id, trace.steps);
+    }
+  });
+}
+
+test('every listing runs its own example to the result it shows', () => {
+  for (const [id, listing] of Object.entries(LISTINGS)) {
+    assert.deepEqual(load(id)(...structuredClone(listing.args)), listing.expected, id);
+  }
+});
+
+test('every traced step lights a line, and every marker is used by some step', () => {
+  assert.deepEqual([...traces.keys()].sort(), Object.keys(LISTINGS).sort(), 'a topic was not traced');
+  for (const [id, runs] of traces) {
+    const parsed = parseListing(LISTINGS[id]?.source ?? '');
+    const seen = new Set<string>();
+    for (const steps of runs) {
+      for (const step of steps) {
+        const keys = stepKeys(step);
+        for (const k of keys) if (k) seen.add(k);
+        // A tag exists to point at one particular line, so it must not fall back to the general one.
+        if ('tag' in step && step.tag) assert.ok(parsed.marks.has(step.tag), `${id}: no line marked @${step.tag}`);
+        if (step.action === 'start') continue;
+        assert.notEqual(lineFor(parsed, keys), null, `${id}: no line for ${keys.filter(Boolean).join(' / ')}`);
+      }
+    }
+    for (const key of parsed.marks.keys()) assert.ok(seen.has(key), `${id}: marker @${key} is never reached`);
+  }
+});
+
+test('parseListing removes the markers and keeps the words around them', () => {
+  const parsed = parseListing('a();\nb(); // @x\nc(); // why @y @z\nd(); // plain words');
+  assert.deepEqual(parsed.lines, ['a();', 'b();', 'c(); // why', 'd(); // plain words']);
+  assert.deepEqual(
+    [...parsed.marks],
+    [
+      ['x', 1],
+      ['y', 2],
+      ['z', 2],
+    ],
+  );
+  assert.equal(lineFor(parsed, [undefined, 'nope', 'z']), 2);
+  assert.equal(lineFor(parsed, ['nope']), null);
+  for (const listing of Object.values(LISTINGS)) {
+    for (const line of parseListing(listing.source).lines) assert.doesNotMatch(line, /@\w/);
+  }
+});
+
+test('tokenize keeps every character and colours the parts of a line', () => {
+  for (const listing of Object.values(LISTINGS)) {
+    for (const line of parseListing(listing.source).lines) {
+      assert.equal(
+        tokenize(line)
+          .map((t) => t.text)
+          .join(''),
+        line,
+      );
+    }
+  }
+  const kinds = tokenize("const x = f(10, 'a'); // note").filter((t) => t.text.trim());
+  assert.deepEqual(
+    kinds.map((t) => [t.text.trim(), t.kind]),
+    [
+      ['const', 'kw'],
+      ['x', 'plain'],
+      ['=', 'plain'],
+      ['f', 'fn'],
+      ['(', 'plain'],
+      ['10', 'num'],
+      [',', 'plain'],
+      ["'a'", 'str'],
+      [');', 'plain'],
+      ['// note', 'com'],
+    ],
+  );
+});
+
+test('show prints values the way the example line does', () => {
+  assert.equal(show([1, 'a', { w: 1, v: [2] }, null]), "[1, 'a', { w: 1, v: [2] }, null]");
+  assert.equal(show(-1), '-1');
+});
