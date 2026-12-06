@@ -85,7 +85,52 @@ export function radixSort(input: readonly number[]): Trace {
   return { steps: r.finishSort(), result: -1 };
 }
 
+/**
+ * Bucket sort for integers. The value range is split into `buckets` equal parts; each value is read and
+ * dropped into its bucket. Each bucket is then sorted by insertion and written back in order.
+ * Only the distribution and the write-back appear in the trace: the insertion inside a bucket runs on a
+ * temporary list and is not traced one comparison at a time.
+ */
+export function bucketSort(input: readonly number[], buckets = 5): Trace {
+  if (!Number.isInteger(buckets) || buckets < 1) throw new RangeError('buckets must be a positive integer');
+  const r = new Recorder(input);
+  const n = r.a.length;
+  if (n === 0) return { steps: r.finishSort(), result: -1 };
+
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const v = r.see(i);
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+
+  const span = max - min + 1;
+  const bins: number[][] = Array.from({ length: buckets }, () => []);
+  for (let i = 0; i < n; i++) {
+    const v = r.see(i);
+    const b = Math.min(buckets - 1, Math.floor(((v - min) * buckets) / span));
+    bins[b]?.push(v);
+  }
+
+  let pos = 0;
+  for (const bin of bins) {
+    for (let k = 1; k < bin.length; k++) {
+      const x = bin[k] as number;
+      let j = k - 1;
+      while (j >= 0 && (bin[j] as number) > x) {
+        bin[j + 1] = bin[j] as number;
+        j--;
+      }
+      bin[j + 1] = x;
+    }
+    for (const v of bin) r.write(pos++, v);
+  }
+  return { steps: r.finishSort(), result: -1 };
+}
+
 export const LINEAR_SORTS = {
   counting: countingSort,
   radix: radixSort,
+  bucket: bucketSort,
 } as const;

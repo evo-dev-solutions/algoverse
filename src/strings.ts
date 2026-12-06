@@ -51,6 +51,7 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     alg_binary: 'Binary search',
     alg_counting: 'Counting sort',
     alg_radix: 'Radix sort',
+    alg_bucket: 'Bucket sort',
     alg_jump: 'Jump search',
     alg_interpolation: 'Interpolation search',
     alg_exponential: 'Exponential search',
@@ -77,6 +78,8 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
       'Count how often each value appears, then place every value at its position. No values are compared, so the counter here counts reads. Fast for a small range of integers; needs memory for the counts.',
     d_radix:
       'Sort the numbers one digit at a time, starting from the last digit. Each pass is a stable counting sort on that digit. Fast for integers with few digits.',
+    d_bucket:
+      'Split the value range into equal buckets and drop each value into its bucket. Sort each small bucket, then write the buckets out in order. Fast when values are spread evenly across the range.',
     d_jump:
       'On sorted data, check block boundaries (about the square root of n), then scan the one block that may hold the value. Fewer looks than linear search, and it never moves backwards.',
     d_interpolation:
@@ -159,6 +162,7 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     alg_binary: 'Recherche dichotomique',
     alg_counting: 'Tri par comptage',
     alg_radix: 'Tri radix',
+    alg_bucket: 'Tri par seau',
     alg_jump: 'Recherche par saut',
     alg_interpolation: 'Recherche par interpolation',
     alg_exponential: 'Recherche exponentielle',
@@ -185,6 +189,8 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
       'Compte combien de fois chaque valeur apparaît, puis place chaque valeur à sa position. Aucune valeur n’est comparée : le compteur ici compte les lectures. Rapide pour un petit intervalle d’entiers ; demande de la mémoire pour les compteurs.',
     d_radix:
       'Trie les nombres chiffre par chiffre, en commençant par le dernier chiffre. Chaque passage est un tri par comptage stable sur ce chiffre. Rapide pour des entiers ayant peu de chiffres.',
+    d_bucket:
+      'Découpe l’intervalle des valeurs en seaux égaux et range chaque valeur dans son seau. Trie chaque petit seau, puis écris les seaux dans l’ordre. Rapide quand les valeurs sont bien réparties.',
     d_jump:
       'Sur des données triées, regarde les bornes de blocs (environ la racine de n), puis parcourt le seul bloc qui peut contenir la valeur. Moins de regards que la recherche linéaire, et jamais de retour en arrière.',
     d_interpolation:

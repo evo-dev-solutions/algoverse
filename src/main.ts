@@ -17,6 +17,7 @@ const KIND: Record<string, Kind> = {
   heap: 'sort',
   counting: 'sort',
   radix: 'sort',
+  bucket: 'sort',
   linear: 'search',
   binary: 'search',
   jump: 'search',
