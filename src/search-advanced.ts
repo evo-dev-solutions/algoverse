@@ -7,17 +7,17 @@ export function jumpSearch(values: readonly number[], target: number): Trace {
   const r = new Recorder(values);
   const n = r.a.length;
   if (n === 0) {
-    r.end('miss', []);
+    r.end('miss', [], 'empty');
     return { steps: r.steps, result: -1 };
   }
   const block = Math.max(1, Math.floor(Math.sqrt(n)));
   let prev = 0;
   let next = block;
-  while (r.see(Math.min(next, n) - 1) < target) {
+  while (r.see(Math.min(next, n) - 1, 'block') < target) {
     prev = next;
     next += block;
     if (prev >= n) {
-      r.end('miss', []);
+      r.end('miss', [], 'past');
       return { steps: r.steps, result: -1 };
     }
   }
@@ -60,18 +60,18 @@ export function exponentialSearch(values: readonly number[], target: number): Tr
   const r = new Recorder(values);
   const n = r.a.length;
   if (n === 0) {
-    r.end('miss', []);
+    r.end('miss', [], 'empty');
     return { steps: r.steps, result: -1 };
   }
-  if (r.see(0) === target) {
-    r.end('found', [0]);
+  if (r.see(0, 'first') === target) {
+    r.end('found', [0], 'first');
     return { steps: r.steps, result: 0 };
   }
   let bound = 1;
   while (bound < n) {
-    const v = r.see(bound);
+    const v = r.see(bound, 'bound');
     if (v === target) {
-      r.end('found', [bound]);
+      r.end('found', [bound], 'boundFound');
       return { steps: r.steps, result: bound };
     }
     if (v > target) break;
@@ -106,8 +106,8 @@ export function ternarySearch(values: readonly number[], target: number): Trace 
       r.end('found', [m1]);
       return { steps: r.steps, result: m1 };
     }
-    if (r.see(m2) === target) {
-      r.end('found', [m2]);
+    if (r.see(m2, 'second') === target) {
+      r.end('found', [m2], 'secondFound');
       return { steps: r.steps, result: m2 };
     }
     if (target < r.get(m1)) hi = m1 - 1;

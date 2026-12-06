@@ -360,8 +360,8 @@ test('the code card lights the line doing each step and hides for topics without
   assert.match((await page.textContent('#code-lines')) ?? '', /function kmp\(text: string, pattern: string\)/);
   await page.click('#forward');
   assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /lps\[0\] is always 0/);
-  // Counting sort has no listing yet: the card and the strip are hidden rather than empty.
-  await choose(page, 'counting');
+  // The data structures have no listing yet: the card and the strip are hidden rather than empty.
+  await choose(page, 'stack');
   assert.equal(await page.isVisible('#code-card'), false);
   assert.equal(await page.isVisible('#code-now'), false);
   assert.deepEqual(errors, []);

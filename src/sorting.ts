@@ -54,9 +54,9 @@ export class Recorder {
   }
 
   /** Reads one position for a search. */
-  see(i: number): number {
+  see(i: number, tag?: string): number {
     this.comparisons++;
-    this.snap('compare', [i]);
+    this.snap('compare', [i], tag);
     return this.get(i);
   }
 
@@ -85,8 +85,8 @@ export class Recorder {
     return this.steps;
   }
 
-  end(action: 'found' | 'miss', active: number[]): void {
-    this.snap(action, active);
+  end(action: 'found' | 'miss', active: number[], tag?: string): void {
+    this.snap(action, active, tag);
   }
 
   private snap(action: ArrayAction, active: number[], tag?: string): void {

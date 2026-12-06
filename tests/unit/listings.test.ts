@@ -3,17 +3,20 @@ import assert from 'node:assert/strict';
 import { transformSync } from 'esbuild';
 import { LISTINGS, lineFor, parseListing, show, stepKeys, tokenize } from '../../src/listings';
 import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
+import { ADVANCED_SEARCHES } from '../../src/search-advanced';
+import { LINEAR_SORTS } from '../../src/sorting-linear';
 import { WORD_PAIRS, editDistance, knapsack, lcs, randomItems, type DpStep, type Item } from '../../src/dp';
 import { queens, type QueensStep } from '../../src/backtracking';
 import { KMP_PAIRS, kmp, type KmpStep } from '../../src/text-search';
 import { NETWORK_ALGOS, makeNet, type NetStep } from '../../src/network';
 import { mulberry32 } from '../../src/rng';
+import { GRAPHS, makeGrid, type GraphStep, type Grid } from '../../src/graphs';
 
 // Each listing is real code: it is compiled and run here on many inputs and must return what the traced algorithm
 // finds. Then every step of those traces must have a line to light, and every marker in a listing must be used by
 // some step, so the code shown and the animation stay the same algorithm.
 
-type AnyStep = ArrayStep | DpStep | QueensStep | KmpStep | NetStep;
+type AnyStep = ArrayStep | DpStep | QueensStep | KmpStep | NetStep | GraphStep;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fn = (...args: any[]) => unknown;
 
@@ -91,13 +94,31 @@ for (const id of Object.keys(SORTS) as (keyof typeof SORTS)[]) {
   });
 }
 
-for (const id of Object.keys(SEARCHES) as (keyof typeof SEARCHES)[]) {
+for (const id of Object.keys(LINEAR_SORTS) as (keyof typeof LINEAR_SORTS)[]) {
+  test(`listing ${id} sorts like the traced ${id}, reading and writing the same number of values`, () => {
+    const run = load(id);
+    for (const values of arrays(80)) {
+      const trace = LINEAR_SORTS[id](values);
+      const w = watched(values);
+      run(w.array);
+      const what = `${id} on ${values.join(',') || 'nothing'}`;
+      assert.deepEqual(w.result(), trace.steps.at(-1)?.values, what);
+      // These sorts never compare two values: each read of the array is one step, and so is each write.
+      assert.equal(w.counts.reads, count(trace.steps, 'compare'), `reads, ${what}`);
+      assert.equal(w.counts.writes, count(trace.steps, 'write'), `writes, ${what}`);
+      record(id, trace.steps);
+    }
+  });
+}
+
+const ALL_SEARCHES = { ...SEARCHES, ...ADVANCED_SEARCHES };
+for (const id of Object.keys(ALL_SEARCHES) as (keyof typeof ALL_SEARCHES)[]) {
   test(`listing ${id} finds what the traced ${id} finds, looking at the same number of values`, () => {
     const run = load(id);
-    for (const raw of arrays(80)) {
-      const values = id === 'binary' ? [...new Set(raw)].sort((x, y) => x - y) : raw;
+    for (const raw of arrays(120)) {
+      const values = id === 'linear' ? raw : [...new Set(raw)].sort((x, y) => x - y);
       const target = rnd() < 0.7 && values.length ? (values[int(0, values.length - 1)] ?? 0) : int(1, 20);
-      const trace = SEARCHES[id](values, target);
+      const trace = ALL_SEARCHES[id](values, target);
       let reads = 0;
       const array = new Proxy([...values], {
         get(t, k, r) {
@@ -107,7 +128,8 @@ for (const id of Object.keys(SEARCHES) as (keyof typeof SEARCHES)[]) {
       });
       const what = `${id} for ${target} in ${values.join(',')}`;
       assert.equal(run(array, target), trace.result, what);
-      assert.equal(reads, count(trace.steps, 'compare'), `values looked at, ${what}`);
+      // Interpolation search also reads both ends of the range to make its guess; the trace counts only the guesses.
+      if (id !== 'interpolation') assert.equal(reads, count(trace.steps, 'compare'), `values looked at, ${what}`);
       record(id, trace.steps);
     }
   });
@@ -212,6 +234,47 @@ test('listing kmp finds the matches the traced search finds, with the same lette
     record('kmp', trace.steps);
   }
 });
+
+/** A grid as the listings take it: one string per row, a digit (the cost of entering) or '#' for a wall. */
+const rowsOf = (g: Grid): string[] =>
+  Array.from({ length: g.h }, (_, y) =>
+    Array.from({ length: g.w }, (_, x) => (g.wall[y * g.w + x] ? '#' : String(g.cost[y * g.w + x]))).join(''),
+  );
+
+for (const id of Object.keys(GRAPHS) as (keyof typeof GRAPHS)[]) {
+  test(`listing ${id} finds the path the traced ${id} finds, looking at the same cells`, () => {
+    const run = load(id);
+    for (let seed = 1; seed <= 60; seed++) {
+      const g = makeGrid(int(2, 12), int(2, 8), seed, seed % 3 === 0 ? 0.4 : 0.22);
+      const trace = GRAPHS[id](g);
+      const rows = rowsOf(g);
+      let reads = 0;
+      const watchedRows = new Proxy(rows, {
+        get(t, k, r) {
+          if (isIndex(k)) reads++;
+          return Reflect.get(t, k, r);
+        },
+      });
+      assert.deepEqual(run(watchedRows), trace.path, `${id}, seed ${seed}`);
+      // The listing reads a row once for its width, once per neighbour inside the grid of each visited cell,
+      // and (Dijkstra) once more for the cost of each open neighbour not yet done.
+      let expected = 1;
+      for (const st of trace.steps) {
+        if (st.action !== 'visit' || st.current === null) continue;
+        const v = st.current;
+        const x = v % g.w;
+        const inside = [x > 0, x < g.w - 1, v >= g.w, v + g.w < g.w * g.h].filter(Boolean).length;
+        expected += inside;
+        if (id === 'dijkstra') {
+          const near = [x > 0 ? v - 1 : -1, x < g.w - 1 ? v + 1 : -1, v - g.w, v + g.w];
+          expected += near.filter((u) => u >= 0 && u < g.w * g.h && !g.wall[u] && !st.visited.includes(u)).length;
+        }
+      }
+      assert.equal(reads, expected, `cells looked at, ${id}, seed ${seed}`);
+      record(id, trace.steps);
+    }
+  });
+}
 
 for (const id of Object.keys(NETWORK_ALGOS) as (keyof typeof NETWORK_ALGOS)[]) {
   test(`listing ${id} gives the result of the traced ${id}`, () => {
