@@ -12,6 +12,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 - On phones the topics open in a drawer with a dimmed backdrop; the closed drawer is out of the keyboard order.
 - The curriculum lives in one catalog (`src/catalog.ts`): 25 topics with category, level and honest costs (graph searches show both the textbook cost and this page's cost).
 - Step captions of the data structures are translated (`src/trace-text.ts`): the French interface no longer shows English captions.
+- "Predict the next step" quiz on every sort and search (`src/quiz.ts`): it pauses on a real comparison from the trace, offers the actions that can follow one in this algorithm, plays the real next step once answered and keeps a score per topic. Digits answer from the keyboard. Data structures and graph searches have no quiz yet.
 
 ### Algorithms and structures
 
@@ -30,7 +31,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 ### Project
 
 - Mission tracking documents: `PROJECT_PROGRESS.md`, `ROADMAP.md`, `CURRICULUM.md`, `DECISIONS.md`.
-- 99 unit tests and 16 browser tests.
+- 105 unit tests and 17 browser tests.
 
 ## [1.0.0]
 

@@ -4,9 +4,9 @@
 
 - **Mission** : transformer AlgoVerse (1.0.0) en plateforme complète d'apprentissage des algorithmes et structures de données (voir `GOAL.md` dans le dossier personnel, et `ROADMAP.md`).
 - **Mission start time** : 2026-12-06 20:18 (heure de Paris, date de `GOAL.md`).
-- **Last update** : 2026-12-06 21:15.
-- **Elapsed execution time** : environ 1 heure (20:18 → 21:15). Le minimum de 12 h du GOAL n'est pas atteint.
-- **Overall completion estimate** : environ 20 % de la mission complète. Le socle (traces, interface, système d'apprentissage, tests) est en place ; la plupart des chapitres du programme restent à écrire.
+- **Last update** : 2026-12-06 21:45.
+- **Elapsed execution time** : environ 1 h 30 (20:18 → 21:45). Le minimum de 12 h du GOAL n'est pas atteint.
+- **Overall completion estimate** : environ 22 % de la mission complète. Le socle (traces, interface, système d'apprentissage, tests) est en place ; la plupart des chapitres du programme restent à écrire.
 - **Current development phase** : expérience d'apprentissage (phase 7) et chapitres structures, recherches, tris (phases 5 et 6).
 - **Cycle de livraison** : toutes les 2 heures, fusion de la PR dans `main`, nouvelle PR, redéploiement Netlify (`DECISIONS.md`, D6). Netlify est bloqué jusqu'au 2026-12-10 (D7).
 
@@ -23,6 +23,7 @@
   - fiche de leçon : principe, quand l'utiliser, quand l'éviter, coûts honnêtes, sujet suivant ;
   - thème clair, sombre ou automatique ; tiroir sur mobile.
 - Légendes des structures traduites (`src/trace-text.ts`).
+- Quiz « Que se passe-t-il ensuite ? » sur tous les tris et recherches (`src/quiz.ts`), tiré de la vraie trace, avec score par sujet (commit `28e7d63`).
 
 ## Current work
 
@@ -36,6 +37,8 @@
 
 | Commit    | Message                                                                      |
 | --------- | ---------------------------------------------------------------------------- |
+| `28e7d63` | feat(quiz): predict the next step on sorts and searches                      |
+| `66ea5b4` | design pass (Impeccable)                                                     |
 | `636b558` | feat(ui): curriculum sidebar, timeline, lesson panel and translated captions |
 | `1848f4b` | feat(learning): add curriculum catalog, lesson text and preferences          |
 | `1469516` | feat(structures): draw the binary search tree and open-addressing table      |
@@ -66,12 +69,13 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 | File de priorité (tas min), arbre binaire de recherche                   | Visualized, Tested, Documented |
 | Système d'apprentissage (parcours, progression, recherche, fiches)       | Implemented, Tested            |
 | AVL, rouge-noir, trie, graphes avancés, DP, glouton, retour arrière      | Not started                    |
-| Quiz, panneau de code, exemples multiples                                | Not started                    |
+| Quiz « étape suivante » (tris et recherches)                             | Implemented, Tested            |
+| Quiz des structures et graphes, panneau de code, exemples multiples      | Not started                    |
 
 ## Testing
 
-- Unitaires (`npm test`) : 99 / 99 passent.
-- End-to-end (`npm run test:e2e`) : 16 / 16 passent. Ils couvrent la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, et chacun des 25 sujets joué jusqu'à sa dernière étape sans erreur console.
+- Unitaires (`npm test`) : 105 / 105 passent.
+- End-to-end (`npm run test:e2e`) : 17 / 17 passent. Ils couvrent la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, le quiz, et chacun des 25 sujets joué jusqu'à sa dernière étape sans erreur console.
 - Typecheck, lint, build, `prettier --check` : passent.
 - Bugs corrigés dans ce lot : bouton Lecture resté sur « Pause » un temps après la dernière étape ; tiroir fermé encore atteignable au clavier.
 
@@ -86,7 +90,7 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 1. Vers 23:30 : fusionner la PR #2 (CI verte), ouvrir la suivante, déployer si Netlify le permet.
 2. Vers 23:30 : fusionner aussi la PR #10 du studio (CI verte).
 3. Chapitres suivants : arbre AVL, trie, tri topologique, union-find, premiers problèmes de programmation dynamique.
-4. Quiz par sujet et panneau de code synchronisé avec les étapes.
+4. Panneau de code synchronisé avec les étapes ; quiz des structures.
 5. Le 2026-12-10 après 09:00 : redéployer le site Netlify depuis `main`.
 
 ## Decisions
