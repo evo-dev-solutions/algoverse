@@ -21,7 +21,7 @@ export interface Trace {
 }
 
 /** Records every comparison, swap and write as a step. */
-class Recorder {
+export class Recorder {
   readonly steps: ArrayStep[] = [];
   readonly a: number[];
   comparisons = 0;
@@ -105,8 +105,16 @@ export function bubbleSort(input: readonly number[]): Trace {
   const r = new Recorder(input);
   const n = r.a.length;
   for (let end = n - 1; end > 0; end--) {
-    for (let j = 0; j < end; j++) if (r.less(j + 1, j)) r.swap(j, j + 1);
+    let swapped = false;
+    for (let j = 0; j < end; j++) {
+      if (r.less(j + 1, j)) {
+        r.swap(j, j + 1);
+        swapped = true;
+      }
+    }
     r.settle(end);
+    // A pass with no swap means every value is already in order: stop early.
+    if (!swapped) break;
   }
   return sortTrace(r);
 }

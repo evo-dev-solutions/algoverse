@@ -1,0 +1,93 @@
+# PROJECT_PROGRESS — source de vérité de la mission
+
+## Mission status
+
+- **Mission** : transformer AlgoVerse (1.0.0) en plateforme complète d'apprentissage des algorithmes et structures de données (voir `GOAL.md` dans le dossier personnel, et `ROADMAP.md`).
+- **Mission start time** : 2026-12-06 20:18 (heure de Paris, date de `GOAL.md`).
+- **Last update** : 2026-12-06 21:15.
+- **Elapsed execution time** : environ 1 heure (20:18 → 21:15). Le minimum de 12 h du GOAL n'est pas atteint.
+- **Overall completion estimate** : environ 20 % de la mission complète. Le socle (traces, interface, système d'apprentissage, tests) est en place ; la plupart des chapitres du programme restent à écrire.
+- **Current development phase** : expérience d'apprentissage (phase 7) et chapitres structures, recherches, tris (phases 5 et 6).
+- **Cycle de livraison** : toutes les 2 heures, fusion de la PR dans `main`, nouvelle PR, redéploiement Netlify (`DECISIONS.md`, D6). Netlify est bloqué jusqu'au 2026-12-10 (D7).
+
+## Completed work
+
+- 25 sujets jouables pas à pas, en français et en anglais :
+  - **Recherche** : linéaire, dichotomique, par saut, exponentielle, par interpolation, ternaire.
+  - **Tri** : bulles, sélection, insertion, fusion, rapide, tas, comptage, radix, seau.
+  - **Structures** : pile, file circulaire, liste chaînée, table de hachage (chaînage), table à adressage ouvert, file de priorité (tas min), arbre binaire de recherche.
+  - **Graphes** : parcours en largeur, en profondeur, Dijkstra.
+- Interface d'apprentissage :
+  - barre latérale par catégorie, avec niveaux, recherche et progression mémorisée ;
+  - frise des étapes, raccourcis clavier, légende des couleurs ;
+  - fiche de leçon : principe, quand l'utiliser, quand l'éviter, coûts honnêtes, sujet suivant ;
+  - thème clair, sombre ou automatique ; tiroir sur mobile.
+- Légendes des structures traduites (`src/trace-text.ts`).
+
+## Current work
+
+- Fusion de la PR #1 dans `main`, puis nouvelle PR pour la suite (D6).
+- Ensuite : passe de design avec le skill Impeccable (demande de l'utilisateur), sur AlgoVerse puis sur le site du studio.
+
+## Recent Git activity
+
+PR #1 (`feat/curriculum-expansion`) : https://github.com/evo-dev-solutions/algoverse/pull/1
+
+| Commit    | Message                                                                      |
+| --------- | ---------------------------------------------------------------------------- |
+| `636b558` | feat(ui): curriculum sidebar, timeline, lesson panel and translated captions |
+| `1848f4b` | feat(learning): add curriculum catalog, lesson text and preferences          |
+| `1469516` | feat(structures): draw the binary search tree and open-addressing table      |
+| `43f5a20` | feat(trees): add traced binary search tree                                   |
+| `b051950` | feat(hashing): add traced open-addressing hash table                         |
+| `f59db7b` | feat(heap): draw the min-heap priority queue as a tree                       |
+| `b8f13ec` | feat(heap): add traced min-heap priority queue                               |
+| `b612d7b` | feat(structures): draw stack, circular queue, linked list and hash table     |
+| `5f1f192` | feat(hashing): add traced chained hash table                                 |
+| `e9f61cf` | feat(sorting): add bucket sort with traces, menu entry and e2e coverage      |
+| `3139ff4` | feat(sorting): add traced counting and radix sort                            |
+| `351e423` | feat(search): add jump, interpolation, exponential and ternary search traces |
+| `1fb75c3` | feat(structures): add traced stack, circular queue and linked list           |
+
+## Curriculum coverage
+
+Statuts : `Not started` · `In progress` · `Implemented` · `Tested` · `Visualized` · `Documented`.
+Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail complet dans `CURRICULUM.md`.
+
+| Sujet                                                                    | Statut                         |
+| ------------------------------------------------------------------------ | ------------------------------ |
+| Tris (bulles, sélection, insertion, fusion, rapide, tas)                 | Visualized, Tested, Documented |
+| Tris linéaires (comptage, radix, seau)                                   | Visualized, Tested, Documented |
+| Recherches (linéaire, binaire, saut, exponentielle, interpolation, ter.) | Visualized, Tested, Documented |
+| Graphes (largeur, profondeur, Dijkstra sur grille)                       | Visualized, Tested, Documented |
+| Pile, file circulaire, liste chaînée                                     | Visualized, Tested, Documented |
+| Tables de hachage (chaînage, adressage ouvert)                           | Visualized, Tested, Documented |
+| File de priorité (tas min), arbre binaire de recherche                   | Visualized, Tested, Documented |
+| Système d'apprentissage (parcours, progression, recherche, fiches)       | Implemented, Tested            |
+| AVL, rouge-noir, trie, graphes avancés, DP, glouton, retour arrière      | Not started                    |
+| Quiz, panneau de code, exemples multiples                                | Not started                    |
+
+## Testing
+
+- Unitaires (`npm test`) : 99 / 99 passent.
+- End-to-end (`npm run test:e2e`) : 16 / 16 passent. Ils couvrent la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, et chacun des 25 sujets joué jusqu'à sa dernière étape sans erreur console.
+- Typecheck, lint, build, `prettier --check` : passent.
+- Bugs corrigés dans ce lot : bouton Lecture resté sur « Pause » un temps après la dernière étape ; tiroir fermé encore atteignable au clavier.
+
+## Problems and blockers
+
+- **Netlify** : déploiements refusés, crédits du compte gratuit épuisés jusqu'au 2026-12-10 à 09:00 (D7). Aucun achat.
+- **Périmètre** : le GOAL décrit un produit de plusieurs mois. Je le découpe en lots testables.
+- **Langages** : seul TypeScript est exécuté dans la page (D3).
+
+## Next actions
+
+1. Fusionner la PR #1 (CI verte), ouvrir la PR suivante.
+2. Installer le skill Impeccable (après relecture) et l'appliquer à AlgoVerse, puis au site du studio.
+3. Chapitres suivants : arbre AVL, trie, tri topologique, union-find, premiers problèmes de programmation dynamique.
+4. Quiz par sujet et panneau de code synchronisé avec les étapes.
+5. Le 2026-12-10 après 09:00 : redéployer le site Netlify depuis `main`.
+
+## Decisions
+
+Voir `DECISIONS.md` (D1 à D8).

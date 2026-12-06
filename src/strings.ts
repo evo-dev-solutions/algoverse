@@ -1,7 +1,10 @@
-export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
+import { UI_STRINGS } from './strings-ui';
+import { TRACE_STRINGS } from './trace-text';
+
+const BASE: Record<'en' | 'fr', Record<string, string>> = {
   en: {
     title: 'AlgoVerse',
-    tagline: 'Watch sorting, searching and shortest-path algorithms step by step, forwards and backwards.',
+    tagline: 'See how algorithms and data structures really work, one recorded step at a time.',
     notice: 'Pick an algorithm, press play or step through it. Every step is recorded, so you can go back as well.',
     langSwitch: 'FR',
     langLabel: 'Language',
@@ -10,6 +13,28 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     g_sort: 'Sorting',
     g_search: 'Searching',
     g_graph: 'Graph search',
+    g_struct: 'Data structures',
+    alg_stack: 'Stack',
+    alg_queue: 'Circular queue',
+    alg_list: 'Linked list',
+    alg_hash: 'Hash table',
+    alg_pq: 'Priority queue (min-heap)',
+    alg_open: 'Hash table (open addressing)',
+    alg_bst: 'Binary search tree',
+    m_items: 'Items',
+    d_stack:
+      'Last in, first out. Push puts a value on top, pop takes the top value off. TOP always points at the newest value, and an empty stack has nothing to pop.',
+    d_queue:
+      'First in, first out in a fixed ring of slots. When the last slot is used, REAR wraps back to the start, and the slots freed by dequeue are reused.',
+    d_list:
+      'A chain of nodes, each pointing to the next. Inserting at the head is one step; finding or deleting walks from HEAD node by node.',
+    d_hash:
+      'Key mod capacity picks a bucket. Keys that land in the same bucket form a chain. When the table is more than 75 percent full, it doubles and every key is rehashed.',
+    d_pq: 'Insert puts a value at the end and sifts it up past larger parents. Extract removes the root, moves the last value there and sifts it down. The root is always the smallest value.',
+    d_open:
+      'Every key lives in the slot array itself. On a collision, try the next slot (linear probing). Deleting leaves a tombstone so keys further along the run can still be found.',
+    d_bst:
+      'Smaller keys go left, larger keys go right, so an in-order walk visits them sorted. Search, insert and delete follow one path from the root: fast when the tree is balanced, slow when it degenerates into a line.',
     size: 'Array size',
     target: 'Value to find',
     newData: 'New data',
@@ -49,6 +74,13 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     alg_heap: 'Heap sort',
     alg_linear: 'Linear search',
     alg_binary: 'Binary search',
+    alg_counting: 'Counting sort',
+    alg_radix: 'Radix sort',
+    alg_bucket: 'Bucket sort',
+    alg_jump: 'Jump search',
+    alg_interpolation: 'Interpolation search',
+    alg_exponential: 'Exponential search',
+    alg_ternary: 'Ternary search',
     alg_bfs: 'Breadth-first search',
     alg_dfs: 'Depth-first search',
     alg_dijkstra: 'Dijkstra',
@@ -67,6 +99,20 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     d_linear: 'Look at each position in turn until the value is found. Works on any array.',
     d_binary:
       'On sorted data, look at the middle and discard the half that cannot hold the value. Each look halves the search space.',
+    d_counting:
+      'Count how often each value appears, then place every value at its position. No values are compared, so the counter here counts reads. Fast for a small range of integers; needs memory for the counts.',
+    d_radix:
+      'Sort the numbers one digit at a time, starting from the last digit. Each pass is a stable counting sort on that digit. Fast for integers with few digits.',
+    d_bucket:
+      'Split the value range into equal buckets and drop each value into its bucket. Sort each small bucket, then write the buckets out in order. Fast when values are spread evenly across the range.',
+    d_jump:
+      'On sorted data, check block boundaries (about the square root of n), then scan the one block that may hold the value. Fewer looks than linear search, and it never moves backwards.',
+    d_interpolation:
+      'On sorted data, guess the position from the value itself, as you would in a phone book. Very fast when values are spread evenly; slow in the worst case.',
+    d_exponential:
+      'On sorted data, double an index until it passes the value, then binary search that range. Useful when the value is near the start of a long or unbounded list.',
+    d_ternary:
+      'On sorted data, split the range into three and keep the third that can hold the value. Each step makes two looks, so it does more work than binary search.',
     d_bfs:
       'Explore the grid in rings of equal hop count from the start. The first path found uses the fewest steps, whatever the costs.',
     d_dfs: 'Follow one path as far as it goes, then backtrack. It finds a path quickly, but not necessarily a short one.',
@@ -85,12 +131,12 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     explain_none: 'The goal cannot be reached: walls block every route.',
     onboardTitle: 'Welcome to AlgoVerse',
     onboardBody:
-      'Choose an algorithm, then press play or step through it. Use Back to see an earlier step. The explanation under the picture says what happens at each step.',
+      'Pick a topic in the list, then press Play or step with the arrow keys. Drag the timeline to jump to any step. The caption under the picture says what happens, and the lesson panel explains when to use it and what it costs. Topics you play to the end get a tick.',
     onboardClose: 'Start',
   },
   fr: {
     title: 'AlgoVerse',
-    tagline: 'Regarde les algorithmes de tri, de recherche et de plus court chemin pas à pas, en avant comme en arrière.',
+    tagline: 'Vois comment fonctionnent vraiment les algorithmes et les structures de données, une étape enregistrée à la fois.',
     notice:
       'Choisis un algorithme, lance-le ou avance pas à pas. Chaque étape est enregistrée, tu peux donc aussi revenir en arrière.',
     langSwitch: 'EN',
@@ -100,6 +146,28 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     g_sort: 'Tri',
     g_search: 'Recherche',
     g_graph: 'Recherche dans un graphe',
+    g_struct: 'Structures de données',
+    alg_stack: 'Pile',
+    alg_queue: 'File circulaire',
+    alg_list: 'Liste chaînée',
+    alg_hash: 'Table de hachage',
+    alg_pq: 'File de priorité (tas min)',
+    alg_open: 'Table de hachage (adressage ouvert)',
+    alg_bst: 'Arbre binaire de recherche',
+    m_items: 'Éléments',
+    d_stack:
+      'Dernier entré, premier sorti. Push pose une valeur au sommet, pop retire la valeur du sommet. TOP pointe toujours la valeur la plus récente ; une pile vide n’a rien à retirer.',
+    d_queue:
+      'Premier entré, premier sorti, dans un anneau de cases fixe. Quand la dernière case est utilisée, REAR revient au début, et les cases libérées par dequeue sont réutilisées.',
+    d_list:
+      'Une chaîne de nœuds, chacun pointant vers le suivant. Insérer en tête prend une étape ; chercher ou supprimer parcourt les nœuds un par un depuis HEAD.',
+    d_hash:
+      'La clé modulo la capacité choisit un seau. Les clés qui tombent dans le même seau forment une chaîne. Au-delà de 75 % de remplissage, la table double et chaque clé est recalculée.',
+    d_pq: 'Insérer place la valeur en fin de tas puis la fait remonter devant les parents plus grands. Extraire retire la racine, déplace la dernière valeur à sa place puis la fait descendre. La racine est toujours la plus petite valeur.',
+    d_open:
+      'Chaque clé est rangée directement dans le tableau de cases. En cas de collision, on essaie la case suivante (sondage linéaire). Une suppression laisse une pierre tombale pour que les clés plus loin restent trouvables.',
+    d_bst:
+      'Les clés plus petites vont à gauche, les plus grandes à droite : un parcours infixe les visite donc dans l’ordre. Chercher, insérer et supprimer suivent un seul chemin depuis la racine : rapide si l’arbre est équilibré, lent s’il dégénère en ligne.',
     size: 'Taille du tableau',
     target: 'Valeur à trouver',
     newData: 'Nouvelles données',
@@ -139,6 +207,13 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     alg_heap: 'Tri par tas',
     alg_linear: 'Recherche linéaire',
     alg_binary: 'Recherche dichotomique',
+    alg_counting: 'Tri par comptage',
+    alg_radix: 'Tri radix',
+    alg_bucket: 'Tri par seau',
+    alg_jump: 'Recherche par saut',
+    alg_interpolation: 'Recherche par interpolation',
+    alg_exponential: 'Recherche exponentielle',
+    alg_ternary: 'Recherche ternaire',
     alg_bfs: 'Parcours en largeur',
     alg_dfs: 'Parcours en profondeur',
     alg_dijkstra: 'Dijkstra',
@@ -157,6 +232,20 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     d_linear: 'Regarde chaque position à tour de rôle jusqu’à trouver la valeur. Fonctionne sur tout tableau.',
     d_binary:
       'Sur des données triées, regarde le milieu et écarte la moitié qui ne peut pas contenir la valeur. Chaque regard divise l’espace par deux.',
+    d_counting:
+      'Compte combien de fois chaque valeur apparaît, puis place chaque valeur à sa position. Aucune valeur n’est comparée : le compteur ici compte les lectures. Rapide pour un petit intervalle d’entiers ; demande de la mémoire pour les compteurs.',
+    d_radix:
+      'Trie les nombres chiffre par chiffre, en commençant par le dernier chiffre. Chaque passage est un tri par comptage stable sur ce chiffre. Rapide pour des entiers ayant peu de chiffres.',
+    d_bucket:
+      'Découpe l’intervalle des valeurs en seaux égaux et range chaque valeur dans son seau. Trie chaque petit seau, puis écris les seaux dans l’ordre. Rapide quand les valeurs sont bien réparties.',
+    d_jump:
+      'Sur des données triées, regarde les bornes de blocs (environ la racine de n), puis parcourt le seul bloc qui peut contenir la valeur. Moins de regards que la recherche linéaire, et jamais de retour en arrière.',
+    d_interpolation:
+      'Sur des données triées, devine la position à partir de la valeur elle-même, comme dans un annuaire. Très rapide si les valeurs sont réparties régulièrement ; lente au pire cas.',
+    d_exponential:
+      'Sur des données triées, double un indice jusqu’à dépasser la valeur, puis cherche par dichotomie dans cet intervalle. Utile quand la valeur est près du début d’une liste longue ou illimitée.',
+    d_ternary:
+      'Sur des données triées, coupe l’intervalle en trois et garde le tiers qui peut contenir la valeur. Chaque étape fait deux regards, donc plus de travail que la recherche dichotomique.',
     d_bfs:
       'Explore la grille en anneaux de même nombre de pas depuis le départ. Le premier chemin trouvé a le moins de pas, quels que soient les coûts.',
     d_dfs: 'Suit un chemin aussi loin que possible, puis revient en arrière. Il trouve vite un chemin, pas forcément un court.',
@@ -175,7 +264,13 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     explain_none: 'Le but est inaccessible : des murs bloquent tous les chemins.',
     onboardTitle: 'Bienvenue dans AlgoVerse',
     onboardBody:
-      'Choisis un algorithme, puis lance-le ou avance pas à pas. Utilise Reculer pour revoir une étape précédente. L’explication sous le dessin dit ce qui se passe à chaque étape.',
+      'Choisis un sujet dans la liste, puis lance la lecture ou avance avec les flèches du clavier. Fais glisser la frise pour aller à n’importe quelle étape. La légende sous le dessin dit ce qui se passe, et la fiche explique quand l’utiliser et ce qu’il coûte. Les sujets joués jusqu’au bout reçoivent une coche.',
     onboardClose: 'Commencer',
   },
+};
+
+/** All interface text: the original strings plus the learning-interface strings in strings-ui.ts. */
+export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
+  en: { ...BASE.en, ...UI_STRINGS.en, ...TRACE_STRINGS.en },
+  fr: { ...BASE.fr, ...UI_STRINGS.fr, ...TRACE_STRINGS.fr },
 };

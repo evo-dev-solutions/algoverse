@@ -1,0 +1,43 @@
+# DECISIONS
+
+Choix pris en autonomie, avec la raison. Chaque entrée peut être remise en cause par un commit ultérieur.
+
+## D1 — Réutiliser le dépôt AlgoVerse existant
+
+- **Décision** : la mission s'exécute dans `projects/evo/algoverse` (branche `feat/curriculum-expansion`), pas dans un nouveau projet.
+- **Raison** : AlgoVerse 1.0.0 est déjà une plateforme d'algorithmes visualisés (même objectif, architecture de traces saine, tests et CI en place). Repartir de zéro gaspillerait ce travail. Le GOAL demande d'« inspecter le dépôt existant et d'identifier ce qui est à conserver » : c'est ce qui est fait.
+
+## D2 — Conserver le modèle de traces et les dépendances nulles
+
+- **Décision** : chaque algorithme renvoie une liste de snapshots immuables (`Trace`). L'interface rejoue les snapshots ; elle ne ré-exécute jamais l'algorithme. Pas de dépendance d'exécution ajoutée.
+- **Raison** : c'est ce qui rend « Retour arrière » exact et ce qui garantit que la visualisation reflète la vraie exécution (exigence du GOAL, §3). Le README annonce « zero runtime dependencies » ; garder cette promesse.
+
+## D3 — Langages de code
+
+- **Décision** : TypeScript dans le navigateur. Python, Java, C++ et Rust ne sont pas exécutés dans la page. Ils ne seront ajoutés que sous forme d'exemples affichés, et seulement lorsqu'ils seront testés.
+- **Raison** : exécuter du code arbitraire dans la page pose des risques de sécurité et d'exactitude. Un faux support multi-langage « superficiel » est explicitement interdit par le GOAL (§5).
+
+## D4 — Pas de push sur `main`
+
+- **Décision** : tout le travail est poussé sur `feat/curriculum-expansion`, puis une PR est ouverte vers `main`. `main` n'est pas modifié directement.
+- **Raison** : les commits restent réversibles, la CI tourne sur la PR (`.github/workflows/ci.yml` ne se déclenche que sur `main` et sur les PR). La fusion reste une décision de l'utilisateur.
+
+## D5 — Découpage en lots
+
+- **Décision** : le GOAL vise plus de 100 sujets. Chaque lot est testé et poussé séparément. Aucune fonctionnalité n'est marquée « complète » sans test.
+- **Raison** : le GOAL interdit les fonctionnalités factices et exige des commits fréquents. Un lot petit mais vrai vaut mieux qu'un lot large non vérifié.
+
+## D6 — Fusion dans `main` toutes les 2 heures (remplace D4)
+
+- **Décision** : toutes les 2 heures environ, la PR en cours est fusionnée dans `main` (CI verte obligatoire, commit de fusion, jamais de force-push), puis une nouvelle branche et une nouvelle PR sont ouvertes pour la suite. Le site Netlify est ensuite redéployé depuis `main`.
+- **Raison** : demande explicite de l'utilisateur le 2026-12-06 (« each two hours before deploying to Netlify, merge the pull request into main, then start a new pull request »). `main` reste ainsi à jour avec tout ce qui est testé.
+
+## D7 — Déploiement Netlify bloqué par les crédits
+
+- **Constat** : le 2026-12-06 à 21:05, `netlify deploy --prod` sur le site `evo-dev-solutions` a été refusé : « Account credit usage exceeded - new deploys are blocked until credits are added ». Le compte est sur l'offre gratuite (300 crédits par période).
+- **Décision** : aucun crédit n'est acheté (règle « jamais de paiement »). La période suivante commence le 2026-12-10 à 09:00 (heure de Paris) ; le déploiement est refait à ce moment-là. Le site assemblé (`evo-dev-solutions/site/`) est prêt localement.
+
+## D8 — Légendes des structures traduisibles
+
+- **Décision** : les structures enregistrent une clé de légende et ses valeurs (`say: { key, vars }`) en plus du message anglais. La page affiche `t(key, vars)` dans la langue choisie. Les gabarits anglais et français sont dans `src/trace-text.ts` ; un test vérifie que les deux langues ont les mêmes clés et les mêmes valeurs.
+- **Raison** : le message anglais reste lisible dans les tests, et les structures ne dépendent pas de l'interface.
