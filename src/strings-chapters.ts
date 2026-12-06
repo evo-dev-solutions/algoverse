@@ -67,6 +67,35 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     kmpRowText: 'text',
     kmpRowPattern: 'pattern',
     kmpRowTable: 'table',
+
+    alg_topo: 'Topological sort (Kahn)',
+    alg_kruskal: 'Kruskal’s minimum spanning tree',
+    alg_prim: 'Prim’s minimum spanning tree',
+    d_topo:
+      'Put the nodes of a graph with arrows in an order where every arrow points forward. Count the arrows coming into each node; output a node with none left, cross out its arrows, and repeat. The number by each node is how many arrows it still waits for.',
+    d_kruskal:
+      'Connect every node with the lightest possible total of edges. Take the edges from lightest to heaviest and keep each one unless it would close a loop. The letter by each node names its group: an edge inside one group would close a loop.',
+    d_prim:
+      'Connect every node with the lightest possible total of edges by growing one tree from A. At each step add the cheapest edge that leaves the tree. The number by each node is the cheapest known edge that would bring it in.',
+    use_topo: 'Ordering tasks with dependencies: build steps, course prerequisites, spreadsheet formulas, package installs.',
+    avoid_topo: 'The graph has a cycle: no order exists, and the sort stops before every node is out.',
+    use_kruskal:
+      'Cheapest network that connects every point: cables, pipes, roads; also clustering by cutting the heaviest edges.',
+    avoid_kruskal: 'The graph is dense (almost every pair connected): sorting all its edges costs more than Prim with a heap.',
+    use_prim: 'The same cheapest-network problems on dense graphs, or when the graph is given as neighbours of each node.',
+    avoid_prim: 'The edges come already sorted or the graph is sparse: Kruskal is simpler and just as fast.',
+    note_topo:
+      'V is the number of nodes and E of edges. This page scans the edge list for each node it outputs, hence its V² term.',
+    note_kruskal: 'Sorting the edges dominates. Union-find with path compression makes each loop check almost constant time.',
+    note_prim:
+      'O(E log V) needs a binary heap. This page picks the cheapest waiting node by scanning all of them and scans the edge list for each node, which is simpler to follow but slower.',
+    m_output: 'Output',
+    m_kept: 'Edges kept',
+    m_total: 'Total weight',
+    legend_n_active: 'Being looked at',
+    legend_n_ready: 'Ready or candidate',
+    legend_n_kept: 'Kept or done',
+    legend_n_dropped: 'Left out',
   },
   fr: {
     g_dp: 'Programmation dynamique',
@@ -137,5 +166,38 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     kmpRowText: 'texte',
     kmpRowPattern: 'motif',
     kmpRowTable: 'table',
+
+    alg_topo: 'Tri topologique (Kahn)',
+    alg_kruskal: 'Arbre couvrant minimal de Kruskal',
+    alg_prim: 'Arbre couvrant minimal de Prim',
+    d_topo:
+      'Ranger les nœuds d’un graphe fléché pour que chaque flèche pointe vers l’avant. On compte les flèches qui arrivent sur chaque nœud ; on sort un nœud qui n’en a plus, on barre ses flèches, et on recommence. Le nombre près de chaque nœud est le nombre de flèches qu’il attend encore.',
+    d_kruskal:
+      'Relier tous les nœuds avec le plus petit total d’arêtes. On prend les arêtes de la plus légère à la plus lourde et on garde chacune sauf si elle ferme une boucle. La lettre près de chaque nœud nomme son groupe : une arête à l’intérieur d’un groupe fermerait une boucle.',
+    d_prim:
+      'Relier tous les nœuds avec le plus petit total d’arêtes en faisant pousser un seul arbre depuis A. À chaque étape, on ajoute l’arête la moins chère qui sort de l’arbre. Le nombre près de chaque nœud est l’arête connue la moins chère qui le ferait entrer.',
+    use_topo:
+      'Ordonner des tâches qui dépendent les unes des autres : étapes de compilation, prérequis de cours, formules de tableur.',
+    avoid_topo: 'Le graphe a un cycle : aucun ordre n’existe, et le tri s’arrête avant d’avoir sorti tous les nœuds.',
+    use_kruskal:
+      'Le réseau le moins cher qui relie tous les points : câbles, tuyaux, routes ; aussi le regroupement en coupant les arêtes les plus lourdes.',
+    avoid_kruskal:
+      'Le graphe est dense (presque toutes les paires sont reliées) : trier toutes ses arêtes coûte plus que Prim avec un tas.',
+    use_prim:
+      'Les mêmes problèmes de réseau le moins cher sur des graphes denses, ou quand le graphe est donné par les voisins de chaque nœud.',
+    avoid_prim: 'Les arêtes arrivent déjà triées ou le graphe est creux : Kruskal est plus simple et aussi rapide.',
+    note_topo:
+      'V est le nombre de nœuds et E le nombre d’arêtes. Cette page parcourt la liste des arêtes pour chaque nœud sorti, d’où son terme en V².',
+    note_kruskal:
+      'Le tri des arêtes domine. L’union-find avec compression des chemins rend chaque test de boucle presque constant.',
+    note_prim:
+      'O(E log V) demande un tas binaire. Cette page cherche le nœud en attente le moins cher en les parcourant tous et parcourt la liste des arêtes pour chaque nœud : plus simple à suivre, mais plus lent.',
+    m_output: 'Sortis',
+    m_kept: 'Arêtes gardées',
+    m_total: 'Poids total',
+    legend_n_active: 'Regardé',
+    legend_n_ready: 'Prêt ou candidat',
+    legend_n_kept: 'Gardé ou terminé',
+    legend_n_dropped: 'Écarté',
   },
 };

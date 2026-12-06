@@ -1,0 +1,277 @@
+// Graphs drawn as nodes and edges, and three algorithms on them: topological sort (Kahn), and the minimum
+// spanning tree by Kruskal (with union-find) and by Prim. Every step records the state of each node and edge,
+// a small label per node (arrows still to come, group, or cheapest known link) and a caption.
+
+import { mulberry32 } from './rng';
+import { caption, type Say, type TraceKey, type Vars } from './trace-text';
+
+export interface Edge {
+  u: number;
+  v: number;
+  w: number;
+}
+
+export interface Net {
+  /** Node positions, from 0 to 1 across and down the stage. */
+  pos: readonly (readonly [number, number])[];
+  edges: readonly Edge[];
+  /** Whether edges point from u to v. */
+  directed: boolean;
+}
+
+export type NodeState = 'idle' | 'ready' | 'active' | 'done';
+export type EdgeState = 'idle' | 'active' | 'kept' | 'dropped';
+export type NetAction = 'start' | 'take' | 'edge' | 'ready' | 'keep' | 'skip' | 'update' | 'done';
+
+export interface NetStep {
+  nodes: readonly NodeState[];
+  edges: readonly EdgeState[];
+  /** A short label shown by each node, or null for none. */
+  labels: readonly (string | null)[];
+  /** The output so far: nodes in order (topological sort) or kept edge indexes (spanning trees). */
+  order: readonly number[];
+  /** Total weight of the kept edges. */
+  total: number;
+  action: NetAction;
+  message: string;
+  say: Say;
+}
+
+export interface NetTrace {
+  net: Net;
+  steps: NetStep[];
+}
+
+/** Node names as the page shows them. */
+export const name = (i: number): string => String.fromCharCode(65 + i);
+
+// Seven places that read well on a wide stage, and the edges between neighbours that never cross each other.
+const PLACES: readonly (readonly [number, number])[] = [
+  [0.08, 0.5],
+  [0.3, 0.14],
+  [0.3, 0.86],
+  [0.5, 0.5],
+  [0.7, 0.14],
+  [0.7, 0.86],
+  [0.92, 0.5],
+];
+const CANDIDATES: readonly (readonly [number, number])[] = [
+  [0, 1],
+  [0, 2],
+  [0, 3],
+  [1, 3],
+  [2, 3],
+  [1, 4],
+  [3, 4],
+  [3, 5],
+  [2, 5],
+  [4, 6],
+  [5, 6],
+  [3, 6],
+];
+
+/**
+ * A connected graph on the seven places, reproducible from the seed: a random spanning tree of the candidate
+ * edges, plus each other candidate with even odds, weights 1 to 9. A directed graph points every edge from the
+ * earlier to the later node of a random order, so it never has a cycle.
+ */
+export function makeNet(seed: number, directed: boolean): Net {
+  const rnd = mulberry32(seed * 104729 + (directed ? 7 : 3));
+  const order = CANDIDATES.map((e, i) => ({ e, i, r: rnd() })).sort((a, b) => a.r - b.r);
+  const parent = PLACES.map((_, i) => i);
+  const find = (x: number): number => (parent[x] === x ? x : (parent[x] = find(parent[x] ?? x)));
+  const chosen = new Set<number>();
+  for (const { e, i } of order) {
+    const [a, b] = e;
+    if (find(a) !== find(b)) {
+      parent[find(a)] = find(b);
+      chosen.add(i);
+    }
+  }
+  for (let i = 0; i < CANDIDATES.length; i++) if (!chosen.has(i) && rnd() < 0.5) chosen.add(i);
+  const rank = PLACES.map(() => rnd());
+  const edges: Edge[] = [...chosen]
+    .sort((a, b) => a - b)
+    .map((i) => {
+      const [a, b] = CANDIDATES[i] ?? [0, 1];
+      const w = 1 + Math.floor(rnd() * 9);
+      if (!directed) return { u: a, v: b, w };
+      return (rank[a] ?? 0) < (rank[b] ?? 0) ? { u: a, v: b, w } : { u: b, v: a, w };
+    });
+  return { pos: PLACES, edges, directed };
+}
+
+class Recorder {
+  readonly nodes: NodeState[];
+  readonly edges: EdgeState[];
+  readonly labels: (string | null)[];
+  readonly order: number[] = [];
+  total = 0;
+  readonly steps: NetStep[] = [];
+
+  constructor(net: Net) {
+    this.nodes = net.pos.map(() => 'idle');
+    this.edges = net.edges.map(() => 'idle');
+    this.labels = net.pos.map(() => null);
+  }
+
+  push(action: NetAction, key: TraceKey, vars: Vars = {}): void {
+    this.steps.push({
+      nodes: [...this.nodes],
+      edges: [...this.edges],
+      labels: [...this.labels],
+      order: [...this.order],
+      total: this.total,
+      action,
+      ...caption(key, vars),
+    });
+  }
+}
+
+/** Kahn's topological sort: repeatedly output a node with no arrow left coming in. Ties go to the earlier name. */
+export function topoSort(net: Net): NetTrace {
+  const t = new Recorder(net);
+  const n = net.pos.length;
+  const indeg = new Array<number>(n).fill(0);
+  for (const e of net.edges) indeg[e.v] = (indeg[e.v] ?? 0) + 1;
+  indeg.forEach((d, i) => (t.labels[i] = String(d)));
+  const ready: number[] = [];
+  indeg.forEach((d, i) => {
+    if (d === 0) {
+      ready.push(i);
+      t.nodes[i] = 'ready';
+    }
+  });
+  t.push('start', 'tr_topo_start', { r: ready.map(name).join(', ') });
+  while (ready.length) {
+    ready.sort((a, b) => a - b);
+    const u = ready.shift() ?? 0;
+    t.nodes[u] = 'active';
+    t.order.push(u);
+    t.push('take', 'tr_topo_take', { u: name(u), order: t.order.map(name).join(', ') });
+    net.edges.forEach((e, k) => {
+      if (e.u !== u) return;
+      t.edges[k] = 'active';
+      indeg[e.v] = (indeg[e.v] ?? 1) - 1;
+      t.labels[e.v] = String(indeg[e.v]);
+      t.push('edge', 'tr_topo_edge', { u: name(u), v: name(e.v), k: indeg[e.v] ?? 0 });
+      t.edges[k] = 'kept';
+      if (indeg[e.v] === 0) {
+        ready.push(e.v);
+        t.nodes[e.v] = 'ready';
+        t.push('ready', 'tr_topo_ready', { v: name(e.v) });
+      }
+    });
+    t.nodes[u] = 'done';
+  }
+  t.push('done', 'tr_topo_done', { order: t.order.map(name).join(', ') });
+  return { net, steps: t.steps };
+}
+
+/** Kruskal: take edges from lightest to heaviest, skipping any that would close a loop (checked by union-find). */
+export function kruskal(net: Net): NetTrace {
+  const t = new Recorder(net);
+  const n = net.pos.length;
+  const parent = Array.from({ length: n }, (_, i) => i);
+  const find = (x: number): number => {
+    let r = x;
+    while (parent[r] !== r) r = parent[r] ?? r;
+    // Path compression: every node on the way now points straight at the root.
+    let y = x;
+    while (parent[y] !== r) {
+      const next = parent[y] ?? r;
+      parent[y] = r;
+      y = next;
+    }
+    return r;
+  };
+  const relabel = (): void => {
+    for (let i = 0; i < n; i++) t.labels[i] = name(find(i));
+  };
+  relabel();
+  const sorted = net.edges.map((e, k) => ({ e, k })).sort((a, b) => a.e.w - b.e.w || a.k - b.k);
+  t.push('start', 'tr_kr_start', { m: net.edges.length });
+  for (const { e, k } of sorted) {
+    if (t.order.length === n - 1) break;
+    t.edges[k] = 'active';
+    t.nodes[e.u] = 'active';
+    t.nodes[e.v] = 'active';
+    const a = find(e.u);
+    const b = find(e.v);
+    const vars = { u: name(e.u), v: name(e.v), w: e.w };
+    if (a !== b) {
+      parent[a] = b;
+      t.order.push(k);
+      t.total += e.w;
+      relabel();
+      t.push('keep', 'tr_kr_keep', { ...vars, t: t.total });
+      t.edges[k] = 'kept';
+    } else {
+      t.push('skip', 'tr_kr_skip', vars);
+      t.edges[k] = 'dropped';
+    }
+    t.nodes[e.u] = 'done';
+    t.nodes[e.v] = 'done';
+  }
+  t.push('done', 'tr_mst_done', { k: t.order.length, t: t.total });
+  return { net, steps: t.steps };
+}
+
+/** Prim from node A: grow one tree, always adding the cheapest edge that leaves it. Ties go to the earlier name. */
+export function prim(net: Net): NetTrace {
+  const t = new Recorder(net);
+  const n = net.pos.length;
+  const key = new Array<number>(n).fill(Infinity);
+  const via = new Array<number>(n).fill(-1);
+  const inTree = new Array<boolean>(n).fill(false);
+  key[0] = 0;
+  t.labels[0] = '0';
+  t.nodes[0] = 'ready';
+  t.push('start', 'tr_pr_start', { s: name(0) });
+  for (let round = 0; round < n; round++) {
+    let u = -1;
+    for (let i = 0; i < n; i++)
+      if (!inTree[i] && (key[i] ?? Infinity) < Infinity && (u < 0 || (key[i] ?? 0) < (key[u] ?? 0))) u = i;
+    if (u < 0) break;
+    inTree[u] = true;
+    t.nodes[u] = 'active';
+    const k = via[u] ?? -1;
+    if (k >= 0) {
+      const e = net.edges[k];
+      t.edges[k] = 'kept';
+      t.order.push(k);
+      t.total += e?.w ?? 0;
+      t.push('take', 'tr_pr_take', { v: name(u), u: name(e ? (e.u === u ? e.v : e.u) : 0), w: e?.w ?? 0, t: t.total });
+    } else {
+      t.push('take', 'tr_pr_first', { v: name(u) });
+    }
+    net.edges.forEach((e, j) => {
+      if (e.u !== u && e.v !== u) return;
+      const x = e.u === u ? e.v : e.u;
+      if (inTree[x] || e.w >= (key[x] ?? Infinity)) return;
+      const old = via[x] ?? -1;
+      if (old >= 0) t.edges[old] = 'dropped';
+      key[x] = e.w;
+      via[x] = j;
+      t.labels[x] = String(e.w);
+      t.nodes[x] = 'ready';
+      t.edges[j] = 'active';
+      t.push('update', 'tr_pr_update', { u: name(u), x: name(x), w: e.w });
+    });
+    t.nodes[u] = 'done';
+  }
+  // Candidate edges that never joined the tree are left out of the drawing's highlights.
+  t.edges.forEach((s, j) => {
+    if (s === 'active') t.edges[j] = 'dropped';
+  });
+  t.push('done', 'tr_mst_done', { k: t.order.length, t: t.total });
+  return { net, steps: t.steps };
+}
+
+/** The topics this module draws, in learning order. */
+export const NETWORK_ALGOS = {
+  topo: { directed: true, run: topoSort },
+  kruskal: { directed: false, run: kruskal },
+  prim: { directed: false, run: prim },
+} as const;
+export type NetworkId = keyof typeof NETWORK_ALGOS;

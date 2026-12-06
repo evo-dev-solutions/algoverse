@@ -125,7 +125,7 @@ test('topic search filters the sidebar and Enter opens the first match', async (
   const visible = await page.$$eval('#topic-list li:not([hidden]) .topic-btn', (els) =>
     els.map((el) => (el as HTMLElement).dataset['topic']),
   );
-  assert.deepEqual(visible, ['bst']);
+  assert.deepEqual(visible, ['bst', 'kruskal', 'prim'], 'the tree topics, spanning trees included');
   await page.fill('#search', 'zzzz');
   assert.equal(await page.isVisible('#no-results'), true, 'an empty search says so');
   await page.fill('#search', 'dijkstra');
@@ -190,15 +190,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 30/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 33/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 30/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 33/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 30/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 33/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -316,6 +316,26 @@ test('KMP takes a text and a pattern and reports its comparisons against the pla
   await page.close();
 });
 
+test('graph topics on nodes and edges: Kruskal and Prim agree, and the topological order names every node', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  const end = async (id: string): Promise<string> => {
+    await choose(page, id);
+    await page.locator('body').click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press('End');
+    return (await page.textContent('#explain'))?.trim() ?? '';
+  };
+  const kruskal = await end('kruskal');
+  assert.match(kruskal, /^Minimum spanning tree: 6 edges, total weight \d+$/);
+  assert.equal(await page.isHidden('#size-field'), true);
+  assert.equal(await end('prim'), kruskal, 'both find the same lightest total');
+  assert.match(await end('topo'), /^Topological order: [A-G](, [A-G]){6}$/);
+  await page.click('#new');
+  assert.match(await end('kruskal'), /^Minimum spanning tree: 6 edges/, 'new data draws a new graph');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('switches to French and translates the controls and explanation', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
@@ -374,7 +394,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 30);
+  assert.equal(ids.length, 33);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -383,7 +403,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^30 of 30/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^33 of 33/);
   assert.deepEqual(errors, []);
   await page.close();
 });

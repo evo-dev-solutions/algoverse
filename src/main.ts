@@ -24,11 +24,12 @@ import {
 } from './dp';
 import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } from './backtracking';
 import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } from './text-search';
+import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
 
-type Kind = Category;
+type Kind = Category | 'network';
 
 /** Which kind of picture each topic draws, straight from the catalog. */
-const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.category]));
+const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.view ?? tp.category]));
 
 const SORT_ALGOS: Record<string, (input: readonly number[]) => Trace> = { ...SORTS, ...LINEAR_SORTS };
 const SEARCH_ALGOS: Record<string, (input: readonly number[], target: number) => Trace> = {
@@ -64,6 +65,7 @@ let queensN = 4;
 let queensTrace: QueensTrace = queens(queensN);
 let [kmpText, kmpPattern] = KMP_PAIRS[0] ?? ['ABABDABACDABABCABAB', 'ABABCABAB'];
 let kmpTrace: KmpTrace = kmp(kmpText, kmpPattern);
+let netTrace: NetTrace = NETWORK_ALGOS.kruskal.run(makeNet(seed, false));
 let index = 0;
 let timer: ReturnType<typeof setInterval> | undefined;
 let interval = SPEEDS['normal'] ?? 400;
@@ -83,6 +85,7 @@ const totalSteps = (): number => {
   if (kind() === 'dp') return dpTrace.steps.length;
   if (kind() === 'backtrack') return queensTrace.steps.length;
   if (kind() === 'string') return kmpTrace.steps.length;
+  if (kind() === 'network') return netTrace.steps.length;
   return arrayTrace.steps.length;
 };
 
@@ -788,6 +791,120 @@ function drawText(
   });
 }
 
+/**
+ * Draws one step of a graph algorithm on nodes and edges: edges first (kept in green, the one being looked at in
+ * the accent colour, left-out ones dashed), weights on undirected graphs, arrows on directed ones, then the nodes
+ * with their names and a small label each (arrows still to come, group, or cheapest known link).
+ */
+function drawNetwork(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: NetStep,
+  net: Net,
+  c: ReturnType<typeof colors>,
+): void {
+  const r = Math.max(13, Math.min(22, h * 0.07, w * 0.045));
+  const padX = r + 26;
+  const padY = r + 18;
+  const at = (i: number): [number, number] => {
+    const [x, y] = net.pos[i] ?? [0.5, 0.5];
+    return [padX + x * (w - padX * 2), padY + y * (h - padY * 2)];
+  };
+  ctx.lineCap = 'round';
+  net.edges.forEach((e, k) => {
+    const state = step.edges[k] ?? 'idle';
+    const [x1, y1] = at(e.u);
+    const [x2, y2] = at(e.v);
+    const d = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const ux = (x2 - x1) / d;
+    const uy = (y2 - y1) / d;
+    const color = state === 'kept' ? c.ok : state === 'active' ? c.accent : state === 'dropped' ? c.muted : c.bar;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = state === 'idle' ? 2 : state === 'dropped' ? 1.5 : 4;
+    ctx.globalAlpha = state === 'dropped' ? 0.6 : 1;
+    if (state === 'dropped') ctx.setLineDash([5, 6]);
+    const end = net.directed ? r + 9 : r;
+    ctx.beginPath();
+    ctx.moveTo(x1 + ux * r, y1 + uy * r);
+    ctx.lineTo(x2 - ux * end, y2 - uy * end);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (net.directed) {
+      const bx = x2 - ux * (r + 2);
+      const by = y2 - uy * (r + 2);
+      const head = 10;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx - ux * head - uy * head * 0.55, by - uy * head + ux * head * 0.55);
+      ctx.lineTo(bx - ux * head + uy * head * 0.55, by - uy * head - ux * head * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // The weight sits on a small card in the middle of the edge, so it stays readable over the line.
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      ctx.font = `600 12px ${c.mono}`;
+      const tw = ctx.measureText(String(e.w)).width + 10;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = c.card;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(mx - tw / 2, my - 9, tw, 18, 6);
+      else ctx.rect(mx - tw / 2, my - 9, tw, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = state === 'idle' || state === 'dropped' ? c.muted : c.fg;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(e.w), mx, my + 1);
+    }
+    ctx.globalAlpha = 1;
+  });
+
+  net.pos.forEach((_, i) => {
+    const state = step.nodes[i] ?? 'idle';
+    const [x, y] = at(i);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = state === 'active' ? c.accent : c.card;
+    ctx.fill();
+    if (state === 'ready' || state === 'done') {
+      ctx.globalAlpha = state === 'ready' ? 0.3 : 0.22;
+      ctx.fillStyle = state === 'ready' ? c.accent : c.ok;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.lineWidth = state === 'idle' ? 1.5 : 2.5;
+    ctx.strokeStyle = state === 'idle' ? c.line : state === 'done' ? c.ok : c.accent;
+    ctx.stroke();
+    ctx.font = `700 ${Math.round(r * 0.8)}px ${c.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = state === 'active' ? c.bg : c.fg;
+    ctx.fillText(name(i), x, y + 1);
+    const label = step.labels[i];
+    if (label !== null && label !== undefined) {
+      ctx.font = `600 11px ${c.mono}`;
+      const tw = Math.max(18, ctx.measureText(label).width + 10);
+      const bx = x + r * 0.55;
+      const by = y - r - 14;
+      ctx.fillStyle = c.card;
+      ctx.strokeStyle = c.line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, tw, 17, 8);
+      else ctx.rect(bx, by, tw, 17);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c.muted;
+      ctx.fillText(label, bx + tw / 2, by + 9);
+    }
+  });
+}
+
 function explainKey(): string {
   const step = kind() === 'graph' ? graphTrace.steps[index] : arrayTrace.steps[index];
   const action = step?.action ?? 'start';
@@ -827,6 +944,14 @@ function renderMeasures(): void {
   if (kind() === 'structure') {
     const step = demoSteps[index];
     add(t('m_items'), String(step ? demoCount(algo as DemoKind, step) : 0));
+  } else if (kind() === 'network') {
+    const step = netTrace.steps[index];
+    if (algo === 'topo') {
+      add(t('m_output'), String(step?.order.length ?? 0));
+    } else {
+      add(t('m_kept'), String(step?.order.length ?? 0));
+      add(t('m_total'), String(step?.total ?? 0));
+    }
   } else if (kind() === 'string') {
     const step = kmpTrace.steps[index];
     add(t('m_compare'), String(step?.comparisons ?? 0));
@@ -903,6 +1028,9 @@ function render(): void {
     } else if (kind() === 'string') {
       const step = kmpTrace.steps[index];
       if (step) drawText(ctx, w, h, step, kmpTrace, c);
+    } else if (kind() === 'network') {
+      const step = netTrace.steps[index];
+      if (step) drawNetwork(ctx, w, h, step, netTrace.net, c);
     } else {
       const step = arrayTrace.steps[index];
       if (step) drawBars(ctx, w, h, step, c);
@@ -934,6 +1062,7 @@ function captionText(): string {
     dp: () => dpTrace.steps[index]?.say,
     backtrack: () => queensTrace.steps[index]?.say,
     string: () => kmpTrace.steps[index]?.say,
+    network: () => netTrace.steps[index]?.say,
   };
   const read = recorded[kind()];
   if (!read) return t(explainKey());
@@ -970,6 +1099,9 @@ function build(): void {
     queensTrace = queens(queensN);
   } else if (kind() === 'string') {
     kmpTrace = kmp(kmpText, kmpPattern);
+  } else if (kind() === 'network') {
+    const which = NETWORK_ALGOS[algo as NetworkId] ?? NETWORK_ALGOS.kruskal;
+    netTrace = which.run(makeNet(seed, which.directed));
   } else if (kind() === 'dp') {
     if (algo === 'knapsack') {
       const { items, capacity } = randomItems(seed);
@@ -1202,7 +1334,7 @@ function onKey(ev: KeyboardEvent): void {
 }
 
 function syncControls(): void {
-  const noSize = kind() === 'graph' || kind() === 'dp';
+  const noSize = kind() === 'graph' || kind() === 'dp' || kind() === 'network';
   const board = kind() === 'backtrack';
   $input('size').disabled = noSize;
   $('size-field').hidden = noSize;

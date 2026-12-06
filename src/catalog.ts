@@ -21,6 +21,8 @@ export interface Topic {
   stable?: boolean;
   /** Translation key of a note shown under the cost table, when the costs need a caveat. */
   note?: string;
+  /** How the stage draws the topic, when it differs from its category: 'network' draws nodes and edges. */
+  view?: 'network';
 }
 
 /** Categories in the order a learner meets them. */
@@ -226,6 +228,41 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(V)'],
     ],
     note: 'note_dijkstra',
+  },
+  {
+    id: 'topo',
+    category: 'graph',
+    view: 'network',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(V + E)'],
+      ['cx_here', 'O(V² + E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_topo',
+  },
+  {
+    id: 'kruskal',
+    category: 'graph',
+    view: 'network',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(E log E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_kruskal',
+  },
+  {
+    id: 'prim',
+    category: 'graph',
+    view: 'network',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(E log V)'],
+      ['cx_here', 'O(V² + E·V)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_prim',
   },
 
   // Dynamic programming: a table of smaller answers, filled in order, then read back.
