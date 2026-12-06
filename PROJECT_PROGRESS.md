@@ -27,6 +27,7 @@ Branche `feat/curriculum-expansion`, poussée sur `origin`. PR ouverte : https:/
 
 | Commit    | Message                                                                      | Push   |
 | --------- | ---------------------------------------------------------------------------- | ------ |
+| `b612d7b` | feat(structures): draw stack, circular queue, linked list and hash table     | poussé |
 | `5f1f192` | feat(hashing): add traced chained hash table                                 | poussé |
 | `e9f61cf` | feat(sorting): add bucket sort with traces, menu entry and e2e coverage      | poussé |
 | `5f21bb4` | feat(ui): expose counting, radix and four advanced searches in the menus     | poussé |
