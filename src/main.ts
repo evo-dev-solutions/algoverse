@@ -1,6 +1,6 @@
 // Interface: choose an algorithm, replay its recorded trace forwards or backwards, and read what each step does.
 import { applyStatic, detectLang, lang, onLang, setLang, t } from './i18n';
-import { SEARCHES, SORTS, type ArrayStep, type Trace } from './sorting';
+import { SEARCHES, SORTS, type ArrayAction, type ArrayStep, type Trace } from './sorting';
 import { LINEAR_SORTS } from './sorting-linear';
 import { ADVANCED_SEARCHES } from './search-advanced';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
@@ -9,6 +9,7 @@ import { demoCount, runDemo, type DemoKind, type DemoStep } from './structure-de
 import type { BstNode } from './bst';
 import { CATEGORIES, TOPICS, nextTopic, searchTopics, topic, type Category, type Topic } from './catalog';
 import { loadExplored, loadTheme, nextTheme, saveExplored, saveTheme, type Theme } from './prefs';
+import { nextQuestion, record, type Question, type Score } from './quiz';
 
 type Kind = Category;
 
@@ -47,6 +48,12 @@ let timer: ReturnType<typeof setInterval> | undefined;
 let interval = SPEEDS['normal'] ?? 400;
 const explored: Set<string> = loadExplored();
 let theme: Theme = loadTheme();
+// Quiz state: the open question, the learner's answer to it (null while unanswered), the score for this topic,
+// and whether the last request found nothing to ask.
+let question: Question | null = null;
+let answered: ArrayAction | null = null;
+let score: Score = { asked: 0, right: 0 };
+let quizEmpty = false;
 
 const kind = (): Kind => KIND[algo] ?? 'sort';
 const totalSteps = (): number => {
@@ -507,6 +514,10 @@ function render(): void {
   scrub.setAttribute('aria-valuetext', t('stepOf', { n: index + 1, total }));
   $('stepcount').textContent = t('stepOf', { n: index + 1, total });
   if (total > 1 && index >= total - 1) markExplored(algo);
+  if (question && answered === null && index !== question.at) {
+    question = null;
+    renderQuiz();
+  }
 }
 
 function stop(): void {
@@ -539,6 +550,7 @@ function build(): void {
   }
   index = 0;
   renderLesson();
+  resetQuiz(true);
   render();
 }
 
@@ -687,6 +699,7 @@ function selectTopic(id: string): void {
   closeNav();
   syncControls();
   build();
+  resetQuiz(false);
   renderNav();
 }
 
@@ -733,6 +746,14 @@ function onKey(ev: KeyboardEvent): void {
     $input('search').focus();
     return;
   }
+  if (question && answered === null && /^[1-9]$/.test(ev.key)) {
+    const choice = question.options[Number(ev.key) - 1];
+    if (choice) {
+      ev.preventDefault();
+      answerQuestion(choice);
+    }
+    return;
+  }
   if (tag === 'BUTTON' && (ev.key === ' ' || ev.key === 'Enter')) return;
   const actions: Record<string, () => void> = {
     ' ': togglePlay,
@@ -768,11 +789,100 @@ function newData(): void {
   build();
 }
 
+const quizzable = (): boolean => kind() === 'sort' || kind() === 'search';
+
+function optionLabel(a: ArrayAction): string {
+  if (a === 'compare') return t(kind() === 'search' ? 'q_search_compare' : 'q_sort_compare');
+  return t('q_' + a);
+}
+
+/** Opens the next question: from the step after the last one asked, or from the current step. */
+function askQuestion(): void {
+  stop();
+  const from = question && answered !== null ? question.at + 1 : index;
+  question = nextQuestion(arrayTrace.steps, from);
+  answered = null;
+  quizEmpty = question === null;
+  if (question) {
+    goTo(question.at);
+    // Bring the stage into view so the compared bars and the choices are on screen together.
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelector('.stage-card')?.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+  }
+  renderQuiz();
+  $('quiz-options').querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+}
+
+/** Records the learner's answer, then plays the real next step so the animation shows what happened. */
+function answerQuestion(a: ArrayAction): void {
+  if (!question || answered !== null) return;
+  answered = a;
+  score = record(score, a === question.answer);
+  goTo(question.at + 1);
+  renderQuiz();
+  $('quiz-start').focus({ preventScroll: true });
+}
+
+function resetQuiz(keepScore: boolean): void {
+  question = null;
+  answered = null;
+  quizEmpty = false;
+  if (!keepScore) score = { asked: 0, right: 0 };
+  renderQuiz();
+}
+
+function renderQuiz(): void {
+  const card = $('quiz');
+  card.hidden = !quizzable();
+  if (card.hidden) return;
+  $('quiz-score').textContent = score.asked ? t('quizScore', { right: score.right, asked: score.asked }) : '';
+  const options = $('quiz-options');
+  const feedback = $('quiz-feedback');
+  const button = $('quiz-start');
+  options.replaceChildren();
+  delete feedback.dataset['state'];
+  feedback.textContent = '';
+  if (!question) {
+    $('quiz-prompt').textContent = t(quizEmpty ? 'quizNone' : 'quizIntro');
+    button.textContent = t('quizStart');
+    button.hidden = false;
+    return;
+  }
+  const q = question;
+  $('quiz-prompt').textContent = t('quizPrompt');
+  q.options.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'quiz-option';
+    const key = document.createElement('kbd');
+    key.textContent = String(i + 1);
+    const label = document.createElement('span');
+    label.textContent = optionLabel(a);
+    b.append(key, label);
+    b.disabled = answered !== null;
+    if (answered !== null && a === q.answer) b.dataset['state'] = 'right';
+    else if (answered !== null && a === answered) b.dataset['state'] = 'wrong';
+    b.addEventListener('click', () => answerQuestion(a));
+    options.append(b);
+  });
+  if (answered !== null) {
+    const right = answered === q.answer;
+    feedback.dataset['state'] = right ? 'right' : 'wrong';
+    const label = optionLabel(q.answer);
+    // The answer follows a colon, so it starts in lower case in both languages.
+    const inline = label.charAt(0).toLocaleLowerCase(lang()) + label.slice(1);
+    feedback.textContent = right ? t('quizRight') : t('quizWrong', { answer: inline });
+  }
+  button.textContent = t('quizNext');
+  button.hidden = answered === null;
+}
+
 function renderAlgorithms(): void {
   applyStatic();
   buildNav();
   renderLesson();
   applyTheme();
+  renderQuiz();
 }
 
 function boot(): void {
@@ -806,6 +916,7 @@ function boot(): void {
   });
   $input('scrub').addEventListener('input', (ev) => goTo(Number((ev.target as HTMLInputElement).value)));
   $('new').addEventListener('click', newData);
+  $('quiz-start').addEventListener('click', askQuestion);
   $('play').addEventListener('click', togglePlay);
   $('back').addEventListener('click', () => goTo(index - 1));
   $('forward').addEventListener('click', () => goTo(index + 1));
