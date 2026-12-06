@@ -16,6 +16,8 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ### Algorithms and structures
 
+- Dynamic programming chapter (`src/dp.ts`): longest common subsequence, edit distance and 0/1 knapsack, drawn as tables filled cell by cell. Each fill lights the cells it reads, with arrows; a traceback then rebuilds the answer itself (the shared letters, the edit script, the chosen items). Learners can type their own pair of words. Tested against brute force.
+
 - Traced stack, circular queue and singly linked list (`src/structures.ts`), with named pointers and tests against native models.
 - Jump, interpolation, exponential and ternary search (`src/search-advanced.ts`).
 - Counting, radix and bucket sort (`src/sorting-linear.ts`).
@@ -31,7 +33,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 ### Project
 
 - Mission tracking documents: `PROJECT_PROGRESS.md`, `ROADMAP.md`, `CURRICULUM.md`, `DECISIONS.md`.
-- 105 unit tests and 17 browser tests.
+- 111 unit tests and 18 browser tests.
 
 ## [1.0.0]
 

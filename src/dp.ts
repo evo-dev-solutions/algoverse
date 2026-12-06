@@ -269,6 +269,10 @@ export function knapsack(items: readonly Item[], capacity: number): DpTrace {
   return { rows, cols, steps: t.steps, answer, cells: t.cells };
 }
 
+/** The dynamic-programming topics, in learning order. */
+export const DP_IDS = ['lcs', 'edit', 'knapsack'] as const;
+export type DpId = (typeof DP_IDS)[number];
+
 /** Word pairs for the string tables, chosen so each one teaches something (shared runs, reordering, no overlap). */
 export const WORD_PAIRS: readonly (readonly [string, string])[] = [
   ['KITTEN', 'SITTING'],

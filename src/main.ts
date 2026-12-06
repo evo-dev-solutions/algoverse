@@ -10,6 +10,7 @@ import type { BstNode } from './bst';
 import { CATEGORIES, TOPICS, nextTopic, searchTopics, topic, type Category, type Topic } from './catalog';
 import { loadExplored, loadTheme, nextTheme, saveExplored, saveTheme, type Theme } from './prefs';
 import { nextQuestion, record, type Question, type Score } from './quiz';
+import { WORD_PAIRS, cleanWord, editDistance, knapsack, lcs, randomItems, type Cell, type DpStep, type DpTrace } from './dp';
 
 type Kind = Category;
 
@@ -43,6 +44,9 @@ let grid: Grid = makeGrid(GRID_W, GRID_H, seed);
 let arrayTrace: Trace = SORTS.bubble(values);
 let graphTrace: GraphTrace = GRAPHS.bfs(grid);
 let demoSteps: DemoStep[] = runDemo('stack', values, target);
+// The two words of the string tables, shared by both topics so a learner can compare them on the same pair.
+let [wordA, wordB] = WORD_PAIRS[0] ?? ['KITTEN', 'SITTING'];
+let dpTrace: DpTrace = lcs(wordA, wordB);
 let index = 0;
 let timer: ReturnType<typeof setInterval> | undefined;
 let interval = SPEEDS['normal'] ?? 400;
@@ -59,6 +63,7 @@ const kind = (): Kind => KIND[algo] ?? 'sort';
 const totalSteps = (): number => {
   if (kind() === 'graph') return graphTrace.steps.length;
   if (kind() === 'structure') return demoSteps.length;
+  if (kind() === 'dp') return dpTrace.steps.length;
   return arrayTrace.steps.length;
 };
 
@@ -402,6 +407,124 @@ function drawStructure(
   if (head !== undefined && head >= 0) tag(x0 + head * nw + (nw - 18) / 2, y - 16, 'HEAD ↓');
 }
 
+/**
+ * Draws one step of a dynamic-programming table: the row and column labels, the values written so far, the cell
+ * being computed, the cells it reads (with arrows showing which way the answer flows) and the traceback.
+ */
+function drawTable(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: DpStep,
+  trace: DpTrace,
+  c: ReturnType<typeof colors>,
+): void {
+  const rows = step.table.length;
+  const cols = step.table[0]?.length ?? 0;
+  if (rows === 0 || cols === 0) return;
+  const pad = 10;
+  const guess = Math.min(46, (h - pad * 2) / (rows + 1), (w - pad * 2) / (cols + 2));
+  const fontPx = Math.max(10, Math.round(guess * 0.38));
+  ctx.font = `600 ${fontPx}px ${c.mono}`;
+  const labelW = Math.max(...trace.rows.map((r) => ctx.measureText(r).width)) + 16;
+  const size = Math.max(14, Math.min(46, (h - pad * 2) / (rows + 1), (w - pad * 2 - labelW) / cols));
+  const headW = Math.max(size, labelW);
+  const ox = (w - (headW + size * cols)) / 2;
+  const oy = (h - size * (rows + 1)) / 2;
+  const cx = (col: number): number => ox + headW + col * size;
+  const cy = (row: number): number => oy + size + row * size;
+  const id = ([r, k]: Cell): number => r * cols + k;
+  const reads = new Set(step.reads.map(id));
+  const path = new Set(step.path.map(id));
+  const picks = new Set(step.picks.map(id));
+  const [cr, cc] = step.cell ?? [-1, -1];
+  ctx.textBaseline = 'middle';
+
+  // Labels: the letters or capacities along the top, the letters or items down the side. The pair being compared
+  // lights up, so the eye goes from the two letters to the cell they decide.
+  ctx.textAlign = 'center';
+  trace.cols.forEach((label, k) => {
+    ctx.fillStyle = k === cc ? c.accent : c.muted;
+    ctx.fillText(label, cx(k) + size / 2, oy + size / 2);
+  });
+  ctx.textAlign = 'right';
+  trace.rows.forEach((label, r) => {
+    ctx.fillStyle = r === cr ? c.accent : c.muted;
+    ctx.fillText(label, ox + headW - 8, cy(r) + size / 2);
+  });
+
+  ctx.textAlign = 'center';
+  const radius = Math.min(6, size * 0.18);
+  step.table.forEach((row, r) =>
+    row.forEach((v, k) => {
+      const n = r * cols + k;
+      const x = cx(k) + 2;
+      const y = cy(r) + 2;
+      const s = size - 4;
+      const current = r === cr && k === cc;
+      const pick = picks.has(n);
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, s, s, radius);
+      else ctx.rect(x, y, s, s);
+      ctx.fillStyle = c.card;
+      ctx.fill();
+      const tint = (color: string, alpha: number): void => {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      };
+      if (path.has(n) && !pick) tint(c.ok, 0.3);
+      if (reads.has(n)) tint(c.accent, 0.45);
+      if (pick) tint(c.ok, 1);
+      if (current) tint(c.accent, 1);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = c.line;
+      ctx.stroke();
+      if (v !== null) {
+        ctx.fillStyle = current || pick ? c.bg : c.fg;
+        ctx.fillText(String(v), x + s / 2, y + s / 2 + 1);
+      }
+    }),
+  );
+
+  // Arrows: a fill reads smaller cases (they point at the new cell); the traceback points where it goes next.
+  const arrow = ([fr, fk]: Cell, [tr, tk]: Cell): void => {
+    const x1 = cx(fk) + size / 2;
+    const y1 = cy(fr) + size / 2;
+    const x2 = cx(tk) + size / 2;
+    const y2 = cy(tr) + size / 2;
+    const d = Math.hypot(x2 - x1, y2 - y1);
+    if (d === 0) return;
+    const ux = (x2 - x1) / d;
+    const uy = (y2 - y1) / d;
+    const cut = size * 0.3;
+    const bx = x2 - ux * cut;
+    const by = y2 - uy * cut;
+    const head = Math.max(5, size * 0.17);
+    ctx.strokeStyle = c.fg;
+    ctx.fillStyle = c.fg;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1 + ux * cut, y1 + uy * cut);
+    ctx.lineTo(bx - ux * head * 0.5, by - uy * head * 0.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - ux * head - uy * head * 0.55, by - uy * head + ux * head * 0.55);
+    ctx.lineTo(bx - ux * head + uy * head * 0.55, by - uy * head - ux * head * 0.55);
+    ctx.closePath();
+    ctx.fill();
+  };
+  if (step.cell) {
+    const here = step.cell;
+    for (const r of step.reads) {
+      if (step.action === 'trace') arrow(here, r);
+      else arrow(r, here);
+    }
+  }
+}
+
 function explainKey(): string {
   const step = kind() === 'graph' ? graphTrace.steps[index] : arrayTrace.steps[index];
   const action = step?.action ?? 'start';
@@ -441,6 +564,12 @@ function renderMeasures(): void {
   if (kind() === 'structure') {
     const step = demoSteps[index];
     add(t('m_items'), String(step ? demoCount(algo as DemoKind, step) : 0));
+  } else if (kind() === 'dp') {
+    const step = dpTrace.steps[index];
+    const filled = step ? step.table.flat().filter((v) => v !== null).length : 0;
+    add(t('m_cells'), `${filled} / ${dpTrace.cells}`);
+    const known = step?.action === 'trace' || step?.action === 'done';
+    add(t('m_answer'), known ? String(dpTrace.answer) : t('none'));
   } else if (kind() === 'graph') {
     add(t('m_visits'), String(graphTrace.visits));
     add(t('m_cost'), graphTrace.cost === null ? t('none') : String(graphTrace.cost));
@@ -478,8 +607,7 @@ function render(): void {
   const prev = arrayTrace.steps[from];
   const next = arrayTrace.steps[index];
   const moving =
-    kind() !== 'graph' &&
-    kind() !== 'structure' &&
+    (kind() === 'sort' || kind() === 'search') &&
     from === index - 1 &&
     prev !== undefined &&
     next !== undefined &&
@@ -495,14 +623,16 @@ function render(): void {
     } else if (kind() === 'structure') {
       const step = demoSteps[index];
       if (step) drawStructure(ctx, w, h, step, algo as DemoKind, c);
+    } else if (kind() === 'dp') {
+      const step = dpTrace.steps[index];
+      if (step) drawTable(ctx, w, h, step, dpTrace, c);
     } else {
       const step = arrayTrace.steps[index];
       if (step) drawBars(ctx, w, h, step, c);
     }
   }
   renderMeasures();
-  const current = demoSteps[index];
-  $('explain').textContent = kind() === 'structure' ? (current ? t(current.say.key, current.say.vars) : '') : t(explainKey());
+  $('explain').textContent = captionText();
   const total = totalSteps();
   $('back').toggleAttribute('disabled', index === 0);
   $('forward').toggleAttribute('disabled', index >= total - 1);
@@ -518,6 +648,13 @@ function render(): void {
     question = null;
     renderQuiz();
   }
+}
+
+/** What the current step says: a recorded caption for structures and tables, a generic one for arrays and grids. */
+function captionText(): string {
+  const said = kind() === 'structure' ? demoSteps[index]?.say : kind() === 'dp' ? dpTrace.steps[index]?.say : undefined;
+  if (said) return t(said.key, said.vars);
+  return kind() === 'structure' || kind() === 'dp' ? '' : t(explainKey());
 }
 
 function stop(): void {
@@ -545,6 +682,13 @@ function build(): void {
     arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(sorted, target);
   } else if (kind() === 'structure') {
     demoSteps = runDemo(algo as DemoKind, values, target);
+  } else if (kind() === 'dp') {
+    if (algo === 'knapsack') {
+      const { items, capacity } = randomItems(seed);
+      dpTrace = knapsack(items, capacity);
+    } else {
+      dpTrace = (algo === 'edit' ? editDistance : lcs)(wordA, wordB);
+    }
   } else {
     graphTrace = GRAPHS[algo as keyof typeof GRAPHS](grid);
   }
@@ -770,8 +914,18 @@ function onKey(ev: KeyboardEvent): void {
 }
 
 function syncControls(): void {
-  $input('size').disabled = kind() === 'graph';
-  $('size-field').hidden = kind() === 'graph';
+  const noSize = kind() === 'graph' || kind() === 'dp';
+  $input('size').disabled = noSize;
+  $('size-field').hidden = noSize;
+  const words = algo === 'lcs' || algo === 'edit';
+  for (const [field, value] of [
+    ['word-a', wordA],
+    ['word-b', wordB],
+  ] as const) {
+    $(`${field}-field`).hidden = !words;
+    $input(field).disabled = !words;
+    $input(field).value = value;
+  }
   const usesTarget = kind() === 'search' || kind() === 'structure';
   $input('target').disabled = !usesTarget;
   $('target-field').hidden = !usesTarget;
@@ -782,6 +936,7 @@ function syncControls(): void {
 
 function newData(): void {
   seed++;
+  [wordA, wordB] = WORD_PAIRS[(seed - 1) % WORD_PAIRS.length] ?? [wordA, wordB];
   values = randomArray(size, seed);
   grid = makeGrid(GRID_W, GRID_H, seed);
   target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? values[0] ?? 1;
@@ -914,6 +1069,20 @@ function boot(): void {
     target = Number((ev.target as HTMLInputElement).value) || 0;
     build();
   });
+  // Typed words: letters only, in capitals, nine at most. The table follows each keystroke that leaves a word.
+  for (const field of ['word-a', 'word-b'] as const) {
+    const input = $input(field);
+    input.addEventListener('input', () => {
+      const word = cleanWord(input.value);
+      if (!word) return;
+      if (field === 'word-a') wordA = word;
+      else wordB = word;
+      build();
+    });
+    input.addEventListener('change', () => {
+      input.value = field === 'word-a' ? wordA : wordB;
+    });
+  }
   $input('scrub').addEventListener('input', (ev) => goTo(Number((ev.target as HTMLInputElement).value)));
   $('new').addEventListener('click', newData);
   $('quiz-start').addEventListener('click', askQuestion);

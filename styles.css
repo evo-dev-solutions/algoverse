@@ -251,6 +251,7 @@ button.icon {
   outline-offset: 2px;
 }
 input[type='number'],
+input[type='text'],
 input[type='search'] {
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -538,6 +539,9 @@ input[type='range'] {
 .sw-wall {
   background: var(--fg);
 }
+.sw-trail {
+  background: color-mix(in srgb, var(--ok) 30%, transparent);
+}
 .sw-target {
   height: 0;
   border-radius: 0;
@@ -707,6 +711,12 @@ input[type='range'] {
 }
 #target {
   width: 7rem;
+}
+.word-field input {
+  width: 9rem;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 .readouts {
   display: flex;
