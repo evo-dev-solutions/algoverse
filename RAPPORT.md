@@ -16,6 +16,16 @@
   - arbres dessinés en grands nœuds ronds ;
   - légendes traduites en français.
 
+- Passe de design avec le skill Impeccable, installé globalement après relecture (`DECISIONS.md`, D9) :
+  - polices Atkinson Hyperlegible auto-hébergées ;
+  - explication en grand sous le canevas ;
+  - barres qui glissent lors d'un échange ;
+  - plus d'étiquette au-dessus des titres ni de cartes imbriquées ;
+  - contrastes relevés.
+    Le détecteur Impeccable passe de 9 constats à 0.
+- Site du studio retravaillé avec Impeccable, dans le respect de la charte graphique : PR https://github.com/evo-dev-solutions/evo-dev-solutions/pull/10.
+- Cycle de 2 h (D6) : PR #1 fusionnée dans `main` à 21:31, PR #2 ouverte pour la suite.
+
 ## Vérification
 
 - 99 tests unitaires et 16 tests e2e passent ; typecheck, lint, build et prettier passent.
@@ -26,7 +36,7 @@
 
 ## Ce qui reste
 
-- Passe de design avec le skill Impeccable (demandée par l'utilisateur), sur AlgoVerse puis sur le site du studio.
+- Fusionner la PR #2 d'AlgoVerse et la PR #10 du studio au prochain cycle (vers 23:30), si la CI est verte.
 - Chapitres non commencés : AVL, rouge-noir, trie, graphes avancés, programmation dynamique, glouton, retour arrière, chaînes, quiz, panneau de code. Voir `CURRICULUM.md`.
 - Le GOAL demande au moins 12 heures de travail. Environ 1 heure a été faite : **l'objectif n'est pas atteint**.
 
