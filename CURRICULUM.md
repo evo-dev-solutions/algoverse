@@ -60,6 +60,16 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Tri topologique, Kruskal, Prim                                       | Intermédiaire | Not started                             |
 | Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                             |
 
-## F. Programmation dynamique, G. Glouton, H. Retour arrière, I. Chaînes, J. Avancé
+## F. Programmation dynamique
+
+| Problème                                            | Niveau        | Statut                                                               |
+| --------------------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| Plus longue sous-suite commune (LCS)                | Intermédiaire | Visualized, Tested (tableau tracé, retour en arrière, mots au choix) |
+| Distance d'édition (Levenshtein)                    | Intermédiaire | Visualized, Tested (liste des modifications rejouée dans les tests)  |
+| Sac à dos 0/1                                       | Avancé        | Visualized, Tested (comparé à toutes les combinaisons d'objets)      |
+| Fibonacci (mémoïsation et tabulation)               | Fondamental   | Not started                                                          |
+| Rendu de monnaie, plus longue sous-suite croissante | Intermédiaire | Not started                                                          |
+
+## G. Glouton, H. Retour arrière, I. Chaînes, J. Avancé
 
 Non commencé. Voir `ROADMAP.md` (phases 8 et 9).

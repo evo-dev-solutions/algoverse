@@ -3,7 +3,7 @@
 // that says what exists. Costs describe the code in this repository, not an idealised version; where the two
 // differ, a note says so.
 
-export type Category = 'search' | 'sort' | 'structure' | 'graph';
+export type Category = 'search' | 'sort' | 'structure' | 'graph' | 'dp';
 
 /** 1 beginner, 2 intermediate, 3 advanced. */
 export type Level = 1 | 2 | 3;
@@ -24,7 +24,7 @@ export interface Topic {
 }
 
 /** Categories in the order a learner meets them. */
-export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph'];
+export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph', 'dp'];
 
 const searchCost = (best: string, avg: string, worst: string): [string, string][] => [
   ['cx_best', best],
@@ -226,6 +226,38 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(V)'],
     ],
     note: 'note_dijkstra',
+  },
+
+  // Dynamic programming: a table of smaller answers, filled in order, then read back.
+  {
+    id: 'lcs',
+    category: 'dp',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(n · m)'],
+      ['cx_space', 'O(n · m)'],
+    ],
+    note: 'note_lcs',
+  },
+  {
+    id: 'edit',
+    category: 'dp',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(n · m)'],
+      ['cx_space', 'O(n · m)'],
+    ],
+    note: 'note_lcs',
+  },
+  {
+    id: 'knapsack',
+    category: 'dp',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(n · W)'],
+      ['cx_space', 'O(n · W)'],
+    ],
+    note: 'note_knapsack',
   },
 ];
 

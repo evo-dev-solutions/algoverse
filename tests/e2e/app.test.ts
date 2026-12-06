@@ -190,15 +190,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 25/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 28/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 25/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 28/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 25/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 28/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -243,6 +243,33 @@ test('the quiz asks what follows a comparison, checks the answer against the tra
   assert.equal(await page.isHidden('#quiz'), true, 'structures have no quiz yet');
   await choose(page, 'binary');
   assert.equal((await page.textContent('#quiz-score'))?.trim(), '', 'the score starts again for a new topic');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('dynamic programming tables follow typed words and end on the rebuilt answer', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'lcs');
+  assert.equal(await page.isVisible('#word-a'), true, 'the string tables take two words');
+  assert.equal(await page.isHidden('#size-field'), true, 'no array size for a table');
+  assert.equal(await page.isHidden('#quiz'), true, 'no quiz on tables yet');
+  await page.fill('#word-a', 'abcbdab');
+  await page.fill('#word-b', 'bd-caba');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  assert.equal(await page.inputValue('#word-b'), 'BDCABA', 'typed words keep letters only, in capitals');
+  await page.keyboard.press('End');
+  assert.equal((await page.textContent('#explain'))?.trim(), 'Longest common subsequence: BCBA, 4 letter(s)');
+  assert.match((await page.textContent('#measures')) ?? '', /Answer\s*4/);
+  await choose(page, 'edit');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.equal((await page.textContent('#explain'))?.trim(), 'Edit distance 5: that many edits turn ABCBDAB into BDCABA');
+  await choose(page, 'knapsack');
+  assert.equal(await page.isHidden('#word-a'), true, 'the knapsack uses generated items');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^Best value \d+/);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -305,7 +332,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 25);
+  assert.equal(ids.length, 28);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -314,7 +341,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^25 of 25/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^28 of 28/);
   assert.deepEqual(errors, []);
   await page.close();
 });

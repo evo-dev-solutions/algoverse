@@ -13,23 +13,34 @@ Because every step is a complete snapshot, Back is just an index change. Merge s
 
 - `src/structures.ts`: stack, circular queue and singly linked list. Each operation records full snapshots with named pointers (TOP, FRONT, REAR, HEAD) in `StructureStep`. Overflow and underflow are recorded as `error` steps and never change the contents.
 - `src/search-advanced.ts`: jump, interpolation, exponential and ternary search, recorded with the shared `Recorder` from `sorting.ts`.
-- `src/hashtable.ts`: chained hash table. Each step copies every bucket, so chains and collisions can be replayed. Not drawn in the interface yet.
+- `src/hashtable.ts`: chained hash table. Each step copies every bucket, so chains and collisions can be replayed.
 - `src/sorting-linear.ts`: counting, radix and bucket sort. These never compare two values; the counter counts each element read. Bucket sort traces its distribution and write-back, not the insertion inside a bucket.
 
-The interface merges these registries with the original ones (`SORT_ALGOS`, `SEARCH_ALGOS` in `src/main.ts`). Structures in `src/structures.ts` have their own step type and are not yet drawn in the interface; that is the next lot.
+The interface merges these registries with the original ones (`SORT_ALGOS`, `SEARCH_ALGOS` in `src/main.ts`). Structures are scripted by `src/structure-demo.ts` and drawn by `drawStructure`.
+
+## Dynamic programming tables
+
+`src/dp.ts` records `DpStep` values: the whole table (null where nothing is written yet), the cell being written or visited, the cells it reads, and the traceback path with the cells that belong to the answer. Every fill writes exactly one cell and reads only filled ones; the tests check both on every step. The traceback steps carry what they found (a shared letter, an edit, an item), so the edit script can be replayed from the trace alone. `drawTable` in `src/main.ts` draws the labels, values, highlights and arrows from one step.
+
+## Quiz
+
+`src/quiz.ts` builds "predict the next step" questions from an array trace: it asks on a comparison, and the answer is the action of the step that really follows. The choices are the actions that ever follow a comparison in that trace, so the quiz cannot disagree with the animation.
 
 ## Algorithms and what the tests check
 
-| Algorithm                                        | Test against                                                                             |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| Bubble, insertion, selection, merge, quick, heap | native `Array.prototype.sort` over many seeds and sizes; the input array is not changed  |
-| Linear and binary search                         | each other on sorted data; binary search stays within log2(n) + 1 comparisons            |
-| Breadth-first search                             | the expected hop count on an open grid                                                   |
-| Dijkstra                                         | Bellman-Ford over 60 random grids                                                        |
-| Breadth-first and depth-first                    | they find a valid path exactly when one exists                                           |
-| Stack, circular queue, linked list               | a native array model over random operations; overflow, underflow, wrap-around, pointers  |
-| Jump, interpolation, exponential, ternary search | every present value is found at its index; misses reported; comparison-count bounds      |
-| Counting and radix sort                          | native sort over many seeds and sizes; duplicates; negatives (counting); input unchanged |
+| Algorithm                                        | Test against                                                                              |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Bubble, insertion, selection, merge, quick, heap | native `Array.prototype.sort` over many seeds and sizes; the input array is not changed   |
+| Linear and binary search                         | each other on sorted data; binary search stays within log2(n) + 1 comparisons             |
+| Breadth-first search                             | the expected hop count on an open grid                                                    |
+| Dijkstra                                         | Bellman-Ford over 60 random grids                                                         |
+| Breadth-first and depth-first                    | they find a valid path exactly when one exists                                            |
+| Stack, circular queue, linked list               | a native array model over random operations; overflow, underflow, wrap-around, pointers   |
+| Jump, interpolation, exponential, ternary search | every present value is found at its index; misses reported; comparison-count bounds       |
+| Counting and radix sort                          | native sort over many seeds and sizes; duplicates; negatives (counting); input unchanged  |
+| Longest common subsequence                       | every subsequence of the first word (brute force); the rebuilt answer is in both words    |
+| Edit distance                                    | the plain recursion; the traceback replayed as edits turns the first word into the second |
+| 0/1 knapsack                                     | every subset of items; the chosen items fit and add up to the answer                      |
 
 ## Interface
 

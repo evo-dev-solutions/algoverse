@@ -107,6 +107,10 @@
               <li data-kinds="sort search graph"><i class="sw sw-visited"></i><span data-i18n="legend_visited"></span></li>
               <li data-kinds="graph"><i class="sw sw-path"></i><span data-i18n="legend_path"></span></li>
               <li data-kinds="graph"><i class="sw sw-wall"></i><span data-i18n="legend_wall"></span></li>
+              <li data-kinds="dp"><i class="sw sw-active"></i><span data-i18n="legend_dp_cell"></span></li>
+              <li data-kinds="dp"><i class="sw sw-frontier"></i><span data-i18n="legend_dp_read"></span></li>
+              <li data-kinds="dp"><i class="sw sw-trail"></i><span data-i18n="legend_dp_path"></span></li>
+              <li data-kinds="dp"><i class="sw sw-settled"></i><span data-i18n="legend_dp_pick"></span></li>
             </ul>
             <p class="keys">
               <kbd data-i18n="k_space">Space</kbd> <span data-i18n="k_play"></span> · <kbd>←</kbd> <kbd>→</kbd>
@@ -136,6 +140,14 @@
             <label class="field" id="target-field">
               <span data-i18n="target"></span>
               <input id="target" type="number" min="0" max="99" value="0" />
+            </label>
+            <label class="field word-field" id="word-a-field">
+              <span data-i18n="wordA"></span>
+              <input id="word-a" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            </label>
+            <label class="field word-field" id="word-b-field">
+              <span data-i18n="wordB"></span>
+              <input id="word-b" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" />
             </label>
             <button id="new" type="button" data-i18n="newData"></button>
           </div>
