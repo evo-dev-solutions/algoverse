@@ -16,6 +16,8 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     alg_list: 'Linked list',
     alg_hash: 'Hash table',
     alg_pq: 'Priority queue (min-heap)',
+    alg_open: 'Hash table (open addressing)',
+    alg_bst: 'Binary search tree',
     m_items: 'Items',
     d_stack:
       'Last in, first out. Push puts a value on top, pop takes the top value off. TOP always points at the newest value, and an empty stack has nothing to pop.',
@@ -26,6 +28,10 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     d_hash:
       'Key mod capacity picks a bucket. Keys that land in the same bucket form a chain. When the table is more than 75 percent full, it doubles and every key is rehashed.',
     d_pq: 'Insert puts a value at the end and sifts it up past larger parents. Extract removes the root, moves the last value there and sifts it down. The root is always the smallest value.',
+    d_open:
+      'Every key lives in the slot array itself. On a collision, try the next slot (linear probing). Deleting leaves a tombstone so keys further along the run can still be found.',
+    d_bst:
+      'Smaller keys go left, larger keys go right, so an in-order walk visits them sorted. Search, insert and delete follow one path from the root: fast when the tree is balanced, slow when it degenerates into a line.',
     size: 'Array size',
     target: 'Value to find',
     newData: 'New data',
@@ -143,6 +149,8 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     alg_list: 'Liste chaînée',
     alg_hash: 'Table de hachage',
     alg_pq: 'File de priorité (tas min)',
+    alg_open: 'Table de hachage (adressage ouvert)',
+    alg_bst: 'Arbre binaire de recherche',
     m_items: 'Éléments',
     d_stack:
       'Dernier entré, premier sorti. Push pose une valeur au sommet, pop retire la valeur du sommet. TOP pointe toujours la valeur la plus récente ; une pile vide n’a rien à retirer.',
@@ -153,6 +161,10 @@ export const DICTS: Record<'en' | 'fr', Record<string, string>> = {
     d_hash:
       'La clé modulo la capacité choisit un seau. Les clés qui tombent dans le même seau forment une chaîne. Au-delà de 75 % de remplissage, la table double et chaque clé est recalculée.',
     d_pq: 'Insérer place la valeur en fin de tas puis la fait remonter devant les parents plus grands. Extraire retire la racine, déplace la dernière valeur à sa place puis la fait descendre. La racine est toujours la plus petite valeur.',
+    d_open:
+      'Chaque clé est rangée directement dans le tableau de cases. En cas de collision, on essaie la case suivante (sondage linéaire). Une suppression laisse une pierre tombale pour que les clés plus loin restent trouvables.',
+    d_bst:
+      'Les clés plus petites vont à gauche, les plus grandes à droite : un parcours infixe les visite donc dans l’ordre. Chercher, insérer et supprimer suivent un seul chemin depuis la racine : rapide si l’arbre est équilibré, lent s’il dégénère en ligne.',
     size: 'Taille du tableau',
     target: 'Valeur à trouver',
     newData: 'Nouvelles données',

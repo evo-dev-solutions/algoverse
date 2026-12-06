@@ -5,7 +5,8 @@ import { LINEAR_SORTS } from './sorting-linear';
 import { ADVANCED_SEARCHES } from './search-advanced';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
 import { randomArray } from './rng';
-import { runDemo, type DemoKind, type DemoStep } from './structure-demo';
+import { demoCount, runDemo, type DemoKind, type DemoStep } from './structure-demo';
+import type { BstNode } from './bst';
 
 type Kind = 'sort' | 'search' | 'graph' | 'structure';
 
@@ -33,6 +34,8 @@ const KIND: Record<string, Kind> = {
   list: 'structure',
   hash: 'structure',
   pq: 'structure',
+  open: 'structure',
+  bst: 'structure',
 };
 
 const SORT_ALGOS: Record<string, (input: readonly number[]) => Trace> = { ...SORTS, ...LINEAR_SORTS };
@@ -219,6 +222,74 @@ function drawStructure(
     return;
   }
 
+  if (which === 'bst') {
+    // Each node sits at its in-order position (x) and its depth (y), so the drawing reads left to right as sorted.
+    const placed = new Map<BstNode, { i: number; d: number }>();
+    const edges: [BstNode, BstNode][] = [];
+    let order = 0;
+    let depth = 0;
+    const walk = (n: BstNode | null, d: number): void => {
+      if (n === null) return;
+      depth = Math.max(depth, d);
+      if (n.left) edges.push([n, n.left]);
+      walk(n.left, d + 1);
+      placed.set(n, { i: order++, d });
+      if (n.right) edges.push([n, n.right]);
+      walk(n.right, d + 1);
+    };
+    walk(step.tree, 0);
+    if (placed.size === 0) {
+      tag(w / 2, h / 2, 'empty');
+      return;
+    }
+    const s = Math.min(40, (w / (placed.size + 1)) * 0.8);
+    const gap = depth > 0 ? Math.min(70, (h - 70) / depth) : 0;
+    const pos = (n: BstNode): { x: number; y: number } => {
+      const p = placed.get(n) ?? { i: 0, d: 0 };
+      return { x: ((p.i + 1) * w) / (placed.size + 1), y: 30 + p.d * gap };
+    };
+    ctx.strokeStyle = c.muted;
+    ctx.lineWidth = 1.5;
+    for (const [a, b] of edges) {
+      const p = pos(a);
+      const q = pos(b);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(q.x, q.y);
+      ctx.stroke();
+    }
+    for (const n of placed.keys()) {
+      const q = pos(n);
+      box(q.x - s / 2, q.y - s / 2, s, s, String(n.value), n.value === step.focus);
+    }
+    return;
+  }
+
+  if (which === 'open') {
+    // One row of slots. A tombstone keeps its old key, shown faded and crossed out.
+    const slots = step.items;
+    const n = slots.length;
+    const sw = Math.min(70, (w - 20) / Math.max(1, n));
+    const x0 = w / 2 - (sw * n) / 2;
+    const y = h / 2 - 22;
+    slots.forEach((v, i) => {
+      const x = x0 + i * sw;
+      const dead = step.dead?.[i] === true;
+      box(x, y, sw - 4, 44, v === null || dead ? '' : String(v), step.active.includes(i));
+      tag(x + (sw - 4) / 2, y - 14, String(i));
+      if (dead) {
+        tag(x + (sw - 4) / 2, y + 22, String(v));
+        ctx.strokeStyle = c.muted;
+        ctx.beginPath();
+        ctx.moveTo(x + 4, y + 4);
+        ctx.lineTo(x + sw - 8, y + 40);
+        ctx.stroke();
+        tag(x + (sw - 4) / 2, y + 62, '†');
+      }
+    });
+    return;
+  }
+
   const items = step.items;
   if (which === 'pq') {
     const n = items.length;
@@ -334,7 +405,7 @@ function renderMeasures(): void {
   add(t('m_step'), t('stepOf', { n: index + 1, total }));
   if (kind() === 'structure') {
     const step = demoSteps[index];
-    add(t('m_items'), String(step?.buckets ? step.buckets.flat().length : (step?.items.filter((v) => v !== null).length ?? 0)));
+    add(t('m_items'), String(step ? demoCount(algo as DemoKind, step) : 0));
   } else if (kind() === 'graph') {
     add(t('m_visits'), String(graphTrace.visits));
     add(t('m_cost'), graphTrace.cost === null ? t('none') : String(graphTrace.cost));

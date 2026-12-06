@@ -92,7 +92,14 @@ export class OpenHashTable {
         this.record('find', i, key, `Found ${key} in slot ${i}`);
         return true;
       }
-      this.record('probe', i, key, `Slot ${i} does not hold ${key}: continue`);
+      this.record(
+        'probe',
+        i,
+        key,
+        this.dead[i]
+          ? `Slot ${i} holds a tombstone: keep probing for ${key}`
+          : `Slot ${i} holds ${this.slots[i]}, not ${key}: probe the next slot`,
+      );
     }
     this.record('miss', -1, key, `${key} is not in the table`);
     return false;
