@@ -4,6 +4,7 @@ import { KEYED_QUIZZES, followers, nextKeyedQuestion, nextQuestion, record } fro
 import { bellmanFord, kruskal, makeNet } from '../../src/network';
 import { runDemo } from '../../src/structure-demo';
 import { activitySelection, makeActivities } from '../../src/greedy';
+import { editDistance, knapsack, lcs, randomItems } from '../../src/dp';
 import { DICTS } from '../../src/strings';
 import { format, type Say } from '../../src/trace-text';
 import { SEARCHES, SORTS } from '../../src/sorting';
@@ -76,6 +77,11 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
     runs.push(['bellman', bellmanFord(makeNet(seed, true, true)).steps]);
     const values = Array.from({ length: 12 }, (_, i) => ((seed * 37 + i * 53) % 97) + 1);
     runs.push(['avl', runDemo('avl', values, values[3] ?? 1)]);
+    const words = ['KITTEN', 'SITTING', 'ABCBDAB', 'BDCABA', 'FLAW', 'LAWN'];
+    runs.push(['lcs', lcs(words[seed % 6] ?? 'A', words[(seed + 1) % 6] ?? 'B').steps]);
+    runs.push(['edit', editDistance(words[seed % 6] ?? 'A', words[(seed + 3) % 6] ?? 'B').steps]);
+    const { items, capacity } = randomItems(seed);
+    runs.push(['knapsack', knapsack(items, capacity).steps]);
     runs.push(['activity', activitySelection(makeActivities(seed)).steps]);
     runs.push(['bst', runDemo('bst', values, seed % 2 ? (values[5] ?? 1) : 100)]);
   }
@@ -108,6 +114,9 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
   // The demo inserts keys in rising order, so its rotations all go left; a right rotation is still a fair guess.
   assert.deepEqual([...(answers.get('avl') ?? [])].sort(), ['none', 'tr_avl_rotl']);
   assert.deepEqual([...(answers.get('activity') ?? [])].sort(), ['tr_as_keep', 'tr_as_skip']);
+  assert.deepEqual([...(answers.get('lcs') ?? [])].sort(), ['tr_dp_lcs_match', 'tr_dp_lcs_skip']);
+  assert.deepEqual([...(answers.get('edit') ?? [])].sort(), ['tr_dp_ed_diff', 'tr_dp_ed_same']);
+  assert.deepEqual([...(answers.get('knapsack') ?? [])].sort(), ['tr_dp_ks_best', 'tr_dp_ks_nofit']);
   assert.deepEqual([...(answers.get('bst') ?? [])].sort(), ['bst_down', 'bst_eq', 'tr_b_left', 'tr_b_miss', 'tr_b_right']);
 });
 

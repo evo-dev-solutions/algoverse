@@ -1693,8 +1693,17 @@ function askQuestion(): void {
   const from = question && answered !== null ? question.at + 1 : index;
   const spec = keyedSpec();
   if (spec) {
-    const steps = kind() === 'network' ? netTrace.steps : kind() === 'greedy' ? greedyTrace.steps : demoSteps;
-    question = nextKeyedQuestion(spec, steps, from);
+    if (kind() === 'dp') {
+      // A table question names the cell about to be filled by its row and column, as the headers show them.
+      const cellOf = (i: number): Vars => {
+        const [r, k] = dpTrace.steps[i + 1]?.cell ?? [0, 0];
+        return { r: dpTrace.rows[r] ?? '', k: dpTrace.cols[k] ?? '' };
+      };
+      question = nextKeyedQuestion(spec, dpTrace.steps, from, cellOf);
+    } else {
+      const steps = kind() === 'network' ? netTrace.steps : kind() === 'greedy' ? greedyTrace.steps : demoSteps;
+      question = nextKeyedQuestion(spec, steps, from);
+    }
   } else {
     question = nextQuestion(arrayTrace.steps, from);
   }
