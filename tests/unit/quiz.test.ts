@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { followers, nextQuestion, record } from '../../src/quiz';
+import { KEYED_QUIZZES, followers, nextKeyedQuestion, nextQuestion, record } from '../../src/quiz';
+import { bellmanFord, kruskal, makeNet } from '../../src/network';
+import { runDemo } from '../../src/structure-demo';
+import { DICTS } from '../../src/strings';
+import { format, type Say } from '../../src/trace-text';
 import { SEARCHES, SORTS } from '../../src/sorting';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
@@ -62,4 +66,57 @@ test('the score counts questions asked and answered right', () => {
   s = record(s, false);
   s = record(s, true);
   assert.deepEqual(s, { asked: 3, right: 2 });
+});
+
+test('keyed quizzes ask about real decisions, and the answer is the step that follows', () => {
+  const runs: [string, { say: Say }[]][] = [];
+  for (let seed = 1; seed <= 20; seed++) {
+    runs.push(['kruskal', kruskal(makeNet(seed, false)).steps]);
+    runs.push(['bellman', bellmanFord(makeNet(seed, true, true)).steps]);
+    const values = Array.from({ length: 12 }, (_, i) => ((seed * 37 + i * 53) % 97) + 1);
+    runs.push(['avl', runDemo('avl', values, values[3] ?? 1)]);
+  }
+  const answers = new Map<string, Set<string>>();
+  for (const [id, steps] of runs) {
+    const spec = KEYED_QUIZZES[id];
+    assert.ok(spec, id);
+    let from = 0;
+    for (let k = 0; k < 40; k++) {
+      const q = nextKeyedQuestion(spec, steps, from);
+      if (!q) break;
+      const next = steps[q.at + 1];
+      assert.ok(next);
+      if (spec.on) assert.equal(steps[q.at]?.say.key, spec.on, `${id}: asked on the right kind of step`);
+      const real: string | undefined = spec.keys.includes(next.say.key) ? next.say.key : spec.other;
+      assert.equal(q.answer, real, `${id}: the answer is what really happens`);
+      assert.ok(q.options.includes(q.answer));
+      // The prompt's values name what the question is about: for an edge, the edge the next step looks at.
+      if (spec.vars === 'next') assert.deepEqual(q.vars, next.say.vars);
+      else assert.deepEqual(q.vars, steps[q.at]?.say.vars);
+      if (!answers.has(id)) answers.set(id, new Set());
+      answers.get(id)?.add(q.answer);
+      if (q.at + 1 <= from) break;
+      from = q.at + 1;
+    }
+  }
+  assert.deepEqual([...(answers.get('kruskal') ?? [])].sort(), ['tr_kr_keep', 'tr_kr_skip']);
+  assert.deepEqual([...(answers.get('bellman') ?? [])].sort(), ['tr_bf_relax', 'tr_bf_same', 'tr_bf_unreached']);
+  // The demo inserts keys in rising order, so its rotations all go left; a right rotation is still a fair guess.
+  assert.deepEqual([...(answers.get('avl') ?? [])].sort(), ['none', 'tr_avl_rotl']);
+});
+
+test('every keyed prompt and choice is written in both languages, with all its values filled', () => {
+  for (const [id, spec] of Object.entries(KEYED_QUIZZES)) {
+    for (const lang of ['en', 'fr'] as const) {
+      assert.ok(DICTS[lang][`qp_${id}`], `${lang} qp_${id}`);
+      for (const k of [...spec.keys, ...(spec.other ? [spec.other] : [])]) assert.ok(DICTS[lang][`qo_${k}`], `${lang} qo_${k}`);
+    }
+  }
+  const steps = bellmanFord(makeNet(3, true, true)).steps;
+  const q = nextKeyedQuestion(KEYED_QUIZZES['bellman']!, steps, 0);
+  assert.ok(q);
+  for (const lang of ['en', 'fr'] as const) {
+    assert.doesNotMatch(format(DICTS[lang]['qp_bellman'] ?? '', q.vars), /\{\w+\}/);
+    for (const o of q.options) assert.doesNotMatch(format(DICTS[lang][`qo_${o}`] ?? '', q.vars), /\{\w+\}/);
+  }
 });

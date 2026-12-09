@@ -1,6 +1,7 @@
 // Interface: choose an algorithm, replay its recorded trace forwards or backwards, and read what each step does.
 import { applyStatic, detectLang, lang, onLang, setLang, t } from './i18n';
-import { SEARCHES, SORTS, type ArrayAction, type ArrayStep, type Trace } from './sorting';
+import { SEARCHES, SORTS, type ArrayStep, type Trace } from './sorting';
+import type { Vars } from './trace-text';
 import { LINEAR_SORTS } from './sorting-linear';
 import { ADVANCED_SEARCHES } from './search-advanced';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
@@ -10,7 +11,7 @@ import type { TrieView } from './trie';
 import type { BstNode } from './bst';
 import { CATEGORIES, TOPICS, nextTopic, searchTopics, topic, type Category, type Topic } from './catalog';
 import { loadExplored, loadTheme, nextTheme, saveExplored, saveTheme, type Theme } from './prefs';
-import { nextQuestion, record, type Question, type Score } from './quiz';
+import { KEYED_QUIZZES, nextKeyedQuestion, nextQuestion, record, type Score } from './quiz';
 import {
   MAX_WORD,
   WORD_PAIRS,
@@ -75,8 +76,8 @@ const explored: Set<string> = loadExplored();
 let theme: Theme = loadTheme();
 // Quiz state: the open question, the learner's answer to it (null while unanswered), the score for this topic,
 // and whether the last request found nothing to ask.
-let question: Question | null = null;
-let answered: ArrayAction | null = null;
+let question: { at: number; answer: string; options: readonly string[]; vars?: Vars } | null = null;
+let answered: string | null = null;
 let score: Score = { asked: 0, right: 0 };
 let quizEmpty = false;
 
@@ -1465,9 +1466,11 @@ function newData(): void {
   build();
 }
 
-const quizzable = (): boolean => kind() === 'sort' || kind() === 'search';
+const keyedSpec = (): (typeof KEYED_QUIZZES)[string] | undefined => KEYED_QUIZZES[algo];
+const quizzable = (): boolean => kind() === 'sort' || kind() === 'search' || keyedSpec() !== undefined;
 
-function optionLabel(a: ArrayAction): string {
+function optionLabel(a: string): string {
+  if (keyedSpec()) return t('qo_' + a, question?.vars ?? {});
   if (a === 'compare') return t(kind() === 'search' ? 'q_search_compare' : 'q_sort_compare');
   return t('q_' + a);
 }
@@ -1476,7 +1479,13 @@ function optionLabel(a: ArrayAction): string {
 function askQuestion(): void {
   stop();
   const from = question && answered !== null ? question.at + 1 : index;
-  question = nextQuestion(arrayTrace.steps, from);
+  const spec = keyedSpec();
+  if (spec) {
+    const steps = kind() === 'network' ? netTrace.steps : demoSteps;
+    question = nextKeyedQuestion(spec, steps, from);
+  } else {
+    question = nextQuestion(arrayTrace.steps, from);
+  }
   answered = null;
   quizEmpty = question === null;
   if (question) {
@@ -1490,7 +1499,7 @@ function askQuestion(): void {
 }
 
 /** Records the learner's answer, then plays the real next step so the animation shows what happened. */
-function answerQuestion(a: ArrayAction): void {
+function answerQuestion(a: string): void {
   if (!question || answered !== null) return;
   answered = a;
   score = record(score, a === question.answer);
@@ -1519,13 +1528,13 @@ function renderQuiz(): void {
   delete feedback.dataset['state'];
   feedback.textContent = '';
   if (!question) {
-    $('quiz-prompt').textContent = t(quizEmpty ? 'quizNone' : 'quizIntro');
+    $('quiz-prompt').textContent = t(quizEmpty ? 'quizNone' : keyedSpec() ? 'quizIntroDecide' : 'quizIntro');
     button.textContent = t('quizStart');
     button.hidden = false;
     return;
   }
   const q = question;
-  $('quiz-prompt').textContent = t('quizPrompt');
+  $('quiz-prompt').textContent = keyedSpec() ? t('qp_' + algo, q.vars ?? {}) : t('quizPrompt');
   q.options.forEach((a, i) => {
     const b = document.createElement('button');
     b.type = 'button';
