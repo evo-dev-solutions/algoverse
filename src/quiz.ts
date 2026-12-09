@@ -65,6 +65,8 @@ export interface KeyedSpec {
   on?: string;
   /** The answer when the step after an `on` step has none of the keys. */
   other?: string;
+  /** Caption keys that mean the same answer, mapped to the answer they count as. */
+  alias?: Readonly<Record<string, string>>;
   /** Whether the prompt's values come from the step asked on ('here') or the step that follows ('next'). */
   vars: 'here' | 'next';
 }
@@ -81,6 +83,13 @@ export const KEYED_QUIZZES: Readonly<Record<string, KeyedSpec>> = {
   kruskal: { keys: ['tr_kr_keep', 'tr_kr_skip'], vars: 'next' },
   bellman: { keys: ['tr_bf_relax', 'tr_bf_same', 'tr_bf_unreached'], vars: 'next' },
   avl: { keys: ['tr_avl_rotr', 'tr_avl_rotl'], on: 'tr_avl_check', other: 'none', vars: 'here' },
+  bst: {
+    keys: ['bst_eq', 'tr_b_left', 'tr_b_right', 'tr_b_miss'],
+    alias: { tr_b_found: 'bst_eq', tr_b_dup: 'bst_eq' },
+    on: 'tr_b_compare',
+    other: 'bst_down',
+    vars: 'here',
+  },
 };
 
 interface Said {
@@ -90,7 +99,7 @@ interface Said {
 const answerAt = (spec: KeyedSpec, steps: readonly Said[], i: number): string | null => {
   const next = steps[i + 1];
   if (!next) return null;
-  const key = next.say.key;
+  const key = spec.alias?.[next.say.key] ?? next.say.key;
   if (spec.on !== undefined) {
     if (steps[i]?.say.key !== spec.on) return null;
     return spec.keys.includes(key) ? key : (spec.other ?? null);
