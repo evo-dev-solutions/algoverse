@@ -51,6 +51,15 @@
           </div>
           <div class="bar" aria-hidden="true"><i id="progress-bar"></i></div>
         </div>
+        <label class="path-field">
+          <span data-i18n="pathLabel"></span>
+          <select id="path">
+            <option value="" data-i18n="pathAll"></option>
+            <option value="beginner" data-i18n="path_beginner"></option>
+            <option value="intermediate" data-i18n="path_intermediate"></option>
+            <option value="advanced" data-i18n="path_advanced"></option>
+          </select>
+        </label>
         <input id="search" type="search" autocomplete="off" data-i18n-attr="placeholder:searchTopics;aria-label:searchTopics" />
         <div id="topic-list"></div>
         <p id="no-results" class="muted" hidden data-i18n="noResults"></p>
@@ -195,6 +204,7 @@
       <aside class="lesson" aria-labelledby="s-about">
         <section class="card">
           <h2 id="s-about" data-i18n="howItWorks"></h2>
+          <p id="prereq" class="prereq" hidden><span data-i18n="before"></span></p>
           <p id="about-text" class="about"></p>
           <h3 class="use">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z" /></svg>

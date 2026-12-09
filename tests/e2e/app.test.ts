@@ -302,6 +302,41 @@ test('the growth chart counts real loops and has no data to renew', async () => 
   await page.close();
 });
 
+test('a learning path lists its topics in order, counts its own progress and drives the next button', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await page.selectOption('#path', 'beginner');
+  const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
+  assert.deepEqual(ids, [
+    'growth',
+    'linear',
+    'binary',
+    'bubble',
+    'selection',
+    'insertion',
+    'stack',
+    'queue',
+    'list',
+    'bfs',
+    'dfs',
+  ]);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 11/);
+  await choose(page, 'binary');
+  assert.equal(await page.isVisible('#prereq'), true, 'binary search names what to study first');
+  assert.match((await page.textContent('#prereq')) ?? '', /Linear search/);
+  assert.match((await page.textContent('#next')) ?? '', /Bubble sort/, 'the next topic is the next in the path');
+  await page.click('#prereq button');
+  assert.equal((await page.textContent('#topic-title'))?.trim(), 'Linear search');
+  assert.equal(await page.isHidden('#prereq'), true, 'linear search needs nothing first');
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.inputValue('#path'), 'beginner', 'the path is remembered');
+  await page.selectOption('#path', '');
+  assert.equal(await page.locator('#topic-list .topic-btn').count(), 39);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('Huffman coding follows the typed text and ends on its bit count', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);

@@ -9,8 +9,19 @@ import { randomArray } from './rng';
 import { demoCount, runDemo, type DemoKind, type DemoStep } from './structure-demo';
 import type { TrieView } from './trie';
 import type { BstNode } from './bst';
-import { CATEGORIES, TOPICS, nextTopic, searchTopics, topic, type Category, type Topic } from './catalog';
-import { loadExplored, loadTheme, nextTheme, saveExplored, saveTheme, type Theme } from './prefs';
+import {
+  CATEGORIES,
+  PATHS,
+  REQUIRES,
+  TOPICS,
+  nextTopic,
+  searchTopics,
+  topic,
+  type Category,
+  type PathId,
+  type Topic,
+} from './catalog';
+import { loadExplored, loadPath, loadTheme, nextTheme, saveExplored, savePath, saveTheme, type Theme } from './prefs';
 import { KEYED_QUIZZES, nextKeyedQuestion, nextQuestion, record, type Score } from './quiz';
 import {
   MAX_WORD,
@@ -94,6 +105,8 @@ let timer: ReturnType<typeof setInterval> | undefined;
 let interval = SPEEDS['normal'] ?? 400;
 const explored: Set<string> = loadExplored();
 let theme: Theme = loadTheme();
+/** The chosen learning path, or '' to list every topic by category. */
+let path = loadPath() as PathId | '';
 // Quiz state: the open question, the learner's answer to it (null while unanswered), the score for this topic,
 // and whether the last request found nothing to ask.
 let question: { at: number; answer: string; options: readonly string[]; vars?: Vars } | null = null;
@@ -1514,7 +1527,8 @@ function renderLesson(): void {
   $('avoid-text').textContent = t('avoid_' + algo);
   renderCost(tp);
   showListing(algo);
-  const next = nextTopic(algo);
+  renderPrereq();
+  const next = nextTopic(algo, path || undefined);
   const btn = $<HTMLButtonElement>('next');
   btn.disabled = next === undefined;
   btn.textContent = next ? t('next', { name: t('alg_' + next.id) }) : t('lastTopic');
@@ -1523,6 +1537,23 @@ function renderLesson(): void {
     // An entry names kinds of topic, or single topics (the trie's word mark).
     const kinds = (li.dataset['kinds'] ?? '').split(' ');
     li.hidden = !kinds.includes(kind()) && !kinds.includes(algo);
+  }
+}
+
+/** The topics to study before this one, as buttons that open them, ticked once explored. */
+function renderPrereq(): void {
+  const box = $('prereq');
+  const before = REQUIRES[algo] ?? [];
+  box.hidden = before.length === 0;
+  box.querySelectorAll('button').forEach((b) => b.remove());
+  for (const id of before) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = t('alg_' + id);
+    b.dataset['done'] = String(explored.has(id));
+    if (explored.has(id)) b.setAttribute('aria-label', `${t('alg_' + id)}, ${t('exploredMark')}`);
+    b.addEventListener('click', () => selectTopic(id));
+    box.append(b);
   }
 }
 
@@ -1557,13 +1588,17 @@ function renderCost(tp: Topic): void {
 function buildNav(): void {
   const list = $('topic-list');
   list.replaceChildren();
-  for (const cat of CATEGORIES) {
+  // With a path, one numbered group in the path's order; without, one group per category.
+  const groups: [string, Topic[]][] = path
+    ? [[t('path_' + path), PATHS[path].map((id) => topic(id)).filter((x): x is Topic => x !== undefined)]]
+    : CATEGORIES.map((cat) => [t('g_' + cat), TOPICS.filter((x) => x.category === cat)]);
+  for (const [title, topics] of groups) {
     const group = document.createElement('section');
     group.className = 'nav-group';
     const heading = document.createElement('h2');
-    heading.textContent = t('g_' + cat);
-    const ul = document.createElement('ul');
-    for (const tp of TOPICS.filter((x) => x.category === cat)) {
+    heading.textContent = title;
+    const ul = document.createElement(path ? 'ol' : 'ul');
+    for (const tp of topics) {
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
@@ -1611,9 +1646,10 @@ function renderNav(): void {
     g.hidden = g.querySelectorAll('li:not([hidden])').length === 0;
   }
   $('no-results').hidden = shown.size > 0;
-  const n = TOPICS.filter((tp) => explored.has(tp.id)).length;
-  $('progress-count').textContent = t('progressCount', { n, total: TOPICS.length });
-  $('progress-bar').style.width = `${(100 * n) / TOPICS.length}%`;
+  const scope = path ? PATHS[path] : TOPICS.map((tp) => tp.id);
+  const n = scope.filter((id) => explored.has(id)).length;
+  $('progress-count').textContent = t('progressCount', { n, total: scope.length });
+  $('progress-bar').style.width = `${(100 * n) / scope.length}%`;
 }
 
 /** Records that the learner played the current topic to its last step. */
@@ -1899,6 +1935,14 @@ function boot(): void {
   build();
 
   $input('search').addEventListener('input', renderNav);
+  $<HTMLSelectElement>('path').value = path;
+  $<HTMLSelectElement>('path').addEventListener('change', (ev) => {
+    const value = (ev.target as HTMLSelectElement).value;
+    path = value === 'beginner' || value === 'intermediate' || value === 'advanced' ? value : '';
+    savePath(path);
+    buildNav();
+    renderLesson();
+  });
   $input('search').addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter') {
       const first = $('topic-list').querySelector<HTMLButtonElement>('li:not([hidden]) .topic-btn');

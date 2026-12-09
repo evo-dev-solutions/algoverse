@@ -392,18 +392,63 @@ input[type='range'] {
 .nav input[type='search'] {
   width: 100%;
 }
+.path-field {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.path-field select {
+  width: 100%;
+  justify-content: flex-start;
+  color: var(--fg);
+}
+.prereq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.prereq button {
+  min-height: 2rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+.prereq button[data-done='true']::after {
+  content: ' ✓';
+  color: var(--ok);
+}
 .nav-group h2 {
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--muted);
   margin: 0.4rem 0 0.3rem 0.6rem;
 }
-.nav-group ul {
+.nav-group ul,
+.nav-group ol {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: 2px;
+}
+/* A path is an order: number its steps before their names. */
+.nav-group ol {
+  counter-reset: step;
+}
+.nav-group ol > li {
+  counter-increment: step;
+}
+.nav-group ol .topic-name::before {
+  content: counter(step) '. ';
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 .topic-btn {
   width: 100%;
