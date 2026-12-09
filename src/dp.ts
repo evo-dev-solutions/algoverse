@@ -4,6 +4,7 @@
 // not only its size.
 
 import { mulberry32 } from './rng';
+import type { Edge } from './network';
 import { caption, type Say, type TraceKey, type Vars } from './trace-text';
 
 /** A table position: [row, column]. */
@@ -269,8 +270,86 @@ export function knapsack(items: readonly Item[], capacity: number): DpTrace {
   return { rows, cols, steps: t.steps, answer, cells: t.cells };
 }
 
+/**
+ * Fibonacci numbers bottom-up: F(0) = 0, F(1) = 1, and each next cell adds the two before it. The last caption
+ * compares the n - 1 additions with the calls plain recursion would make, 2·F(n + 1) - 1.
+ */
+export function fibonacci(n: number): DpTrace {
+  const size = Math.max(2, Math.floor(n));
+  const t = new Table(1, size + 1);
+  t.push('start', null, [], 'tr_dp_fib_start', { n: size });
+  t.set(0, 0, 0);
+  t.set(0, 1, 1);
+  t.push('base', null, [], 'tr_dp_fib_base');
+  for (let i = 2; i <= size; i++) {
+    const a = t.get(0, i - 1);
+    const b = t.get(0, i - 2);
+    t.set(0, i, a + b);
+    t.push(
+      'fill',
+      [0, i],
+      [
+        [0, i - 1],
+        [0, i - 2],
+      ],
+      'tr_dp_fib_fill',
+      { i, a, b, v: a + b },
+    );
+  }
+  const answer = t.get(0, size);
+  const calls = 2 * (answer + t.get(0, size - 1)) - 1;
+  t.picks.push([0, size]);
+  t.push('done', [0, size], [], 'tr_dp_fib_done', { n: size, v: answer, k: size - 1, calls });
+  return { rows: ['F'], cols: Array.from({ length: size + 1 }, (_, k) => String(k)), steps: t.steps, answer, cells: t.cells };
+}
+
+/**
+ * Floyd-Warshall: cell (i, j) holds the cheapest known cost from i to j. It starts with the direct edges, then for
+ * each node k in turn lets every path go through k when that is cheaper. Negative weights are fine as long as no
+ * loop has a negative total. Only the cells that improve are shown as steps.
+ */
+export function floydWarshall(n: number, edges: readonly Edge[], names: (i: number) => string): DpTrace {
+  const t = new Table(n, n);
+  t.push('start', null, [], 'tr_dp_fw_start', { n });
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) t.set(i, j, i === j ? 0 : Infinity);
+  for (const e of edges) {
+    const row = t.grid[e.u];
+    if (row) row[e.v] = Math.min(row[e.v] ?? Infinity, e.w);
+  }
+  t.push('base', null, [], 'tr_dp_fw_base', { m: edges.length });
+  for (let k = 0; k < n; k++) {
+    t.push('base', null, [], 'tr_dp_fw_via', { k: names(k) });
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const via = t.get(i, k) + t.get(k, j);
+        if (via < t.get(i, j)) {
+          const before = t.get(i, j);
+          const row = t.grid[i];
+          // Rewriting a cell is not a new cell: the count of cells filled stays n × n.
+          if (row) row[j] = via;
+          t.push(
+            'fill',
+            [i, j],
+            [
+              [i, k],
+              [k, j],
+            ],
+            'tr_dp_fw_better',
+            { i: names(i), j: names(j), k: names(k), v: via, old: before === Infinity ? '∞' : before },
+          );
+        }
+      }
+    }
+  }
+  const answer = t.get(0, n - 1);
+  t.picks.push([0, n - 1]);
+  t.push('done', [0, n - 1], [], 'tr_dp_fw_done', { a: names(0), b: names(n - 1), v: answer === Infinity ? '∞' : answer });
+  const labels = Array.from({ length: n }, (_, i) => names(i));
+  return { rows: labels, cols: labels, steps: t.steps, answer, cells: t.cells };
+}
+
 /** The dynamic-programming topics, in learning order. */
-export const DP_IDS = ['lcs', 'edit', 'knapsack'] as const;
+export const DP_IDS = ['fib', 'lcs', 'edit', 'knapsack', 'floyd'] as const;
 export type DpId = (typeof DP_IDS)[number];
 
 /** Word pairs for the string tables, chosen so each one teaches something (shared runs, reordering, no overlap). */

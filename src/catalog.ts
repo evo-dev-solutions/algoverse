@@ -355,6 +355,16 @@ export const TOPICS: readonly Topic[] = [
 
   // Dynamic programming: a table of smaller answers, filled in order, then read back.
   {
+    id: 'fib',
+    category: 'dp',
+    level: 1,
+    cost: [
+      ['cx_time', 'O(n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_fib',
+  },
+  {
     id: 'lcs',
     category: 'dp',
     level: 2,
@@ -383,6 +393,16 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(n · W)'],
     ],
     note: 'note_knapsack',
+  },
+  {
+    id: 'floyd',
+    category: 'dp',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(V³)'],
+      ['cx_space', 'O(V²)'],
+    ],
+    note: 'note_floyd',
   },
 
   // Backtracking: try, check, undo.
@@ -424,7 +444,7 @@ export type PathId = 'beginner' | 'intermediate' | 'advanced';
  * topic's prerequisites come earlier in its own path or in an easier one.
  */
 export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
-  beginner: ['growth', 'linear', 'binary', 'bubble', 'selection', 'insertion', 'stack', 'queue', 'list', 'bfs', 'dfs'],
+  beginner: ['growth', 'linear', 'binary', 'bubble', 'selection', 'insertion', 'stack', 'queue', 'list', 'bfs', 'dfs', 'fib'],
   intermediate: [
     'merge',
     'quick',
@@ -456,6 +476,7 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
     'bellman',
     'huffman',
     'knapsack',
+    'floyd',
     'kmp',
   ],
 };
@@ -494,7 +515,9 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   bellman: ['dijkstra'],
   activity: ['merge'],
   huffman: ['pq', 'activity'],
-  lcs: ['growth'],
+  lcs: ['fib'],
+  fib: ['growth'],
+  floyd: ['bellman', 'lcs'],
   edit: ['lcs'],
   knapsack: ['lcs'],
   queens: ['dfs'],
