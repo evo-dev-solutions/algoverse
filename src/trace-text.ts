@@ -177,6 +177,12 @@ const EN = {
   tr_bf_done: 'Pass {r} changed nothing: the costs are final. {k} other nodes are reachable from A',
   tr_bf_cycle: 'Costs still dropped after every pass: a loop of negative total makes paths endlessly cheaper',
   tr_mst_done: 'Minimum spanning tree: {k} edges, total weight {t}',
+  tr_as_start: '{n} activities want the same room. Keep as many as possible, with no two overlapping',
+  tr_as_sort: 'List them by end time: the one that finishes first leaves the most room for the rest',
+  tr_as_look: 'Next to finish: {a}, from {s} to {e}. The room is free from {t}',
+  tr_as_keep: '{a} starts at {s}, once the room is free: keep it. The room is now busy until {e}',
+  tr_as_skip: '{a} starts at {s}, before the room is free at {t}: skip it',
+  tr_as_done: '{k} activities kept: {list}. No other choice keeps more',
 } as const;
 
 export type TraceKey = keyof typeof EN;
@@ -359,6 +365,12 @@ const FR: Record<TraceKey, string> = {
   tr_bf_done: 'La passe {r} n’a rien changé : les coûts sont définitifs. {k} autres nœuds sont atteignables depuis A',
   tr_bf_cycle: 'Les coûts baissent encore après chaque passe : une boucle de total négatif rend les chemins toujours moins chers',
   tr_mst_done: 'Arbre couvrant minimal : {k} arêtes, poids total {t}',
+  tr_as_start: '{n} activités veulent la même salle. On en garde le plus possible, sans que deux se chevauchent',
+  tr_as_sort: 'On les range par heure de fin : celle qui finit d’abord laisse le plus de place aux autres',
+  tr_as_look: 'Prochaine à finir : {a}, de {s} à {e}. La salle est libre à partir de {t}',
+  tr_as_keep: '{a} commence à {s}, quand la salle est libre : on la garde. La salle est prise jusqu’à {e}',
+  tr_as_skip: '{a} commence à {s}, avant que la salle soit libre à {t} : on l’écarte',
+  tr_as_done: '{k} activités gardées : {list}. Aucun autre choix n’en garde plus',
 };
 
 export const TRACE_STRINGS: { en: Record<TraceKey, string>; fr: Record<TraceKey, string> } = { en: EN, fr: FR };

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { KEYED_QUIZZES, followers, nextKeyedQuestion, nextQuestion, record } from '../../src/quiz';
 import { bellmanFord, kruskal, makeNet } from '../../src/network';
 import { runDemo } from '../../src/structure-demo';
+import { activitySelection, makeActivities } from '../../src/greedy';
 import { DICTS } from '../../src/strings';
 import { format, type Say } from '../../src/trace-text';
 import { SEARCHES, SORTS } from '../../src/sorting';
@@ -75,6 +76,7 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
     runs.push(['bellman', bellmanFord(makeNet(seed, true, true)).steps]);
     const values = Array.from({ length: 12 }, (_, i) => ((seed * 37 + i * 53) % 97) + 1);
     runs.push(['avl', runDemo('avl', values, values[3] ?? 1)]);
+    runs.push(['activity', activitySelection(makeActivities(seed)).steps]);
     runs.push(['bst', runDemo('bst', values, seed % 2 ? (values[5] ?? 1) : 100)]);
   }
   const answers = new Map<string, Set<string>>();
@@ -105,6 +107,7 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
   assert.deepEqual([...(answers.get('bellman') ?? [])].sort(), ['tr_bf_relax', 'tr_bf_same', 'tr_bf_unreached']);
   // The demo inserts keys in rising order, so its rotations all go left; a right rotation is still a fair guess.
   assert.deepEqual([...(answers.get('avl') ?? [])].sort(), ['none', 'tr_avl_rotl']);
+  assert.deepEqual([...(answers.get('activity') ?? [])].sort(), ['tr_as_keep', 'tr_as_skip']);
   assert.deepEqual([...(answers.get('bst') ?? [])].sort(), ['bst_down', 'bst_eq', 'tr_b_left', 'tr_b_miss', 'tr_b_right']);
 });
 

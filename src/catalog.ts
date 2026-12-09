@@ -3,7 +3,7 @@
 // that says what exists. Costs describe the code in this repository, not an idealised version; where the two
 // differ, a note says so.
 
-export type Category = 'search' | 'sort' | 'structure' | 'graph' | 'dp' | 'backtrack' | 'string';
+export type Category = 'search' | 'sort' | 'structure' | 'graph' | 'greedy' | 'dp' | 'backtrack' | 'string';
 
 /** 1 beginner, 2 intermediate, 3 advanced. */
 export type Level = 1 | 2 | 3;
@@ -26,7 +26,7 @@ export interface Topic {
 }
 
 /** Categories in the order a learner meets them. */
-export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph', 'dp', 'backtrack', 'string'];
+export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph', 'greedy', 'dp', 'backtrack', 'string'];
 
 const searchCost = (best: string, avg: string, worst: string): [string, string][] => [
   ['cx_best', best],
@@ -296,6 +296,18 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(V)'],
     ],
     note: 'note_bellman',
+  },
+
+  // Greedy: one choice at a time, never taken back, and a proof that the choice is safe.
+  {
+    id: 'activity',
+    category: 'greedy',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(n log n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_activity',
   },
 
   // Dynamic programming: a table of smaller answers, filled in order, then read back.

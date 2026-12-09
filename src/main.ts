@@ -25,6 +25,7 @@ import {
   type DpTrace,
 } from './dp';
 import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } from './backtracking';
+import { DAY, GREEDY_ALGOS, actName, makeActivities, type GreedyId, type GreedyStep, type GreedyTrace } from './greedy';
 import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } from './text-search';
 import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
 import { copyListing, lightStep, showListing, type Lightable } from './code-panel';
@@ -66,6 +67,7 @@ let [wordA, wordB] = WORD_PAIRS[0] ?? ['KITTEN', 'SITTING'];
 let dpTrace: DpTrace = lcs(wordA, wordB);
 let queensN = 4;
 let queensTrace: QueensTrace = queens(queensN);
+let greedyTrace: GreedyTrace = GREEDY_ALGOS.activity(makeActivities(seed));
 let [kmpText, kmpPattern] = KMP_PAIRS[0] ?? ['ABABDABACDABABCABAB', 'ABABCABAB'];
 let kmpTrace: KmpTrace = kmp(kmpText, kmpPattern);
 let netTrace: NetTrace = NETWORK_ALGOS.kruskal.run(makeNet(seed, false));
@@ -87,6 +89,7 @@ const totalSteps = (): number => {
   if (kind() === 'structure') return demoSteps.length;
   if (kind() === 'dp') return dpTrace.steps.length;
   if (kind() === 'backtrack') return queensTrace.steps.length;
+  if (kind() === 'greedy') return greedyTrace.steps.length;
   if (kind() === 'string') return kmpTrace.steps.length;
   if (kind() === 'network') return netTrace.steps.length;
   return arrayTrace.steps.length;
@@ -642,6 +645,79 @@ function crown(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, c
  * Draws one step of the N-Queens search: the board, the queens placed so far, the square being tried and, on a
  * conflict, a line from the queen that attacks it. A queen just taken back stays as a faint outline for one step.
  */
+/** Activities as bars on a day's timeline, one row each, with a line where the room is free again. */
+function drawTimeline(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: GreedyStep,
+  trace: GreedyTrace,
+  c: ReturnType<typeof colors>,
+): void {
+  const n = step.rows.length;
+  const left = 34;
+  const right = 14;
+  const top = 12;
+  const axis = 24;
+  const row = Math.max(14, Math.min(34, (h - top - axis) / Math.max(1, n)));
+  const x = (hour: number): number => left + (hour / DAY) * (w - left - right);
+  const bottom = top + row * n;
+  // Hour marks every 3 hours, with faint lines up through the rows.
+  ctx.font = `500 11px ${c.mono}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (let hour = 0; hour <= DAY; hour += 3) {
+    ctx.strokeStyle = c.line;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x(hour), top);
+    ctx.lineTo(x(hour), bottom);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = c.muted;
+    ctx.fillText(String(hour), x(hour), bottom + 6);
+  }
+  step.rows.forEach((i, r) => {
+    const a = trace.acts[i];
+    if (!a) return;
+    const state = step.states[i] ?? 'idle';
+    const y = top + r * row + row * 0.18;
+    const bh = row * 0.64;
+    const color = state === 'kept' ? c.ok : state === 'active' ? c.accent : state === 'dropped' ? c.muted : c.bar;
+    ctx.globalAlpha = state === 'dropped' ? 0.45 : 1;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(x(a.start), y, x(a.end) - x(a.start), bh, 5);
+    else ctx.rect(x(a.start), y, x(a.end) - x(a.start), bh);
+    ctx.fill();
+    if (state === 'dropped') {
+      ctx.strokeStyle = c.muted;
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = `700 12px ${c.font}`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = state === 'idle' || state === 'dropped' ? c.muted : c.fg;
+    ctx.fillText(actName(i), left - 10, y + bh / 2);
+  });
+  if (step.free !== null) {
+    const fx = x(step.free);
+    ctx.strokeStyle = c.ok;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(fx, top - 4);
+    ctx.lineTo(fx, bottom + 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
 function drawBoard(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -1023,6 +1099,10 @@ function renderMeasures(): void {
     const step = kmpTrace.steps[index];
     add(t('m_compare'), String(step?.comparisons ?? 0));
     add(t('m_matches'), String(step?.found.length ?? 0));
+  } else if (kind() === 'greedy') {
+    const step = greedyTrace.steps[index];
+    add(t('m_chosen'), String(step?.kept.length ?? 0));
+    add(t('m_free'), step?.free === null || step === undefined ? '–' : String(step.free));
   } else if (kind() === 'backtrack') {
     const step = queensTrace.steps[index];
     add(t('m_tries'), String(step?.tries ?? 0));
@@ -1089,6 +1169,9 @@ function render(): void {
     } else if (kind() === 'dp') {
       const step = dpTrace.steps[index];
       if (step) drawTable(ctx, w, h, step, dpTrace, c);
+    } else if (kind() === 'greedy') {
+      const step = greedyTrace.steps[index];
+      if (step) drawTimeline(ctx, w, h, step, greedyTrace, c);
     } else if (kind() === 'backtrack') {
       const step = queensTrace.steps[index];
       if (step) drawBoard(ctx, w, h, step, queensTrace.n, c);
@@ -1134,6 +1217,8 @@ function currentStep(): Lightable | undefined {
       return dpTrace.steps[index];
     case 'backtrack':
       return queensTrace.steps[index];
+    case 'greedy':
+      return greedyTrace.steps[index];
     case 'string':
       return kmpTrace.steps[index];
     case 'network':
@@ -1149,6 +1234,7 @@ function captionText(): string {
     structure: () => demoSteps[index]?.say,
     dp: () => dpTrace.steps[index]?.say,
     backtrack: () => queensTrace.steps[index]?.say,
+    greedy: () => greedyTrace.steps[index]?.say,
     string: () => kmpTrace.steps[index]?.say,
     network: () => netTrace.steps[index]?.say,
   };
@@ -1183,6 +1269,8 @@ function build(): void {
     arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(sorted, target);
   } else if (kind() === 'structure') {
     demoSteps = runDemo(algo as DemoKind, values, target);
+  } else if (kind() === 'greedy') {
+    greedyTrace = (GREEDY_ALGOS[algo as GreedyId] ?? GREEDY_ALGOS.activity)(makeActivities(seed));
   } else if (kind() === 'backtrack') {
     queensTrace = queens(queensN);
   } else if (kind() === 'string') {
@@ -1425,7 +1513,7 @@ function onKey(ev: KeyboardEvent): void {
 }
 
 function syncControls(): void {
-  const noSize = kind() === 'graph' || kind() === 'dp' || kind() === 'network';
+  const noSize = kind() === 'graph' || kind() === 'dp' || kind() === 'network' || kind() === 'greedy';
   const board = kind() === 'backtrack';
   $input('size').disabled = noSize;
   $('size-field').hidden = noSize;
@@ -1481,7 +1569,7 @@ function askQuestion(): void {
   const from = question && answered !== null ? question.at + 1 : index;
   const spec = keyedSpec();
   if (spec) {
-    const steps = kind() === 'network' ? netTrace.steps : demoSteps;
+    const steps = kind() === 'network' ? netTrace.steps : kind() === 'greedy' ? greedyTrace.steps : demoSteps;
     question = nextKeyedQuestion(spec, steps, from);
   } else {
     question = nextQuestion(arrayTrace.steps, from);
