@@ -52,3 +52,13 @@ Voir `DECISIONS.md` (D1 à D8). Nouveau :
 - D7 : Netlify bloqué (remplacé par D10).
 - D10 : publication sur GitHub Pages, Netlify abandonné.
 - D8 : légendes traduisibles.
+
+## 2026-12-09 — carte de code, fusion de la PR #3, GitHub Pages
+
+- **Fait** : carte « Le code » pour les 33 sujets. Chaque code est exécuté par les tests et comparé à l'animation : même résultat, mêmes comparaisons, échanges et lectures, même état interne pour les structures. La ligne de l'étape en cours est éclairée.
+- **Corrigé** : débordement horizontal sur téléphone causé par une longue ligne de code.
+- **Liens** : `package.json`, sitemap, robots, SECURITY et kit de lancement pointent vers GitHub Pages.
+- **Fusion** : PR #3 fusionnée dans `main` à 16:38 (CI verte), PR #4 ouverte, GitHub Pages republié et vérifié en ligne : <https://evo-dev-solutions.github.io/algoverse/>.
+- **Tests** : 163 unitaires et 22 end-to-end passent.
+- **En attente de décision** : la suppression du site Netlify `evo-dev-solutions`. On ne peut pas supprimer seulement `/algoverse/` : il faut supprimer le site entier, studio compris. `regex-for-humans-rosetta` et `blob-physarum` ne sont pas encore sur GitHub Pages.
+- **Honnêteté sur le temps** : environ 3 h 30 de travail effectif en tout ; le minimum de 12 h du GOAL n'est pas atteint.

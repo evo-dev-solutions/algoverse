@@ -6,6 +6,7 @@ import { ADVANCED_SEARCHES } from './search-advanced';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
 import { randomArray } from './rng';
 import { demoCount, runDemo, type DemoKind, type DemoStep } from './structure-demo';
+import type { TrieView } from './trie';
 import type { BstNode } from './bst';
 import { CATEGORIES, TOPICS, nextTopic, searchTopics, topic, type Category, type Topic } from './catalog';
 import { loadExplored, loadTheme, nextTheme, saveExplored, saveTheme, type Theme } from './prefs';
@@ -300,7 +301,67 @@ function drawStructure(
     return;
   }
 
-  if (which === 'bst') {
+  if (which === 'trie') {
+    // Leaves sit side by side in alphabetical order; a parent sits above the middle of its children. A double ring
+    // marks a node where a word ends; the path in focus is lit from the root down.
+    const trie = step.trie;
+    if (!trie) return;
+    type Placed = { n: TrieView; x: number; d: number; p: string };
+    const all: Placed[] = [];
+    const links: [Placed, Placed][] = [];
+    let leaves = 0;
+    let depth = 0;
+    const place = (n: TrieView, d: number, p: string): Placed => {
+      depth = Math.max(depth, d);
+      const kids = n.kids.map((k) => place(k, d + 1, p + k.ch));
+      const x = kids.length ? ((kids[0]?.x ?? 0) + (kids.at(-1)?.x ?? 0)) / 2 : leaves++;
+      const me = { n, x, d, p };
+      for (const k of kids) links.push([me, k]);
+      all.push(me);
+      return me;
+    };
+    place(trie, 0, '');
+    const r = Math.max(10, Math.min(20, (w / (leaves + 1)) * 0.36, (h / (depth + 2)) * 0.3));
+    const gap = depth > 0 ? Math.min(80, (h - 2 * (r + 14)) / depth) : 0;
+    const y0 = (h - gap * depth) / 2;
+    const at = (q: Placed): { x: number; y: number } => ({
+      x: ((q.x + 1) * w) / (Math.max(1, leaves) + 1),
+      y: y0 + q.d * gap,
+    });
+    const focus = step.prefix;
+    const onPath = (p: string): boolean => focus !== null && focus.startsWith(p);
+    for (const [a, b] of links) {
+      edge(at(a), at(b));
+      if (onPath(b.p)) {
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(at(a).x, at(a).y);
+        ctx.lineTo(at(b).x, at(b).y);
+        ctx.stroke();
+      }
+    }
+    for (const q of all) {
+      const { x, y } = at(q);
+      node(x, y, r, q.d === 0 ? '·' : q.n.ch, q.p === focus);
+      if (q.n.end) {
+        ctx.beginPath();
+        ctx.arc(x, y, r + 4, 0, Math.PI * 2);
+        ctx.strokeStyle = c.ok;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (onPath(q.p) && q.p !== focus) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+    }
+    return;
+  }
+
+  if (which === 'bst' || which === 'avl') {
     // Each node sits at its in-order position (x) and its depth (y), so the drawing reads left to right as sorted.
     const placed = new Map<BstNode, { i: number; d: number }>();
     const edges: [BstNode, BstNode][] = [];
@@ -842,7 +903,8 @@ function drawNetwork(
       ctx.lineTo(bx - ux * head + uy * head * 0.55, by - uy * head - ux * head * 0.55);
       ctx.closePath();
       ctx.fill();
-    } else {
+    }
+    if (net.weighted) {
       // The weight sits on a small card in the middle of the edge, so it stays readable over the line.
       const mx = (x1 + x2) / 2;
       const my = (y1 + y2) / 2;
@@ -949,6 +1011,9 @@ function renderMeasures(): void {
     const step = netTrace.steps[index];
     if (algo === 'topo') {
       add(t('m_output'), String(step?.order.length ?? 0));
+    } else if (algo === 'bellman') {
+      add(t('m_round'), String(step?.round ?? 0));
+      add(t('m_updates'), String(step?.total ?? 0));
     } else {
       add(t('m_kept'), String(step?.order.length ?? 0));
       add(t('m_total'), String(step?.total ?? 0));
@@ -1123,7 +1188,7 @@ function build(): void {
     kmpTrace = kmp(kmpText, kmpPattern);
   } else if (kind() === 'network') {
     const which = NETWORK_ALGOS[algo as NetworkId] ?? NETWORK_ALGOS.kruskal;
-    netTrace = which.run(makeNet(seed, which.directed));
+    netTrace = which.run(makeNet(seed, which.directed, 'signed' in which && which.signed));
   } else if (kind() === 'dp') {
     if (algo === 'knapsack') {
       const { items, capacity } = randomItems(seed);
@@ -1162,7 +1227,9 @@ function renderLesson(): void {
   btn.textContent = next ? t('next', { name: t('alg_' + next.id) }) : t('lastTopic');
   btn.dataset['topic'] = next?.id ?? '';
   for (const li of $('legend').querySelectorAll<HTMLElement>('li')) {
-    li.hidden = !(li.dataset['kinds'] ?? '').split(' ').includes(kind());
+    // An entry names kinds of topic, or single topics (the trie's word mark).
+    const kinds = (li.dataset['kinds'] ?? '').split(' ');
+    li.hidden = !kinds.includes(kind()) && !kinds.includes(algo);
   }
 }
 

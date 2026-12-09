@@ -194,6 +194,28 @@ export const TOPICS: readonly Topic[] = [
     ],
     note: 'note_bst',
   },
+  {
+    id: 'avl',
+    category: 'structure',
+    level: 3,
+    cost: [
+      ['insert', 'O(log n)'],
+      ['has', 'O(log n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_avl',
+  },
+  {
+    id: 'trie',
+    category: 'structure',
+    level: 2,
+    cost: [
+      ['insert', 'O(m)'],
+      ['has', 'O(m)'],
+      ['cx_space', 'O(total letters)'],
+    ],
+    note: 'note_trie',
+  },
 
   // Graphs: traversal, then weighted shortest paths.
   {
@@ -263,6 +285,17 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(V)'],
     ],
     note: 'note_prim',
+  },
+  {
+    id: 'bellman',
+    category: 'graph',
+    view: 'network',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(V·E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_bellman',
   },
 
   // Dynamic programming: a table of smaller answers, filled in order, then read back.

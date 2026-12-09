@@ -71,6 +71,16 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     alg_topo: 'Topological sort (Kahn)',
     alg_kruskal: 'Kruskal’s minimum spanning tree',
     alg_prim: 'Prim’s minimum spanning tree',
+    alg_bellman: 'Bellman-Ford shortest paths',
+    d_bellman:
+      'The cheapest cost from A to every node, even when some edges cost less than nothing. Pass over every edge and lower the cost at its end whenever the edge gives a cheaper way; stop when a whole pass changes nothing. The number by each node is its cheapest known cost.',
+    use_bellman:
+      'Costs that can be negative: refunds, energy regained downhill, currency exchange. Also finding a loop of negative total, which makes the cheapest path undefined.',
+    avoid_bellman: 'Every weight is zero or more: Dijkstra gives the same answer much faster.',
+    note_bellman:
+      'At most V − 1 passes are ever needed, because a cheapest path uses at most V − 1 edges; a pass that still lowers a cost after that proves a negative loop. The graphs here have no loop, so the passes stop early.',
+    m_round: 'Pass',
+    m_updates: 'Cost updates',
     d_topo:
       'Put the nodes of a graph with arrows in an order where every arrow points forward. Count the arrows coming into each node; output a node with none left, cross out its arrows, and repeat. The number by each node is how many arrows it still waits for.',
     d_kruskal:
@@ -96,6 +106,20 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_n_ready: 'Ready or candidate',
     legend_n_kept: 'Kept or done',
     legend_n_dropped: 'Left out',
+    alg_avl: 'AVL tree',
+    d_avl:
+      'A binary search tree that keeps itself balanced. After each insert, the nodes on the way back up update their height; when one side of a node is two levels taller than the other, one or two rotations lift the middle value up. The keys here arrive in rising order, which would turn a plain search tree into a list.',
+    use_avl: 'You need search, insert and delete in O(log n) even when keys arrive in order, and lookups outnumber changes.',
+    avoid_avl:
+      'Changes are very frequent: red-black trees rotate less. Or you never need the keys in order: a hash table is simpler and faster.',
+    note_avl: 'The height stays below about 1.44 log₂ n, so every path from the root is short.',
+    alg_trie: 'Trie (prefix tree)',
+    d_trie:
+      'Each node is one letter and each word is a path from the root. Words that start alike share their first nodes, and a ring marks the nodes where a word ends. Searching a word or a prefix follows one letter at a time, whatever the number of words stored.',
+    use_trie: 'Autocomplete, spell checking, or any question of the form "which words start with…".',
+    avoid_trie: 'You only ever look up whole words: a hash table uses less memory.',
+    note_trie: 'm is the length of the word or prefix; the number of words stored does not matter.',
+    legend_trie_word: 'A word ends here',
     codeTitle: 'The code',
     codeNote:
       'Plain TypeScript, the same algorithm as the animation. The lit line is the one doing the step shown above; the tests run this code and check it agrees with the animation.',
@@ -178,6 +202,16 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     alg_topo: 'Tri topologique (Kahn)',
     alg_kruskal: 'Arbre couvrant minimal de Kruskal',
     alg_prim: 'Arbre couvrant minimal de Prim',
+    alg_bellman: 'Plus courts chemins de Bellman-Ford',
+    d_bellman:
+      'Le coût le plus bas de A vers chaque nœud, même quand certaines arêtes coûtent moins que rien. On parcourt toutes les arêtes et on baisse le coût de leur extrémité dès qu’une arête offre un chemin moins cher ; on s’arrête quand une passe entière ne change rien. Le nombre près de chaque nœud est son coût connu le plus bas.',
+    use_bellman:
+      'Des coûts qui peuvent être négatifs : remboursements, énergie récupérée en descente, change de devises. Aussi pour repérer une boucle de total négatif, qui rend le plus court chemin indéfini.',
+    avoid_bellman: 'Tous les poids sont positifs ou nuls : Dijkstra donne la même réponse bien plus vite.',
+    note_bellman:
+      'Il ne faut jamais plus de V − 1 passes, car un plus court chemin utilise au plus V − 1 arêtes ; une passe qui baisse encore un coût après cela prouve une boucle négative. Les graphes d’ici n’ont pas de boucle, donc les passes s’arrêtent tôt.',
+    m_round: 'Passe',
+    m_updates: 'Coûts baissés',
     d_topo:
       'Ranger les nœuds d’un graphe fléché pour que chaque flèche pointe vers l’avant. On compte les flèches qui arrivent sur chaque nœud ; on sort un nœud qui n’en a plus, on barre ses flèches, et on recommence. Le nombre près de chaque nœud est le nombre de flèches qu’il attend encore.',
     d_kruskal:
@@ -207,6 +241,21 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_n_ready: 'Prêt ou candidat',
     legend_n_kept: 'Gardé ou terminé',
     legend_n_dropped: 'Écarté',
+    alg_avl: 'Arbre AVL',
+    d_avl:
+      'Un arbre binaire de recherche qui reste équilibré. Après chaque insertion, les nœuds du chemin de retour mettent à jour leur hauteur ; quand un côté dépasse l’autre de deux niveaux, une ou deux rotations font remonter la valeur du milieu. Ici les clés arrivent dans l’ordre croissant, ce qui ferait d’un arbre de recherche simple une liste.',
+    use_avl:
+      'Il te faut recherche, insertion et suppression en O(log n) même quand les clés arrivent triées, avec plus de lectures que de modifications.',
+    avoid_avl:
+      'Les modifications sont très fréquentes : un arbre rouge-noir fait moins de rotations. Ou l’ordre des clés ne sert jamais : une table de hachage est plus simple et plus rapide.',
+    note_avl: 'La hauteur reste sous environ 1,44 log₂ n : tout chemin depuis la racine est court.',
+    alg_trie: 'Trie (arbre préfixe)',
+    d_trie:
+      'Chaque nœud est une lettre et chaque mot un chemin depuis la racine. Les mots qui commencent pareil partagent leurs premiers nœuds, et un anneau marque les nœuds où un mot finit. Chercher un mot ou un préfixe suit une lettre à la fois, quel que soit le nombre de mots rangés.',
+    use_trie: 'Autocomplétion, correction orthographique, ou toute question du type « quels mots commencent par… ».',
+    avoid_trie: 'Tu ne cherches jamais que des mots entiers : une table de hachage prend moins de mémoire.',
+    note_trie: 'm est la longueur du mot ou du préfixe ; le nombre de mots rangés ne compte pas.',
+    legend_trie_word: 'Un mot finit ici',
     codeTitle: 'Le code',
     codeNote:
       "Du TypeScript simple, le même algorithme que l'animation. La ligne éclairée est celle qui fait l'étape affichée au-dessus ; les tests exécutent ce code et vérifient qu'il suit l'animation.",
