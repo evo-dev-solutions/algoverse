@@ -1,0 +1,112 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { kruskal, makeNet, prim, topoSort, type Edge, type NetTrace } from '../../src/network';
+import { TRACE_STRINGS, format } from '../../src/trace-text';
+
+const N = 7;
+
+/** True when these edges connect all N nodes without a loop. */
+function spans(edges: readonly Edge[]): boolean {
+  if (edges.length !== N - 1) return false;
+  const parent = Array.from({ length: N }, (_, i) => i);
+  const find = (x: number): number => (parent[x] === x ? x : find(parent[x] ?? x));
+  for (const e of edges) {
+    const a = find(e.u);
+    const b = find(e.v);
+    if (a === b) return false;
+    parent[a] = b;
+  }
+  return true;
+}
+
+/** The lightest spanning tree, by trying every set of N - 1 edges. */
+function bruteMst(edges: readonly Edge[]): number {
+  let best = Infinity;
+  const pick = (from: number, chosen: Edge[]): void => {
+    if (chosen.length === N - 1) {
+      if (spans(chosen))
+        best = Math.min(
+          best,
+          chosen.reduce((s, e) => s + e.w, 0),
+        );
+      return;
+    }
+    for (let i = from; i < edges.length; i++) {
+      const e = edges[i];
+      if (!e) continue;
+      chosen.push(e);
+      pick(i + 1, chosen);
+      chosen.pop();
+    }
+  };
+  pick(0, []);
+  return best;
+}
+
+function captions(trace: NetTrace): void {
+  for (const s of trace.steps) {
+    assert.equal(format(TRACE_STRINGS.en[s.say.key], s.say.vars), s.message);
+    assert.doesNotMatch(format(TRACE_STRINGS.fr[s.say.key], s.say.vars), /\{\w+\}/);
+  }
+}
+
+test('generated graphs are reproducible and connected', () => {
+  assert.deepEqual(makeNet(4, false), makeNet(4, false));
+  for (let seed = 1; seed <= 60; seed++) {
+    const net = makeNet(seed, false);
+    assert.ok(bruteMst(net.edges) < Infinity, `seed ${seed} is connected`);
+    for (const e of net.edges) assert.ok(e.w >= 1 && e.w <= 9);
+  }
+});
+
+test('Kruskal and Prim both find a spanning tree of the lightest possible weight', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const net = makeNet(seed, false);
+    const best = bruteMst(net.edges);
+    for (const [label, trace] of [
+      ['kruskal', kruskal(net)],
+      ['prim', prim(net)],
+    ] as const) {
+      const last = trace.steps.at(-1);
+      assert.ok(last);
+      const kept = last.order.map((k) => net.edges[k]).filter((e): e is Edge => e !== undefined);
+      assert.ok(spans(kept), `${label} seed ${seed}: the kept edges span every node without a loop`);
+      assert.equal(last.total, best, `${label} seed ${seed}: total weight`);
+      assert.equal(
+        last.edges.filter((s) => s === 'kept').length,
+        N - 1,
+        `${label} seed ${seed}: the drawing marks exactly the kept edges`,
+      );
+      captions(trace);
+    }
+  }
+});
+
+test('Kruskal skips exactly the edges that would close a loop', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const { steps } = kruskal(makeNet(seed, false));
+    for (const s of steps.filter((x) => x.action === 'skip')) {
+      const u = String(s.say.vars['u']);
+      const v = String(s.say.vars['v']);
+      const group = (n: string): string | null => s.labels[n.charCodeAt(0) - 65] ?? null;
+      assert.equal(group(u), group(v), `seed ${seed}: ${u} and ${v} were already in one group`);
+    }
+  }
+});
+
+test('topological sort lists every node once, each after every node pointing to it', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const net = makeNet(seed, true);
+    const trace = topoSort(net);
+    const order = trace.steps.at(-1)?.order ?? [];
+    assert.deepEqual(
+      [...order].sort(),
+      Array.from({ length: N }, (_, i) => i),
+      `seed ${seed}: every node once`,
+    );
+    for (const e of net.edges) {
+      assert.ok(order.indexOf(e.u) < order.indexOf(e.v), `seed ${seed}: ${e.u} comes before ${e.v}`);
+    }
+    captions(trace);
+  }
+});

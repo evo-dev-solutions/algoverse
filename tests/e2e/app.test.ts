@@ -125,7 +125,7 @@ test('topic search filters the sidebar and Enter opens the first match', async (
   const visible = await page.$$eval('#topic-list li:not([hidden]) .topic-btn', (els) =>
     els.map((el) => (el as HTMLElement).dataset['topic']),
   );
-  assert.deepEqual(visible, ['bst']);
+  assert.deepEqual(visible, ['bst', 'kruskal', 'prim'], 'the tree topics, spanning trees included');
   await page.fill('#search', 'zzzz');
   assert.equal(await page.isVisible('#no-results'), true, 'an empty search says so');
   await page.fill('#search', 'dijkstra');
@@ -190,15 +190,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 25/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 33/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 25/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 33/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 25/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 33/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -247,6 +247,131 @@ test('the quiz asks what follows a comparison, checks the answer against the tra
   await page.close();
 });
 
+test('dynamic programming tables follow typed words and end on the rebuilt answer', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'lcs');
+  assert.equal(await page.isVisible('#word-a'), true, 'the string tables take two words');
+  assert.equal(await page.isHidden('#size-field'), true, 'no array size for a table');
+  assert.equal(await page.isHidden('#quiz'), true, 'no quiz on tables yet');
+  await page.fill('#word-a', 'abcbdab');
+  await page.fill('#word-b', 'bd-caba');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  assert.equal(await page.inputValue('#word-b'), 'BDCABA', 'typed words keep letters only, in capitals');
+  await page.keyboard.press('End');
+  assert.equal((await page.textContent('#explain'))?.trim(), 'Longest common subsequence: BCBA, 4 letter(s)');
+  assert.match((await page.textContent('#measures')) ?? '', /Answer\s*4/);
+  await choose(page, 'edit');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.equal((await page.textContent('#explain'))?.trim(), 'Edit distance 5: that many edits turn ABCBDAB into BDCABA');
+  await choose(page, 'knapsack');
+  assert.equal(await page.isHidden('#word-a'), true, 'the knapsack uses generated items');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^Best value \d+/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('N-Queens backs up on conflicts and the slider sets the board size', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'queens');
+  assert.equal((await page.textContent('#size-label'))?.trim(), 'Board size');
+  assert.equal((await page.textContent('#size-out'))?.trim(), '4 × 4');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.equal((await page.textContent('#explain'))?.trim(), 'All 4 queens are safe, found after 26 squares tried');
+  assert.match((await page.textContent('#measures')) ?? '', /Steps back\s*[1-9]/, 'four queens needs to back up');
+  await page.locator('#size').fill('8');
+  assert.equal((await page.textContent('#size-out'))?.trim(), '8 × 8');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.equal((await page.textContent('#explain'))?.trim(), 'All 8 queens are safe, found after 876 squares tried');
+  await choose(page, 'bubble');
+  assert.equal((await page.textContent('#size-label'))?.trim(), 'Array size', 'the slider is the array size again');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('KMP takes a text and a pattern and reports its comparisons against the plain search', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'kmp');
+  assert.equal((await page.textContent('#word-a-label'))?.trim(), 'Text');
+  assert.equal((await page.textContent('#word-b-label'))?.trim(), 'Pattern');
+  await page.fill('#word-a', 'aaaaaaaaab');
+  await page.fill('#word-b', 'aaab');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.equal(
+    (await page.textContent('#explain'))?.trim(),
+    '1 match(es) in 21 comparisons, table included. Restarting after every mismatch takes 28',
+  );
+  assert.match((await page.textContent('#measures')) ?? '', /Matches\s*1/);
+  await choose(page, 'lcs');
+  assert.equal((await page.textContent('#word-a-label'))?.trim(), 'First word', 'the fields are words again');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('graph topics on nodes and edges: Kruskal and Prim agree, and the topological order names every node', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  const end = async (id: string): Promise<string> => {
+    await choose(page, id);
+    await page.locator('body').click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press('End');
+    return (await page.textContent('#explain'))?.trim() ?? '';
+  };
+  const kruskal = await end('kruskal');
+  assert.match(kruskal, /^Minimum spanning tree: 6 edges, total weight \d+$/);
+  assert.equal(await page.isHidden('#size-field'), true);
+  assert.equal(await end('prim'), kruskal, 'both find the same lightest total');
+  assert.match(await end('topo'), /^Topological order: [A-G](, [A-G]){6}$/);
+  await page.click('#new');
+  assert.match(await end('kruskal'), /^Minimum spanning tree: 6 edges/, 'new data draws a new graph');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the code card lights the line doing each step, for functions and for classes', async () => {
+  const { page, errors } = await openPage(browser, `${url}?alg=bubble`);
+  await ready(page);
+  assert.equal(await page.isVisible('#code-card'), true);
+  assert.match((await page.textContent('#code-lines')) ?? '', /function bubbleSort\(a: number\[\]\): number\[\]/);
+  assert.match((await page.textContent('#code-example')) ?? '', /bubbleSort\(\[5, 2, 9, 1\]\);\s*\/\/ → \[1, 2, 5, 9\]/);
+  // The first step does nothing yet: no line is lit and the strip under the caption keeps its place, hidden.
+  assert.equal(await page.$('#code-lines .ln.now'), null);
+  assert.equal(await page.getAttribute('#code-now', 'class'), 'code-now idle');
+  await page.click('#forward');
+  assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /if \(a\[j \+ 1\] < a\[j\]\)/);
+  assert.match((await page.textContent('#code-now')) ?? '', /line 5[\s\S]*if \(a\[j \+ 1\] < a\[j\]\) \{/);
+  // Step until a swap: the lit line follows.
+  for (let i = 0; i < 40; i++) {
+    if ((await page.textContent('#explain'))?.includes('swap')) break;
+    await page.click('#forward');
+  }
+  assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /\[a\[j\], a\[j \+ 1\]\] = \[a\[j \+ 1\], a\[j\]\];/);
+  assert.equal(await page.$$eval('#code-lines .ln.now', (els) => els.length), 1, 'one line lit at a time');
+  // KMP's search phase starts on its own line.
+  await choose(page, 'kmp');
+  assert.match((await page.textContent('#code-lines')) ?? '', /function kmp\(text: string, pattern: string\)/);
+  await page.click('#forward');
+  assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /lps\[0\] is always 0/);
+  // A structure shows a class, and its example is a series of calls on one object. Its first step already
+  // hashes a key; the next one puts the key in its bucket.
+  await choose(page, 'hash');
+  assert.equal(await page.isVisible('#code-card'), true);
+  assert.match((await page.textContent('#code-example')) ?? '', /const table = new ChainedHashTable\(4\);/);
+  assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /const chain = this\.buckets\[this\.index\(key\)\];/);
+  await page.click('#forward');
+  assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /chain\.unshift\(key\);/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('switches to French and translates the controls and explanation', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
@@ -276,6 +401,13 @@ test('on a phone the topics open in a drawer that closes after a choice', async 
   assert.match((await page.textContent('#topic-title')) ?? '', /Stack/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(overflow <= 0, `no horizontal scroll (overflow ${overflow}px)`);
+  // The longest code listings wrap inside their box rather than widening the page.
+  for (const id of ['edit', 'dijkstra', 'open']) {
+    await page.goto(`${url}?alg=${id}`);
+    await ready(page);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(wide <= 0, `no horizontal scroll on ${id} (overflow ${wide}px)`);
+  }
   // The smallest common phone, with a wide fallback font as some systems have: still no sideways scroll.
   await page.setViewportSize({ width: 320, height: 640 });
   await page.addStyleTag({ content: '* { font-family: "DejaVu Serif", Georgia, serif !important; }' });
@@ -305,7 +437,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 25);
+  assert.equal(ids.length, 33);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -314,7 +446,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^25 of 25/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^33 of 33/);
   assert.deepEqual(errors, []);
   await page.close();
 });

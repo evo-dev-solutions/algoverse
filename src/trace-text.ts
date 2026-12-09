@@ -1,4 +1,4 @@
-// Captions for the data-structure traces, in English and French. Each structure records a caption key and its
+// Captions for the data-structure and dynamic-programming traces, in English and French. Each structure records a caption key and its
 // values; the English text is also kept on the step (tests and logs read it), and the page shows the learner's
 // language. Templates use the same {name} placeholders as the rest of the interface.
 
@@ -83,6 +83,70 @@ const EN = {
   tr_b_succ: '{v} has two children: its in-order successor is {x}',
   tr_b_visit: 'Visit {v} (in order)',
   tr_b_done: 'Done: {n} keys, height {h}',
+
+  tr_dp_lcs_start: 'Cell (i, j) will hold the longest common subsequence of the first i letters of {a} and the first j of {b}',
+  tr_dp_lcs_base: 'Against an empty word nothing is shared: row 0 and column 0 are 0',
+  tr_dp_lcs_match: '{x} = {x}: one more than the cell up-left, {v}',
+  tr_dp_lcs_skip: '{x} ≠ {y}: keep the larger of the cells above and to the left, {v}',
+  tr_dp_lcs_take: '{x} is shared: it joins the answer, step up-left',
+  tr_dp_lcs_up: 'No match here and the value came from above: step up',
+  tr_dp_lcs_left: 'No match here and the value came from the left: step left',
+  tr_dp_lcs_done: 'Longest common subsequence: {s}, {n} letter(s)',
+  tr_dp_lcs_none: 'No letter in common: the longest common subsequence is empty',
+
+  tr_dp_ed_start: 'Cell (i, j) will hold the fewest edits that turn the first i letters of {a} into the first j of {b}',
+  tr_dp_ed_base: 'To or from an empty word, one edit per letter: row 0 and column 0 count up',
+  tr_dp_ed_same: '{x} = {x}: nothing to change, copy the cell up-left, {v}',
+  tr_dp_ed_diff: '{x} ≠ {y}: 1 + the smallest of replace {r}, delete {d}, insert {i}, so {v}',
+  tr_dp_ed_keep: 'Keep {x} and step up-left',
+  tr_dp_ed_replace: 'Replace {x} with {y} and step up-left',
+  tr_dp_ed_delete: 'Delete {x} and step up',
+  tr_dp_ed_insert: 'Insert {y} and step left',
+  tr_dp_ed_done: 'Edit distance {n}: that many edits turn {a} into {b}',
+
+  tr_dp_ks_start: '{n} items, a bag of capacity {cap}. Cell (i, c) will hold the best value from the first i items with room c',
+  tr_dp_ks_base: 'No item or no room: row 0 and column 0 are worth 0',
+  tr_dp_ks_nofit: 'Item {i} weighs {w}, more than {c}: copy the value above, {v}',
+  tr_dp_ks_best: 'Item {i}: leave it for {skip} or take it for {take}, keep {v}',
+  tr_dp_ks_take: 'The value differs from the row above: item {i} is in the bag',
+  tr_dp_ks_skip: 'Same value as the row above: item {i} stays out',
+  tr_dp_ks_done: 'Best value {v}, with item(s) {items}',
+  tr_dp_ks_empty: 'Nothing fits: the best value is 0',
+
+  tr_bt_start: 'Place {n} queens so that no two share a row, a column or a diagonal: one queen per row, from the top',
+  tr_bt_try: 'Row {r}: try column {c}',
+  tr_bt_col: 'Row {r}, column {c}: the queen in row {q} already holds this column',
+  tr_bt_diag: 'Row {r}, column {c}: the queen in row {q} attacks along a diagonal',
+  tr_bt_place: 'Row {r}, column {c} is safe: place a queen and go to the next row',
+  tr_bt_back: 'Row {r} has no safe column left: take back the queen in row {p} and move it right',
+  tr_bt_solved: 'All {n} queens are safe, found after {k} squares tried',
+  tr_bt_none: 'No layout works: {n} queens cannot all be safe on this board',
+
+  tr_kmp_start: 'First the prefix table of {p}: for each letter, the longest start of the pattern that also ends there',
+  tr_kmp_first: 'One letter has no shorter start that is also an end: the first entry is 0',
+  tr_kmp_extend: '{a} extends the prefix: entry {i} is {v}',
+  tr_kmp_fallback: '{a} ≠ {b}: fall back to the shorter prefix the table already knows, {v}',
+  tr_kmp_zero: '{a} starts no prefix: entry {i} is 0',
+  tr_kmp_search: 'Now scan the text. The position in the text never moves back',
+  tr_kmp_match: '{a} matches: letter {t} of the text, letter {j} of the pattern',
+  tr_kmp_slide: '{a} ≠ {b}: the table says {v} letter(s) still match, so the pattern slides on without going back in the text',
+  tr_kmp_step: '{a} ≠ {b} at the start of the pattern: move one letter on in the text',
+  tr_kmp_found: 'Match at position {s}. Keep the {v} letter(s) already matched and carry on',
+  tr_kmp_done: '{n} match(es) in {k} comparisons, table included. Restarting after every mismatch takes {naive}',
+
+  tr_topo_start: 'Count the arrows coming into each node. Nodes with none can go first: {r}',
+  tr_topo_take: 'Output {u}: nothing is left before it. Order so far: {order}',
+  tr_topo_edge: 'Cross out {u} → {v}: {v} still waits for {k} arrow(s)',
+  tr_topo_ready: '{v} has nothing left before it: it can go next',
+  tr_topo_done: 'Topological order: {order}',
+  tr_kr_start: 'Sort the {m} edges by weight, then take each one unless it closes a loop',
+  tr_kr_keep: '{u}–{v} ({w}) joins two separate groups: keep it. Total {t}',
+  tr_kr_skip: '{u}–{v} ({w}) would close a loop: {u} and {v} are already in the same group',
+  tr_pr_start: 'Grow one tree from {s}, always adding the cheapest edge that leaves it',
+  tr_pr_first: '{v} starts the tree',
+  tr_pr_take: 'Add {v} through {u}–{v} ({w}), the cheapest edge leaving the tree. Total {t}',
+  tr_pr_update: '{u}–{x} ({w}) is now the cheapest known way to reach {x}',
+  tr_mst_done: 'Minimum spanning tree: {k} edges, total weight {t}',
 } as const;
 
 export type TraceKey = keyof typeof EN;
@@ -166,6 +230,74 @@ const FR: Record<TraceKey, string> = {
   tr_b_succ: '{v} a deux enfants : son successeur dans l’ordre croissant est {x}',
   tr_b_visit: 'Visiter {v} (parcours dans l’ordre)',
   tr_b_done: 'Terminé : {n} clés, hauteur {h}',
+
+  tr_dp_lcs_start:
+    'La case (i, j) contiendra la plus longue sous-suite commune aux i premières lettres de {a} et aux j premières de {b}',
+  tr_dp_lcs_base: 'Face à un mot vide, rien n’est commun : la ligne 0 et la colonne 0 valent 0',
+  tr_dp_lcs_match: '{x} = {x} : un de plus que la case en haut à gauche, {v}',
+  tr_dp_lcs_skip: '{x} ≠ {y} : on garde la plus grande des cases du dessus et de gauche, {v}',
+  tr_dp_lcs_take: '{x} est commun : il entre dans la réponse, on remonte en diagonale',
+  tr_dp_lcs_up: 'Pas de correspondance et la valeur vient du dessus : on monte',
+  tr_dp_lcs_left: 'Pas de correspondance et la valeur vient de la gauche : on va à gauche',
+  tr_dp_lcs_done: 'Plus longue sous-suite commune : {s}, {n} lettre(s)',
+  tr_dp_lcs_none: 'Aucune lettre commune : la plus longue sous-suite commune est vide',
+
+  tr_dp_ed_start:
+    'La case (i, j) contiendra le moins de modifications pour changer les i premières lettres de {a} en les j premières de {b}',
+  tr_dp_ed_base: 'Vers ou depuis un mot vide, une modification par lettre : la ligne 0 et la colonne 0 comptent',
+  tr_dp_ed_same: '{x} = {x} : rien à changer, on recopie la case en haut à gauche, {v}',
+  tr_dp_ed_diff: '{x} ≠ {y} : 1 + le plus petit de remplacer {r}, supprimer {d}, insérer {i}, donc {v}',
+  tr_dp_ed_keep: 'On garde {x} et on remonte en diagonale',
+  tr_dp_ed_replace: 'On remplace {x} par {y} et on remonte en diagonale',
+  tr_dp_ed_delete: 'On supprime {x} et on monte',
+  tr_dp_ed_insert: 'On insère {y} et on va à gauche',
+  tr_dp_ed_done: 'Distance d’édition {n} : autant de modifications changent {a} en {b}',
+
+  tr_dp_ks_start:
+    '{n} objets, un sac de capacité {cap}. La case (i, c) contiendra la meilleure valeur avec les i premiers objets et une place c',
+  tr_dp_ks_base: 'Aucun objet ou aucune place : la ligne 0 et la colonne 0 valent 0',
+  tr_dp_ks_nofit: 'L’objet {i} pèse {w}, plus que {c} : on recopie la valeur du dessus, {v}',
+  tr_dp_ks_best: 'Objet {i} : le laisser donne {skip}, le prendre donne {take}, on garde {v}',
+  tr_dp_ks_take: 'La valeur diffère de la ligne du dessus : l’objet {i} est dans le sac',
+  tr_dp_ks_skip: 'Même valeur que la ligne du dessus : l’objet {i} reste dehors',
+  tr_dp_ks_done: 'Meilleure valeur {v}, avec le ou les objets {items}',
+  tr_dp_ks_empty: 'Rien ne rentre : la meilleure valeur est 0',
+
+  tr_bt_start:
+    'Placer {n} reines sans que deux partagent une ligne, une colonne ou une diagonale : une reine par ligne, depuis le haut',
+  tr_bt_try: 'Ligne {r} : on essaie la colonne {c}',
+  tr_bt_col: 'Ligne {r}, colonne {c} : la reine de la ligne {q} occupe déjà cette colonne',
+  tr_bt_diag: 'Ligne {r}, colonne {c} : la reine de la ligne {q} attaque en diagonale',
+  tr_bt_place: 'Ligne {r}, colonne {c} est sûre : on pose une reine et on passe à la ligne suivante',
+  tr_bt_back: 'La ligne {r} n’a plus de colonne sûre : on reprend la reine de la ligne {p} et on la décale à droite',
+  tr_bt_solved: 'Les {n} reines sont en sécurité, trouvées après {k} cases essayées',
+  tr_bt_none: 'Aucune disposition ne marche : {n} reines ne peuvent pas toutes être en sécurité sur cet échiquier',
+
+  tr_kmp_start: 'D’abord la table des préfixes de {p} : pour chaque lettre, le plus long début du motif qui finit aussi là',
+  tr_kmp_first: 'Une lettre seule n’a pas de début plus court qui soit aussi une fin : la première case vaut 0',
+  tr_kmp_extend: '{a} prolonge le préfixe : la case {i} vaut {v}',
+  tr_kmp_fallback: '{a} ≠ {b} : on se replie sur le préfixe plus court que la table connaît déjà, {v}',
+  tr_kmp_zero: '{a} ne commence aucun préfixe : la case {i} vaut 0',
+  tr_kmp_search: 'On parcourt maintenant le texte. La position dans le texte ne recule jamais',
+  tr_kmp_match: '{a} correspond : lettre {t} du texte, lettre {j} du motif',
+  tr_kmp_slide: '{a} ≠ {b} : la table dit que {v} lettre(s) correspondent encore, le motif glisse sans reculer dans le texte',
+  tr_kmp_step: '{a} ≠ {b} au début du motif : on avance d’une lettre dans le texte',
+  tr_kmp_found: 'Trouvé à la position {s}. On garde les {v} lettre(s) déjà reconnue(s) et on continue',
+  tr_kmp_done: '{n} occurrence(s) en {k} comparaisons, table comprise. Tout recommencer après chaque échec en demande {naive}',
+
+  tr_topo_start: 'On compte les flèches qui arrivent sur chaque nœud. Ceux qui n’en ont aucune peuvent passer en premier : {r}',
+  tr_topo_take: 'On sort {u} : plus rien ne doit passer avant lui. Ordre pour l’instant : {order}',
+  tr_topo_edge: 'On barre {u} → {v} : {v} attend encore {k} flèche(s)',
+  tr_topo_ready: '{v} n’attend plus rien : il peut passer',
+  tr_topo_done: 'Ordre topologique : {order}',
+  tr_kr_start: 'On trie les {m} arêtes par poids, puis on prend chacune sauf si elle ferme une boucle',
+  tr_kr_keep: '{u}–{v} ({w}) relie deux groupes séparés : on la garde. Total {t}',
+  tr_kr_skip: '{u}–{v} ({w}) fermerait une boucle : {u} et {v} sont déjà dans le même groupe',
+  tr_pr_start: 'On fait pousser un seul arbre depuis {s}, en ajoutant toujours l’arête la moins chère qui en sort',
+  tr_pr_first: '{v} commence l’arbre',
+  tr_pr_take: 'On ajoute {v} par {u}–{v} ({w}), l’arête la moins chère qui sort de l’arbre. Total {t}',
+  tr_pr_update: '{u}–{x} ({w}) est maintenant le moyen connu le moins cher d’atteindre {x}',
+  tr_mst_done: 'Arbre couvrant minimal : {k} arêtes, poids total {t}',
 };
 
 export const TRACE_STRINGS: { en: Record<TraceKey, string>; fr: Record<TraceKey, string> } = { en: EN, fr: FR };

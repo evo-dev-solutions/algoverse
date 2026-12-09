@@ -1,5 +1,6 @@
 // Non-comparison sorts as traces. They never compare two values; they read each element (recorded as
-// a 'compare' step with one index, so the reads are counted) and place values by their digits or count.
+// a 'compare' step with one index, so every read is counted and shown, tagged with the pass it belongs to)
+// and place values by their digits or count.
 // Their traces use the shared Recorder: placement writes into positions of the array, so, as with merge sort,
 // a snapshot in the middle of a write pass is not a permutation. The final state is still checked by tests.
 import { Recorder, type Trace } from './sorting';
@@ -16,14 +17,14 @@ export function countingSort(input: readonly number[]): Trace {
   let min = Infinity;
   let max = -Infinity;
   for (let i = 0; i < n; i++) {
-    const v = r.see(i);
+    const v = r.see(i, 'range');
     if (v < min) min = v;
     if (v > max) max = v;
   }
 
   const k = max - min + 1;
   const counts = new Array<number>(k).fill(0);
-  for (let i = 0; i < n; i++) counts[r.get(i) - min]!++;
+  for (let i = 0; i < n; i++) counts[r.see(i, 'count') - min]!++;
 
   // Prefix sums: counts[v] becomes the first output index for value v + min.
   let total = 0;
@@ -58,11 +59,11 @@ export function radixSort(input: readonly number[]): Trace {
   if (n === 0) return { steps: r.finishSort(), result: -1 };
 
   let max = 0;
-  for (let i = 0; i < n; i++) max = Math.max(max, r.see(i));
+  for (let i = 0; i < n; i++) max = Math.max(max, r.see(i, 'range'));
 
   for (let exp = 1; Math.floor(max / exp) > 0; exp *= 10) {
     const counts = new Array<number>(10).fill(0);
-    for (let i = 0; i < n; i++) counts[Math.floor(r.see(i) / exp) % 10]!++;
+    for (let i = 0; i < n; i++) counts[Math.floor(r.see(i, 'count') / exp) % 10]!++;
 
     let total = 0;
     for (let d = 0; d < 10; d++) {
@@ -100,7 +101,7 @@ export function bucketSort(input: readonly number[], buckets = 5): Trace {
   let min = Infinity;
   let max = -Infinity;
   for (let i = 0; i < n; i++) {
-    const v = r.see(i);
+    const v = r.see(i, 'range');
     if (v < min) min = v;
     if (v > max) max = v;
   }

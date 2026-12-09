@@ -16,6 +16,8 @@ export interface OpenStep {
   key: number | null;
   message: string;
   say: Say;
+  /** Which line of the code listing did this step, when the caption alone is not enough. */
+  tag?: string;
 }
 
 export class OpenHashTable {
@@ -31,8 +33,16 @@ export class OpenHashTable {
     this.dead = new Array<boolean>(capacity).fill(false);
   }
 
-  private record(action: OpenAction, slot: number, key: number | null, text: TraceKey, vars: Vars = {}): void {
-    this.steps.push({ action, slots: [...this.slots], tombstones: [...this.dead], slot, key, ...caption(text, vars) });
+  private record(action: OpenAction, slot: number, key: number | null, text: TraceKey, vars: Vars = {}, tag?: string): void {
+    this.steps.push({
+      action,
+      slots: [...this.slots],
+      tombstones: [...this.dead],
+      slot,
+      key,
+      ...caption(text, vars),
+      ...(tag ? { tag } : {}),
+    });
   }
 
   private home(key: number): number {
@@ -94,7 +104,14 @@ export class OpenHashTable {
         this.record('find', i, key, 'tr_o_found', { key, i });
         return true;
       }
-      this.record('probe', i, key, this.dead[i] ? 'tr_o_tomb' : 'tr_o_next', { i, key, x: this.slots[i] ?? '' });
+      this.record(
+        'probe',
+        i,
+        key,
+        this.dead[i] ? 'tr_o_tomb' : 'tr_o_next',
+        { i, key, x: this.slots[i] ?? '' },
+        this.dead[i] ? 'hasTomb' : undefined,
+      );
     }
     this.record('miss', -1, key, 'tr_o_miss', { key });
     return false;

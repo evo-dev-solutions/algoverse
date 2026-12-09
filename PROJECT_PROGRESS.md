@@ -4,19 +4,22 @@
 
 - **Mission** : transformer AlgoVerse (1.0.0) en plateforme complète d'apprentissage des algorithmes et structures de données (voir `GOAL.md` dans le dossier personnel, et `ROADMAP.md`).
 - **Mission start time** : 2026-12-06 20:18 (heure de Paris, date de `GOAL.md`).
-- **Last update** : 2026-12-06 21:45.
-- **Elapsed execution time** : environ 1 h 30 (20:18 → 21:45). Le minimum de 12 h du GOAL n'est pas atteint.
-- **Overall completion estimate** : environ 22 % de la mission complète. Le socle (traces, interface, système d'apprentissage, tests) est en place ; la plupart des chapitres du programme restent à écrire.
+- **Last update** : 2026-12-09 17:00.
+- **Elapsed execution time** : environ 2 h 40 (20:18 → 22:55). Le minimum de 12 h du GOAL n'est pas atteint.
+- **Overall completion estimate** : environ 34 % de la mission complète. Le socle (traces, interface, système d'apprentissage, tests) est en place ; la plupart des chapitres du programme restent à écrire.
 - **Current development phase** : expérience d'apprentissage (phase 7) et chapitres structures, recherches, tris (phases 5 et 6).
-- **Cycle de livraison** : toutes les 2 heures, fusion de la PR dans `main`, nouvelle PR, redéploiement Netlify (`DECISIONS.md`, D6). Netlify est bloqué jusqu'au 2026-12-10 (D7).
+- **Cycle de livraison** : toutes les 2 heures, fusion de la PR dans `main`, nouvelle PR, publication sur GitHub Pages (`DECISIONS.md`, D6 et D10). En ligne : https://evo-dev-solutions.github.io/algoverse/.
 
 ## Completed work
 
-- 25 sujets jouables pas à pas, en français et en anglais :
+- 33 sujets jouables pas à pas, en français et en anglais :
   - **Recherche** : linéaire, dichotomique, par saut, exponentielle, par interpolation, ternaire.
   - **Tri** : bulles, sélection, insertion, fusion, rapide, tas, comptage, radix, seau.
   - **Structures** : pile, file circulaire, liste chaînée, table de hachage (chaînage), table à adressage ouvert, file de priorité (tas min), arbre binaire de recherche.
-  - **Graphes** : parcours en largeur, en profondeur, Dijkstra.
+  - **Graphes** : parcours en largeur, en profondeur, Dijkstra ; tri topologique, Kruskal (union-find), Prim sur un graphe dessiné.
+  - **Retour arrière** : N reines, de 4 × 4 à 8 × 8.
+  - **Chaînes** : Knuth–Morris–Pratt (table des préfixes, glissements).
+  - **Programmation dynamique** : plus longue sous-suite commune, distance d'édition, sac à dos 0/1 (tableaux tracés, retour en arrière).
 - Interface d'apprentissage :
   - barre latérale par catégorie, avec niveaux, recherche et progression mémorisée ;
   - frise des étapes, raccourcis clavier, légende des couleurs ;
@@ -24,19 +27,27 @@
   - thème clair, sombre ou automatique ; tiroir sur mobile.
 - Légendes des structures traduites (`src/trace-text.ts`).
 - Quiz « Que se passe-t-il ensuite ? » sur tous les tris et recherches (`src/quiz.ts`), tiré de la vraie trace, avec score par sujet (commit `28e7d63`).
+- Carte « Le code » sous la scène pour 33 sujets sur 33 (`src/listings.ts`, `src/code-panel.ts`) : code TypeScript commenté, coloré, avec la ligne de l'étape en cours éclairée et répétée sous la légende, plus un exemple (entrée et sortie attendue). Les tests exécutent chaque code et vérifient qu'il rend le même résultat que l'animation, avec les mêmes comparaisons et échanges.
 
 ## Current work
 
-- PR #1 fusionnée ; la suite se fait sur `feat/design-pass` (PR #2). Prochaine fusion vers 23:30 (D6).
-- Passe de design Impeccable faite (commit `66ea5b4`, détecteur : 9 constats → 0). Site du studio : PR #10 ouverte.
+- PR #1 et PR #2 fusionnées (PR #2 à 21:45, commit `137756f`) ; la suite se fait sur `feat/dp-chapter`. Prochaine fusion vers minuit (D6).
+- Passe de design Impeccable faite (commit `66ea5b4`, détecteur : 9 constats → 0). Site du studio : PR #10 fusionnée, PR #11 (GitHub Pages) ouverte.
 
 ## Recent Git activity
 
 - PR #1 (`feat/curriculum-expansion`) fusionnée dans `main` le 2026-12-06 à 21:31 (commit de fusion `ccffe90`).
-- Branche en cours : `feat/design-pass` (PR #2), passe de design et suite du programme.
+- PR #2 (`feat/design-pass`) fusionnée dans `main` le 2026-12-06 à 21:45 (commit de fusion `137756f`).
+- Branche en cours : `feat/dp-chapter` (PR #3) : programmation dynamique, retour arrière, chaînes, graphes dessinés.
 
 | Commit    | Message                                                                      |
 | --------- | ---------------------------------------------------------------------------- |
+| `b2ffb0a` | feat(code): tested code listings for 16 topics, line-mapped to their traces  |
+| `d89791d` | feat(graphs): topological sort, Kruskal and Prim on a drawn graph            |
+| `b5cddc4` | feat(strings): Knuth-Morris-Pratt with its prefix table                      |
+| `e142085` | feat(backtracking): N-Queens on a drawn board                                |
+| `4a7dc12` | feat(dp): draw the tables and add the dynamic programming chapter            |
+| `74ad2a0` | feat(dp): traced tables for LCS, edit distance and 0/1 knapsack              |
 | `28e7d63` | feat(quiz): predict the next step on sorts and searches                      |
 | `66ea5b4` | design pass (Impeccable)                                                     |
 | `636b558` | feat(ui): curriculum sidebar, timeline, lesson panel and translated captions |
@@ -64,35 +75,39 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 | Tris linéaires (comptage, radix, seau)                                   | Visualized, Tested, Documented |
 | Recherches (linéaire, binaire, saut, exponentielle, interpolation, ter.) | Visualized, Tested, Documented |
 | Graphes (largeur, profondeur, Dijkstra sur grille)                       | Visualized, Tested, Documented |
+| Graphes (tri topologique, Kruskal, Prim)                                 | Visualized, Tested, Documented |
 | Pile, file circulaire, liste chaînée                                     | Visualized, Tested, Documented |
 | Tables de hachage (chaînage, adressage ouvert)                           | Visualized, Tested, Documented |
 | File de priorité (tas min), arbre binaire de recherche                   | Visualized, Tested, Documented |
 | Système d'apprentissage (parcours, progression, recherche, fiches)       | Implemented, Tested            |
-| AVL, rouge-noir, trie, graphes avancés, DP, glouton, retour arrière      | Not started                    |
+| Programmation dynamique (LCS, distance d'édition, sac à dos 0/1)         | Visualized, Tested, Documented |
+| Retour arrière (N reines)                                                | Visualized, Tested, Documented |
+| Chaînes (KMP)                                                            | Visualized, Tested, Documented |
+| AVL, rouge-noir, trie, graphes avancés, glouton                          | Not started                    |
 | Quiz « étape suivante » (tris et recherches)                             | Implemented, Tested            |
-| Quiz des structures et graphes, panneau de code, exemples multiples      | Not started                    |
+| Quiz des structures et graphes, autres langages                          | Not started                    |
+| Panneau de code (33 sujets sur 33), exemple entrée/sortie                | Implemented, Tested            |
 
 ## Testing
 
-- Unitaires (`npm test`) : 105 / 105 passent.
-- End-to-end (`npm run test:e2e`) : 17 / 17 passent. Ils couvrent la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, le quiz, et chacun des 25 sujets joué jusqu'à sa dernière étape sans erreur console.
+- Unitaires (`npm test`) : 163 / 163 passent, dont 21 sur le code affiché : chaque code est compilé et exécuté sur des entrées au hasard et comparé à la trace (résultat, comparaisons, échanges, lectures).
+- End-to-end (`npm run test:e2e`) : 22 / 22 passent. Ils couvrent la carte de code (ligne éclairée qui suit les étapes), la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, le quiz, et chacun des 33 sujets joué jusqu'à sa dernière étape sans erreur console.
 - Typecheck, lint, build, `prettier --check` : passent.
 - Bugs corrigés dans ce lot : bouton Lecture resté sur « Pause » un temps après la dernière étape ; tiroir fermé encore atteignable au clavier.
 
 ## Problems and blockers
 
-- **Netlify** : déploiements refusés, crédits du compte gratuit épuisés jusqu'au 2026-12-10 à 09:00 (D7). Aucun achat.
+- **Hébergement** : Netlify abandonné à la demande de l'utilisateur ; publication sur GitHub Pages depuis `main` (D10).
 - **Périmètre** : le GOAL décrit un produit de plusieurs mois. Je le découpe en lots testables.
 - **Langages** : seul TypeScript est exécuté dans la page (D3).
 
 ## Next actions
 
-1. Vers 23:30 : fusionner la PR #2 (CI verte), ouvrir la suivante, déployer si Netlify le permet.
-2. Vers 23:30 : fusionner aussi la PR #10 du studio (CI verte).
-3. Chapitres suivants : arbre AVL, trie, tri topologique, union-find, premiers problèmes de programmation dynamique.
-4. Panneau de code synchronisé avec les étapes ; quiz des structures.
-5. Le 2026-12-10 après 09:00 : redéployer le site Netlify depuis `main`.
+1. Vers minuit : fusionner la PR #3 (CI verte), ouvrir la suivante, relancer la publication GitHub Pages et vérifier la page en ligne.
+2. Fusionner la PR #11 du studio (passage à GitHub Pages) dès que sa CI est verte.
+3. Chapitres suivants : arbre AVL, trie, tri topologique, union-find.
+4. Quiz des structures ; chapitres AVL, trie, Bellman-Ford, glouton.
 
 ## Decisions
 
-Voir `DECISIONS.md` (D1 à D8).
+Voir `DECISIONS.md` (D1 à D11).
