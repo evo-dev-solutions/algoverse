@@ -27,7 +27,7 @@
   - thème clair, sombre ou automatique ; tiroir sur mobile.
 - Légendes des structures traduites (`src/trace-text.ts`).
 - Quiz « Que se passe-t-il ensuite ? » sur tous les tris et recherches (`src/quiz.ts`), tiré de la vraie trace, avec score par sujet (commit `28e7d63`).
-- Carte « Le code » sous la scène pour 16 sujets (`src/listings.ts`, `src/code-panel.ts`) : code TypeScript commenté, coloré, avec la ligne de l'étape en cours éclairée et répétée sous la légende, plus un exemple (entrée et sortie attendue). Les tests exécutent chaque code et vérifient qu'il rend le même résultat que l'animation, avec les mêmes comparaisons et échanges.
+- Carte « Le code » sous la scène pour 29 sujets sur 33 (`src/listings.ts`, `src/code-panel.ts`) : code TypeScript commenté, coloré, avec la ligne de l'étape en cours éclairée et répétée sous la légende, plus un exemple (entrée et sortie attendue). Les tests exécutent chaque code et vérifient qu'il rend le même résultat que l'animation, avec les mêmes comparaisons et échanges.
 
 ## Current work
 
@@ -69,24 +69,24 @@
 Statuts : `Not started` · `In progress` · `Implemented` · `Tested` · `Visualized` · `Documented`.
 Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail complet dans `CURRICULUM.md`.
 
-| Sujet                                                                      | Statut                         |
-| -------------------------------------------------------------------------- | ------------------------------ |
-| Tris (bulles, sélection, insertion, fusion, rapide, tas)                   | Visualized, Tested, Documented |
-| Tris linéaires (comptage, radix, seau)                                     | Visualized, Tested, Documented |
-| Recherches (linéaire, binaire, saut, exponentielle, interpolation, ter.)   | Visualized, Tested, Documented |
-| Graphes (largeur, profondeur, Dijkstra sur grille)                         | Visualized, Tested, Documented |
-| Graphes (tri topologique, Kruskal, Prim)                                   | Visualized, Tested, Documented |
-| Pile, file circulaire, liste chaînée                                       | Visualized, Tested, Documented |
-| Tables de hachage (chaînage, adressage ouvert)                             | Visualized, Tested, Documented |
-| File de priorité (tas min), arbre binaire de recherche                     | Visualized, Tested, Documented |
-| Système d'apprentissage (parcours, progression, recherche, fiches)         | Implemented, Tested            |
-| Programmation dynamique (LCS, distance d'édition, sac à dos 0/1)           | Visualized, Tested, Documented |
-| Retour arrière (N reines)                                                  | Visualized, Tested, Documented |
-| Chaînes (KMP)                                                              | Visualized, Tested, Documented |
-| AVL, rouge-noir, trie, graphes avancés, glouton                            | Not started                    |
-| Quiz « étape suivante » (tris et recherches)                               | Implemented, Tested            |
-| Quiz des structures et graphes, code des 17 autres sujets, autres langages | Not started                    |
-| Panneau de code (16 sujets sur 33), exemple entrée/sortie                  | Implemented, Tested            |
+| Sujet                                                                       | Statut                         |
+| --------------------------------------------------------------------------- | ------------------------------ |
+| Tris (bulles, sélection, insertion, fusion, rapide, tas)                    | Visualized, Tested, Documented |
+| Tris linéaires (comptage, radix, seau)                                      | Visualized, Tested, Documented |
+| Recherches (linéaire, binaire, saut, exponentielle, interpolation, ter.)    | Visualized, Tested, Documented |
+| Graphes (largeur, profondeur, Dijkstra sur grille)                          | Visualized, Tested, Documented |
+| Graphes (tri topologique, Kruskal, Prim)                                    | Visualized, Tested, Documented |
+| Pile, file circulaire, liste chaînée                                        | Visualized, Tested, Documented |
+| Tables de hachage (chaînage, adressage ouvert)                              | Visualized, Tested, Documented |
+| File de priorité (tas min), arbre binaire de recherche                      | Visualized, Tested, Documented |
+| Système d'apprentissage (parcours, progression, recherche, fiches)          | Implemented, Tested            |
+| Programmation dynamique (LCS, distance d'édition, sac à dos 0/1)            | Visualized, Tested, Documented |
+| Retour arrière (N reines)                                                   | Visualized, Tested, Documented |
+| Chaînes (KMP)                                                               | Visualized, Tested, Documented |
+| AVL, rouge-noir, trie, graphes avancés, glouton                             | Not started                    |
+| Quiz « étape suivante » (tris et recherches)                                | Implemented, Tested            |
+| Quiz des structures et graphes, code des 4 derniers sujets, autres langages | Not started                    |
+| Panneau de code (29 sujets sur 33), exemple entrée/sortie                   | Implemented, Tested            |
 
 ## Testing
 
@@ -106,7 +106,7 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 1. Vers minuit : fusionner la PR #3 (CI verte), ouvrir la suivante, relancer la publication GitHub Pages et vérifier la page en ligne.
 2. Fusionner la PR #11 du studio (passage à GitHub Pages) dès que sa CI est verte.
 3. Chapitres suivants : arbre AVL, trie, tri topologique, union-find.
-4. Code des 17 sujets restants (recherches avancées, tris linéaires, structures, BFS, DFS, Dijkstra) ; quiz des structures.
+4. Code des 4 derniers sujets (tables de hachage, file de priorité, arbre binaire de recherche) ; quiz des structures.
 
 ## Decisions
 

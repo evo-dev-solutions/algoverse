@@ -29,6 +29,8 @@ export interface StructureStep {
   message: string;
   /** The same description as a caption key and values, for translation. */
   say: Say;
+  /** Which line of the code listing did this step, when the caption alone is not enough. */
+  tag?: string;
 }
 
 export interface StructureTrace {
@@ -51,8 +53,16 @@ class Recorder {
     pointers: Record<string, number>,
     key: TraceKey,
     vars: Vars = {},
+    tag?: string,
   ): void {
-    this.steps.push({ action, items: [...items], active: [...active], pointers: { ...pointers }, ...caption(key, vars) });
+    this.steps.push({
+      action,
+      items: [...items],
+      active: [...active],
+      pointers: { ...pointers },
+      ...caption(key, vars),
+      ...(tag ? { tag } : {}),
+    });
   }
 }
 
@@ -224,9 +234,18 @@ export class LinkedList {
     for (let i = 0; i < this.nodes.length; i++) {
       this.recorder.push('visit', this.values(), [i], this.pointers(), 'tr_l_walk', { i });
     }
+    const wasEmpty = this.nodes.length === 0;
     this.nodes.push({ value: v });
     const idx = this.nodes.length - 1;
-    this.recorder.push('insert', this.values(), [idx], this.pointers(), 'tr_l_tail', { v, i: idx });
+    this.recorder.push(
+      'insert',
+      this.values(),
+      [idx],
+      this.pointers(),
+      'tr_l_tail',
+      { v, i: idx },
+      wasEmpty ? 'tailEmpty' : undefined,
+    );
   }
 
   /** Deletes the first node holding v. Returns whether it was found. */
@@ -235,7 +254,15 @@ export class LinkedList {
       this.recorder.push('visit', this.values(), [i], this.pointers(), 'tr_l_check', { i, v: this.nodes[i]?.value ?? '' });
       if (this.nodes[i]?.value === v) {
         this.nodes.splice(i, 1);
-        this.recorder.push('delete', this.values(), [i], this.pointers(), 'tr_l_unlink', { i, v });
+        this.recorder.push(
+          'delete',
+          this.values(),
+          [i],
+          this.pointers(),
+          'tr_l_unlink',
+          { i, v },
+          i === 0 ? 'unlinkHead' : undefined,
+        );
         return true;
       }
     }
@@ -253,7 +280,7 @@ export class LinkedList {
         return i;
       }
     }
-    this.recorder.push('error', this.values(), [], this.pointers(), 'tr_l_miss', { v });
+    this.recorder.push('error', this.values(), [], this.pointers(), 'tr_l_miss', { v }, 'findMiss');
     return -1;
   }
 

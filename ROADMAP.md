@@ -13,7 +13,7 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 | 7     | Graphes (création, parcours, plus courts chemins, arbres couvrants)                       | En cours (BFS, DFS, Dijkstra, tri topologique, Kruskal, Prim)           |
 | 8     | Programmation dynamique, glouton, retour arrière, chaînes                                 | En cours (LCS, distance d'édition, sac à dos 0/1)                       |
 | 9     | Structures et algorithmes avancés (tas, AVL, Union-Find, flots, etc.)                     | Non commencé                                                            |
-| 10    | Système d'apprentissage (leçons, quiz, progression)                                       | En cours (fiches, progression, quiz tris/recherches, code de 16 sujets) |
+| 10    | Système d'apprentissage (leçons, quiz, progression)                                       | En cours (fiches, progression, quiz tris/recherches, code de 29 sujets) |
 | 11    | Assurance qualité (tests, performance, accessibilité)                                     | Non commencé                                                            |
 | 12    | Finition et documentation                                                                 | Non commencé                                                            |
 
@@ -23,8 +23,8 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 2. **Fait** — retour arrière : N reines sur un échiquier tracé (PR #3).
 3. **Fait** — chaînes : KMP avec sa table des préfixes (PR #3).
 4. **Fait** — graphes dessinés : tri topologique, Kruskal, Prim (PR #3).
-5. **Fait** — carte de code testée pour 16 sujets, ligne éclairée à chaque étape (PR #3).
-6. **Suivant** — code des 17 autres sujets ; arbres AVL, trie ; quiz des structures et des tableaux.
+5. **Fait** — carte de code testée pour 29 sujets sur 33, ligne éclairée à chaque étape (PR #3).
+6. **Suivant** — code des tables de hachage, du tas et de l'arbre binaire de recherche ; arbres AVL, trie ; quiz des structures et des tableaux.
 
 ## Risques techniques
 

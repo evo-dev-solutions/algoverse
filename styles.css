@@ -852,6 +852,8 @@ dialog p {
 }
 /* The lit line, repeated under the caption so it stays in view beside the animation. */
 .code-now {
+  /* Never widen the page: the strip takes the width it is given and cuts the line short instead. */
+  contain: inline-size;
   display: flex;
   align-items: baseline;
   gap: 0.6rem;
@@ -907,6 +909,8 @@ button.small {
   margin-top: 0.35rem;
 }
 .code {
+  /* The width comes from the card, never from the code: long lines wrap or scroll inside the box. */
+  contain: inline-size;
   position: relative;
   margin-top: 0.8rem;
   padding: 0.6rem 0;
@@ -930,6 +934,7 @@ button.small {
   padding: 0 1rem 0 3.4rem;
   text-indent: -3.4rem;
   white-space: pre-wrap;
+  overflow-wrap: break-word;
   counter-increment: ln;
   transition: background 0.15s;
 }
@@ -965,6 +970,7 @@ button.small {
 .code-example .ex {
   display: block;
   white-space: pre-wrap;
+  overflow-wrap: break-word;
 }
 .t-kw {
   color: var(--accent);

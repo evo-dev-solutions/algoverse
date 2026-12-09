@@ -19,6 +19,8 @@ export interface BstStep {
   node: number | null;
   message: string;
   say: Say;
+  /** Which line of the code listing did this step, when the caption alone is not enough. */
+  tag?: string;
 }
 
 function clone(n: BstNode | null): BstNode | null {
@@ -33,8 +35,8 @@ export class BinarySearchTree {
     for (const v of initial) this.insert(v);
   }
 
-  private record(action: BstAction, node: number | null, text: TraceKey, vars: Vars = {}): void {
-    this.steps.push({ action, root: clone(this.root), node, ...caption(text, vars) });
+  private record(action: BstAction, node: number | null, text: TraceKey, vars: Vars = {}, tag?: string): void {
+    this.steps.push({ action, root: clone(this.root), node, ...caption(text, vars), ...(tag ? { tag } : {}) });
   }
 
   /** Inserts a key. Returns false when the key is already present. */
@@ -73,7 +75,7 @@ export class BinarySearchTree {
   has(v: number): boolean {
     let cur = this.root;
     while (cur !== null) {
-      this.record('compare', cur.value, 'tr_b_compare', { v, x: cur.value });
+      this.record('compare', cur.value, 'tr_b_compare', { v, x: cur.value }, 'hasCompare');
       if (v === cur.value) {
         this.record('found', cur.value, 'tr_b_found', { v });
         return true;

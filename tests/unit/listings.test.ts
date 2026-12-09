@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { transformSync } from 'esbuild';
-import { LISTINGS, lineFor, parseListing, show, stepKeys, tokenize } from '../../src/listings';
+import { LISTINGS, exampleLines, lineFor, parseListing, show, stepKeys, tokenize } from '../../src/listings';
+import { CircularQueue, LinkedList, Stack } from '../../src/structures';
+import { runDemo, type DemoStep } from '../../src/structure-demo';
 import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
@@ -16,7 +18,7 @@ import { GRAPHS, makeGrid, type GraphStep, type Grid } from '../../src/graphs';
 // finds. Then every step of those traces must have a line to light, and every marker in a listing must be used by
 // some step, so the code shown and the animation stay the same algorithm.
 
-type AnyStep = ArrayStep | DpStep | QueensStep | KmpStep | NetStep | GraphStep;
+type AnyStep = ArrayStep | DpStep | QueensStep | KmpStep | NetStep | GraphStep | DemoStep;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fn = (...args: any[]) => unknown;
 
@@ -26,6 +28,11 @@ function load(id: string): Fn {
   const js = transformSync(listing.source, { loader: 'ts' }).code;
   return new Function(`${js}\nreturn ${listing.fn};`)() as Fn;
 }
+
+/** A class listing, ready to construct. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const loadClass = (id: string): new (...args: any[]) => Record<string, Fn> =>
+  load(id) as unknown as new (...args: unknown[]) => Record<string, Fn>;
 
 const rnd = mulberry32(20261206);
 const int = (lo: number, hi: number): number => lo + Math.floor(rnd() * (hi - lo + 1));
@@ -276,6 +283,52 @@ for (const id of Object.keys(GRAPHS) as (keyof typeof GRAPHS)[]) {
   });
 }
 
+/**
+ * Structures: random operations run on the traced structure and on the listing's class must return the same
+ * thing every time. The traces of those runs, and of the demo the page plays, must light a line at every step.
+ */
+const STRUCTURES = {
+  stack: {
+    make: () => new Stack(4),
+    args: [4],
+    ops: (): [string, ...number[]] => (rnd() < 0.5 ? ['push', int(1, 9)] : rnd() < 0.7 ? ['pop'] : ['peek']),
+  },
+  queue: {
+    make: () => new CircularQueue(4),
+    args: [4],
+    ops: (): [string, ...number[]] => (rnd() < 0.55 ? ['enqueue', int(1, 9)] : ['dequeue']),
+  },
+  list: {
+    make: () => new LinkedList(),
+    args: [],
+    ops: (): [string, ...number[]] => {
+      const r = rnd();
+      const v = int(1, 6);
+      return r < 0.3 ? ['insertTail', v] : r < 0.5 ? ['insertHead', v] : r < 0.75 ? ['find', v] : ['delete', v];
+    },
+  },
+} as const;
+
+for (const id of Object.keys(STRUCTURES) as (keyof typeof STRUCTURES)[]) {
+  test(`listing ${id} answers every operation as the traced ${id} does`, () => {
+    const Listed = loadClass(id);
+    const { make, args, ops } = STRUCTURES[id];
+    for (let run = 0; run < 40; run++) {
+      const traced = make() as unknown as Record<string, Fn> & { trace(): { steps: AnyStep[] } };
+      const listed = new Listed(...args);
+      for (let k = 0; k < 25; k++) {
+        const [method, ...rest] = ops();
+        assert.deepEqual(listed[method]?.(...rest), traced[method]?.(...rest), `${id}.${method}(${rest.join(', ')})`);
+      }
+      record(id, traced.trace().steps);
+    }
+    for (let seed = 1; seed <= 20; seed++) {
+      const values = Array.from({ length: 12 }, () => int(1, 99));
+      record(id, runDemo(id, values, values[int(0, 11)] ?? 1));
+    }
+  });
+}
+
 for (const id of Object.keys(NETWORK_ALGOS) as (keyof typeof NETWORK_ALGOS)[]) {
   test(`listing ${id} gives the result of the traced ${id}`, () => {
     const run = load(id);
@@ -300,8 +353,25 @@ for (const id of Object.keys(NETWORK_ALGOS) as (keyof typeof NETWORK_ALGOS)[]) {
 
 test('every listing runs its own example to the result it shows', () => {
   for (const [id, listing] of Object.entries(LISTINGS)) {
-    assert.deepEqual(load(id)(...structuredClone(listing.args)), listing.expected, id);
+    if (listing.calls) {
+      const Made = loadClass(id);
+      const obj = new Made(...listing.args);
+      const results = listing.calls.steps.map(([method, ...args]) => obj[method]?.(...args));
+      assert.deepEqual(results, listing.expected, id);
+    } else {
+      assert.deepEqual(load(id)(...structuredClone(listing.args)), listing.expected, id);
+    }
   }
+});
+
+test('class examples print each call with its result', () => {
+  assert.deepEqual(exampleLines(LISTINGS['stack']!).slice(0, 4), [
+    'const stack = new Stack(3);',
+    'stack.push(4); // → true',
+    'stack.push(7); // → true',
+    'stack.pop(); // → 7',
+  ]);
+  assert.deepEqual(exampleLines(LISTINGS['bubble']!), ['bubbleSort([5, 2, 9, 1]);', '// → [1, 2, 5, 9]']);
 });
 
 test('every traced step lights a line, and every marker is used by some step', () => {
@@ -315,7 +385,8 @@ test('every traced step lights a line, and every marker is used by some step', (
         for (const k of keys) if (k) seen.add(k);
         // A tag exists to point at one particular line, so it must not fall back to the general one.
         if ('tag' in step && step.tag) assert.ok(parsed.marks.has(step.tag), `${id}: no line marked @${step.tag}`);
-        if (step.action === 'start') continue;
+        // The first step sets the scene and a structure's last step sums up the run: neither is a line of code.
+        if (step.action === 'start' || ('say' in step && step.say.key === 'tr_done')) continue;
         assert.notEqual(lineFor(parsed, keys), null, `${id}: no line for ${keys.filter(Boolean).join(' / ')}`);
       }
     }
