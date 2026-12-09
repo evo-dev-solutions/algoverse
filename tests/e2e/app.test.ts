@@ -247,6 +247,39 @@ test('the quiz asks what follows a comparison, checks the answer against the tra
   await page.close();
 });
 
+test('graph and tree topics ask about the next decision, named in the question', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'bellman');
+  assert.equal(await page.isVisible('#quiz'), true, 'Bellman-Ford has a quiz');
+  assert.match((await page.textContent('#quiz-prompt')) ?? '', /next decision/);
+  await page.click('#quiz-start');
+  const prompt = (await page.textContent('#quiz-prompt')) ?? '';
+  assert.match(prompt, /^Next edge: [A-G] → [A-G] \(-?\d\)/, 'the prompt names the edge');
+  const options = await page.$$eval('.quiz-option', (els) => els.map((el) => el.textContent ?? ''));
+  assert.equal(options.length, 3);
+  for (const o of options) assert.doesNotMatch(o, /\{\w+\}/, 'choices have their values filled in');
+  const before = await counter(page);
+  await page.click('.quiz-option >> nth=0');
+  const after = await counter(page);
+  assert.equal(after[0], before[0] + 1, 'answering plays the real next step');
+  assert.equal(await page.isVisible('.quiz-option[data-state="right"]'), true);
+  // The caption now names the same edge as the question.
+  const edge = prompt.match(/[A-G] → [A-G] \(-?\d\)/)?.[0] ?? '';
+  assert.ok(((await page.textContent('#explain')) ?? '').startsWith(edge), 'the step shown is the edge asked about');
+  await choose(page, 'kruskal');
+  await page.click('#quiz-start');
+  assert.match((await page.textContent('#quiz-prompt')) ?? '', /^Next edge: [A-G]–[A-G]/);
+  await choose(page, 'avl');
+  await page.click('#quiz-start');
+  assert.match((await page.textContent('#quiz-prompt')) ?? '', /balance of -?\d/);
+  assert.equal(await page.locator('.quiz-option').count(), 3);
+  await choose(page, 'prim');
+  assert.equal(await page.isHidden('#quiz'), true, 'Prim has no quiz yet');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('dynamic programming tables follow typed words and end on the rebuilt answer', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
