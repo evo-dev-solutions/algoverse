@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { transformSync } from 'esbuild';
 import { LISTINGS, exampleLines, lineFor, parseListing, show, stepKeys, tokenize } from '../../src/listings';
 import { CircularQueue, LinkedList, Stack } from '../../src/structures';
+import { ChainedHashTable } from '../../src/hashtable';
+import { OpenHashTable } from '../../src/hashtable-open';
+import { MinHeap } from '../../src/priority-queue';
+import { BinarySearchTree } from '../../src/bst';
 import { runDemo, type DemoStep } from '../../src/structure-demo';
 import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
@@ -12,6 +16,7 @@ import { queens, type QueensStep } from '../../src/backtracking';
 import { KMP_PAIRS, kmp, type KmpStep } from '../../src/text-search';
 import { NETWORK_ALGOS, makeNet, type NetStep } from '../../src/network';
 import { mulberry32 } from '../../src/rng';
+import { TOPICS } from '../../src/catalog';
 import { GRAPHS, makeGrid, type GraphStep, type Grid } from '../../src/graphs';
 
 // Each listing is real code: it is compiled and run here on many inputs and must return what the traced algorithm
@@ -307,20 +312,88 @@ const STRUCTURES = {
       return r < 0.3 ? ['insertTail', v] : r < 0.5 ? ['insertHead', v] : r < 0.75 ? ['find', v] : ['delete', v];
     },
   },
+  hash: {
+    make: () => new ChainedHashTable(4),
+    args: [4],
+    ops: (): [string, ...number[]] => {
+      const r = rnd();
+      const v = int(-6, 30);
+      return r < 0.5 ? ['set', v] : r < 0.8 ? ['has', v] : ['delete', v];
+    },
+  },
+  open: {
+    make: () => new OpenHashTable(8),
+    args: [8],
+    ops: (): [string, ...number[]] => {
+      const r = rnd();
+      const v = int(-6, 40);
+      return r < 0.45 ? ['set', v] : r < 0.75 ? ['has', v] : ['delete', v];
+    },
+  },
+  pq: {
+    make: () => new MinHeap(),
+    args: [],
+    ops: (): [string, ...number[]] => (rnd() < 0.55 ? ['insert', int(1, 30)] : rnd() < 0.8 ? ['extractMin'] : ['peek']),
+  },
+  bst: {
+    make: () => new BinarySearchTree(),
+    args: [],
+    ops: (): [string, ...number[]] => {
+      const r = rnd();
+      const v = int(1, 15);
+      return r < 0.45 ? ['insert', v] : r < 0.7 ? ['has', v] : r < 0.92 ? ['delete', v] : ['inorder'];
+    },
+  },
 } as const;
+
+/** Fields the listing and the traced structure both keep, compared after every operation (TypeScript's private
+ * fields are plain properties at run time). The linked list is left out: the listing links real nodes. */
+/** Runs that random operations rarely produce. Open addressing: four tombstones and four keys fill all eight
+ * slots, so the next new key has no empty slot to stop at and must reuse the first tombstone. */
+const SCRIPTS: Partial<Record<keyof typeof STRUCTURES, [string, ...number[]][][]>> = {
+  open: [
+    [
+      ...[0, 1, 2, 3].map((v): [string, number] => ['set', v]),
+      ...[0, 1, 2, 3].map((v): [string, number] => ['delete', v]),
+      ...[4, 5, 6, 7].map((v): [string, number] => ['set', v]),
+      ['set', 8],
+      ['has', 8],
+    ],
+  ],
+};
+
+const SAME_STATE: Partial<Record<keyof typeof STRUCTURES, readonly string[]>> = {
+  stack: ['values'],
+  queue: ['slots', 'front', 'count'],
+  hash: ['buckets', 'size'],
+  open: ['slots', 'dead', 'count'],
+  pq: ['heap'],
+  bst: ['root'],
+};
 
 for (const id of Object.keys(STRUCTURES) as (keyof typeof STRUCTURES)[]) {
   test(`listing ${id} answers every operation as the traced ${id} does`, () => {
     const Listed = loadClass(id);
     const { make, args, ops } = STRUCTURES[id];
-    for (let run = 0; run < 40; run++) {
-      const traced = make() as unknown as Record<string, Fn> & { trace(): { steps: AnyStep[] } };
+    const runs: [string, ...number[]][][] = [
+      ...Array.from({ length: 40 }, () => Array.from({ length: 25 }, ops)),
+      ...(SCRIPTS[id] ?? []),
+    ];
+    for (const run of runs) {
+      const traced = make() as unknown as Record<string, Fn> & { trace(): AnyStep[] | { steps: AnyStep[] } };
       const listed = new Listed(...args);
-      for (let k = 0; k < 25; k++) {
-        const [method, ...rest] = ops();
-        assert.deepEqual(listed[method]?.(...rest), traced[method]?.(...rest), `${id}.${method}(${rest.join(', ')})`);
+      for (const [method, ...rest] of run) {
+        const what = `${id}.${method}(${rest.join(', ')})`;
+        assert.deepEqual(listed[method]?.(...rest), traced[method]?.(...rest), what);
+        // Not only the same answers: the same insides, field by field, after every operation.
+        for (const field of SAME_STATE[id] ?? []) {
+          const mine = (listed as Record<string, unknown>)[field];
+          const theirs = (traced as unknown as Record<string, unknown>)[field];
+          assert.deepEqual(mine, theirs, `${field} after ${what}`);
+        }
       }
-      record(id, traced.trace().steps);
+      const t = traced.trace();
+      record(id, Array.isArray(t) ? t : t.steps);
     }
     for (let seed = 1; seed <= 20; seed++) {
       const values = Array.from({ length: 12 }, () => int(1, 99));
@@ -386,12 +459,16 @@ test('every traced step lights a line, and every marker is used by some step', (
         // A tag exists to point at one particular line, so it must not fall back to the general one.
         if ('tag' in step && step.tag) assert.ok(parsed.marks.has(step.tag), `${id}: no line marked @${step.tag}`);
         // The first step sets the scene and a structure's last step sums up the run: neither is a line of code.
-        if (step.action === 'start' || ('say' in step && step.say.key === 'tr_done')) continue;
+        if (step.action === 'start' || (id in STRUCTURES && step.action === 'done')) continue;
         assert.notEqual(lineFor(parsed, keys), null, `${id}: no line for ${keys.filter(Boolean).join(' / ')}`);
       }
     }
     for (const key of parsed.marks.keys()) assert.ok(seen.has(key), `${id}: marker @${key} is never reached`);
   }
+});
+
+test('every topic in the catalog has a listing, and every listing is a topic', () => {
+  assert.deepEqual(TOPICS.map((tp) => tp.id).sort(), Object.keys(LISTINGS).sort());
 });
 
 test('parseListing removes the markers and keeps the words around them', () => {

@@ -75,4 +75,4 @@ Choix pris en autonomie, avec la raison. Chaque entrée peut être remise en cau
   - La ligne éclairée est répétée en une ligne sous la légende de l'étape, car sur un écran de 1440 × 900 la carte de code commence sous le bas de l'écran.
   - Les étapes de tri reçoivent une étiquette (`tag`) quand l'action seule désignerait une autre ligne (pivot du tri rapide, extraction du tri par tas, restes de la fusion).
 - **Raison** : le GOAL (§5) demande un code cohérent avec le visualiseur. Les tests exécutent chaque code et le comparent à la trace : résultat identique, mêmes comparaisons et mêmes échanges. Ils vérifient aussi que chaque étape éclaire une ligne. Le code ne peut donc pas diverger de l'animation sans faire échouer les tests.
-- **Reste à faire** : 4 sujets n'ont pas encore de code : les deux tables de hachage, la file de priorité et l'arbre binaire de recherche. La carte est masquée pour eux. Aucun autre langage n'est affiché tant qu'il n'est pas testé de la même façon.
+- **État** : les 33 sujets ont leur code ; un test vérifie que chaque sujet du catalogue en a un.

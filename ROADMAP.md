@@ -2,20 +2,20 @@
 
 Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles du GOAL, §12. Le statut courant est dans `PROJECT_PROGRESS.md`.
 
-| Phase | Contenu                                                                                   | État                                                                    |
-| ----- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 1     | Analyse du dépôt et architecture                                                          | Fait (ARCHITECTURE.md, DECISIONS.md)                                    |
-| 2     | Système de design et fondations de l'application (navigation, thèmes, responsive)         | Fait (barre latérale, thèmes, tiroir mobile, Impeccable)                |
-| 3     | Moteur de visualisation (traces, lecture, contrôles)                                      | Fait : barres, grilles, structures, arbres, tableaux                    |
-| 4     | Fondamentaux (complexité, récursion)                                                      | Non commencé                                                            |
-| 5     | Structures de données de base (tableaux, listes, piles, files, tables de hachage, arbres) | En cours (7 structures dessinées)                                       |
-| 6     | Tris et recherches complets                                                               | En grande partie (9 tris, 6 recherches)                                 |
-| 7     | Graphes (création, parcours, plus courts chemins, arbres couvrants)                       | En cours (BFS, DFS, Dijkstra, tri topologique, Kruskal, Prim)           |
-| 8     | Programmation dynamique, glouton, retour arrière, chaînes                                 | En cours (LCS, distance d'édition, sac à dos 0/1)                       |
-| 9     | Structures et algorithmes avancés (tas, AVL, Union-Find, flots, etc.)                     | Non commencé                                                            |
-| 10    | Système d'apprentissage (leçons, quiz, progression)                                       | En cours (fiches, progression, quiz tris/recherches, code de 29 sujets) |
-| 11    | Assurance qualité (tests, performance, accessibilité)                                     | Non commencé                                                            |
-| 12    | Finition et documentation                                                                 | Non commencé                                                            |
+| Phase | Contenu                                                                                   | État                                                                     |
+| ----- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 1     | Analyse du dépôt et architecture                                                          | Fait (ARCHITECTURE.md, DECISIONS.md)                                     |
+| 2     | Système de design et fondations de l'application (navigation, thèmes, responsive)         | Fait (barre latérale, thèmes, tiroir mobile, Impeccable)                 |
+| 3     | Moteur de visualisation (traces, lecture, contrôles)                                      | Fait : barres, grilles, structures, arbres, tableaux                     |
+| 4     | Fondamentaux (complexité, récursion)                                                      | Non commencé                                                             |
+| 5     | Structures de données de base (tableaux, listes, piles, files, tables de hachage, arbres) | En cours (7 structures dessinées)                                        |
+| 6     | Tris et recherches complets                                                               | En grande partie (9 tris, 6 recherches)                                  |
+| 7     | Graphes (création, parcours, plus courts chemins, arbres couvrants)                       | En cours (BFS, DFS, Dijkstra, tri topologique, Kruskal, Prim)            |
+| 8     | Programmation dynamique, glouton, retour arrière, chaînes                                 | En cours (LCS, distance d'édition, sac à dos 0/1)                        |
+| 9     | Structures et algorithmes avancés (tas, AVL, Union-Find, flots, etc.)                     | Non commencé                                                             |
+| 10    | Système d'apprentissage (leçons, quiz, progression)                                       | En cours (fiches, progression, quiz tris/recherches, code des 33 sujets) |
+| 11    | Assurance qualité (tests, performance, accessibilité)                                     | Non commencé                                                             |
+| 12    | Finition et documentation                                                                 | Non commencé                                                             |
 
 ## Lots en cours
 
@@ -23,8 +23,8 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 2. **Fait** — retour arrière : N reines sur un échiquier tracé (PR #3).
 3. **Fait** — chaînes : KMP avec sa table des préfixes (PR #3).
 4. **Fait** — graphes dessinés : tri topologique, Kruskal, Prim (PR #3).
-5. **Fait** — carte de code testée pour 29 sujets sur 33, ligne éclairée à chaque étape (PR #3).
-6. **Suivant** — code des tables de hachage, du tas et de l'arbre binaire de recherche ; arbres AVL, trie ; quiz des structures et des tableaux.
+5. **Fait** — carte de code testée pour les 33 sujets, ligne éclairée à chaque étape (PR #3).
+6. **Suivant** — quiz des structures ; arbres AVL, trie ; arbres AVL, trie ; quiz des structures et des tableaux.
 
 ## Risques techniques
 
