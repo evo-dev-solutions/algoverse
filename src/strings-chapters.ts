@@ -35,6 +35,12 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     g_backtrack: 'Backtracking',
     g_greedy: 'Greedy algorithms',
     g_basics: 'Fundamentals',
+    d_shell:
+      'Insertion sort, but first on values far apart. With a gap of n/2, then n/4, down to 1, each pass sorts the values that are gap places apart, so small values jump a long way in one swap. The last pass, with gap 1, is a plain insertion sort on an almost sorted array, which is fast.',
+    use_shell: 'Sorting in place with little code and no recursion, on small or medium arrays: embedded code, simple libraries.',
+    avoid_shell: 'You need a guaranteed O(n log n), or a stable sort: use merge sort or heap sort.',
+    note_shell:
+      'The cost depends on the gaps. Halving from n/2, as here, is Shell’s original choice and can reach O(n²); better gap lists (Ciura’s, or 1, 4, 13, 40…) bring the average down to about n^1.25.',
     alg_growth: 'How work grows (Big O)',
     d_growth:
       'Before any algorithm: what makes code slow as data grows. Three loops are run for n = 2 to 64, and the chart counts how many times each body runs. Doubling n doubles one loop, quadruples a loop inside a loop, and adds a single step to a loop that halves n. Big O names that growth and ignores the constant details.',
@@ -205,6 +211,13 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     g_backtrack: 'Retour sur trace',
     g_greedy: 'Algorithmes gloutons',
     g_basics: 'Fondamentaux',
+    d_shell:
+      'Le tri par insertion, mais d’abord sur des valeurs éloignées. Avec un écart de n/2, puis n/4, jusqu’à 1, chaque passe trie les valeurs séparées de cet écart, si bien qu’une petite valeur fait un grand saut en un seul échange. La dernière passe, d’écart 1, est un tri par insertion simple sur un tableau presque trié, donc rapide.',
+    use_shell:
+      'Trier sur place avec peu de code et sans récursion, sur des tableaux petits ou moyens : code embarqué, bibliothèques simples.',
+    avoid_shell: 'Il te faut un O(n log n) garanti, ou un tri stable : prends le tri fusion ou le tri par tas.',
+    note_shell:
+      'Le coût dépend des écarts. Diviser par deux depuis n/2, comme ici, est le choix d’origine de Shell et peut atteindre O(n²) ; de meilleures suites d’écarts (celle de Ciura, ou 1, 4, 13, 40…) ramènent la moyenne vers n^1,25.',
     alg_growth: 'Comment le travail grandit (grand O)',
     d_growth:
       'Avant tout algorithme : ce qui rend un code lent quand les données grandissent. Trois boucles sont lancées pour n = 2 à 64, et le graphique compte combien de fois chaque corps tourne. Doubler n double une boucle, quadruple une boucle dans une boucle, et ajoute une seule étape à une boucle qui divise n par deux. Le grand O nomme cette croissance et ignore les détails constants.',

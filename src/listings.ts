@@ -190,6 +190,22 @@ function ternarySearch(values: number[], target: number): number {
   return a; // @done
 }`,
   },
+  shell: {
+    fn: 'shellSort',
+    args: [[5, 2, 9, 1, 7, 3]],
+    expected: [1, 2, 3, 5, 7, 9],
+    source: `function shellSort(a: number[]): number[] {
+  // Insertion sort on values gap apart; the gap is halved until it is 1.
+  for (let gap = Math.floor(a.length / 2); gap > 0; gap = Math.floor(gap / 2)) {
+    for (let i = gap; i < a.length; i++) {
+      for (let j = i; j >= gap && a[j] < a[j - gap]; j -= gap) { // @compare
+        [a[j - gap], a[j]] = [a[j], a[j - gap]]; // @swap
+      }
+    }
+  }
+  return a; // @done
+}`,
+  },
   selection: {
     fn: 'selectionSort',
     args: [[5, 2, 9, 1]],

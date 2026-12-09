@@ -130,6 +130,18 @@ export function insertionSort(input: readonly number[]): Trace {
   return sortTrace(r);
 }
 
+/** Shell sort: insertion sort on values gap apart, the gap halved from n/2 down to 1 (Shell's original gaps). */
+export function shellSort(input: readonly number[]): Trace {
+  const r = new Recorder(input);
+  const n = r.a.length;
+  for (let gap = Math.floor(n / 2); gap > 0; gap = Math.floor(gap / 2)) {
+    for (let i = gap; i < n; i++) {
+      for (let j = i; j >= gap && r.less(j, j - gap); j -= gap) r.swap(j - gap, j);
+    }
+  }
+  return sortTrace(r);
+}
+
 export function selectionSort(input: readonly number[]): Trace {
   const r = new Recorder(input);
   const n = r.a.length;
@@ -259,6 +271,7 @@ export function binarySearch(values: readonly number[], target: number): Trace {
 export const SORTS = {
   bubble: bubbleSort,
   insertion: insertionSort,
+  shell: shellSort,
   selection: selectionSort,
   merge: mergeSort,
   quick: quickSort,
