@@ -422,12 +422,17 @@ for (const id of Object.keys(STRUCTURES) as (keyof typeof STRUCTURES)[]) {
 for (const id of Object.keys(NETWORK_ALGOS) as (keyof typeof NETWORK_ALGOS)[]) {
   test(`listing ${id} gives the result of the traced ${id}`, () => {
     const run = load(id);
-    const { directed, run: traced } = NETWORK_ALGOS[id];
+    const which = NETWORK_ALGOS[id];
     for (let seed = 1; seed <= 40; seed++) {
-      const net = makeNet(seed, directed);
-      const trace = traced(net);
+      const net = makeNet(seed, which.directed, 'signed' in which && which.signed);
+      const trace = which.run(net);
       const last = trace.steps.at(-1);
-      const expected = id === 'topo' ? last?.order : last?.order.map((k) => net.edges[k]);
+      const expected =
+        id === 'topo'
+          ? last?.order
+          : id === 'bellman'
+            ? last?.labels.map((l) => (l === '∞' ? Infinity : Number(l)))
+            : last?.order.map((k) => net.edges[k]);
       assert.deepEqual(
         run(
           net.pos.length,

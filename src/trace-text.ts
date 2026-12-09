@@ -169,6 +169,13 @@ const EN = {
   tr_pr_first: '{v} starts the tree',
   tr_pr_take: 'Add {v} through {u}–{v} ({w}), the cheapest edge leaving the tree. Total {t}',
   tr_pr_update: '{u}–{x} ({w}) is now the cheapest known way to reach {x}',
+  tr_bf_start: 'Only {s} has a known cost (0). Pass over every edge, again and again, until nothing gets cheaper',
+  tr_bf_round: 'Pass {r}: look at every edge in turn',
+  tr_bf_unreached: '{u} → {v} ({w}): {u} is not reached yet, so this edge cannot help',
+  tr_bf_same: '{u} → {v} ({w}): {d} + {w} = {x}, no cheaper than {v}’s current {y}',
+  tr_bf_relax: '{u} → {v} ({w}): {d} + {w} = {x} beats {y}, so {v} now costs {x}',
+  tr_bf_done: 'Pass {r} changed nothing: the costs are final. {k} other nodes are reachable from A',
+  tr_bf_cycle: 'Costs still dropped after every pass: a loop of negative total makes paths endlessly cheaper',
   tr_mst_done: 'Minimum spanning tree: {k} edges, total weight {t}',
 } as const;
 
@@ -343,6 +350,14 @@ const FR: Record<TraceKey, string> = {
   tr_pr_first: '{v} commence l’arbre',
   tr_pr_take: 'On ajoute {v} par {u}–{v} ({w}), l’arête la moins chère qui sort de l’arbre. Total {t}',
   tr_pr_update: '{u}–{x} ({w}) est maintenant le moyen connu le moins cher d’atteindre {x}',
+  tr_bf_start:
+    'Seul {s} a un coût connu (0). On parcourt toutes les arêtes, encore et encore, jusqu’à ce que plus rien ne baisse',
+  tr_bf_round: 'Passe {r} : on regarde chaque arête à son tour',
+  tr_bf_unreached: '{u} → {v} ({w}) : {u} n’est pas encore atteint, cette arête ne peut pas aider',
+  tr_bf_same: '{u} → {v} ({w}) : {d} + {w} = {x}, pas moins cher que le coût actuel de {v} ({y})',
+  tr_bf_relax: '{u} → {v} ({w}) : {d} + {w} = {x} bat {y}, donc {v} coûte maintenant {x}',
+  tr_bf_done: 'La passe {r} n’a rien changé : les coûts sont définitifs. {k} autres nœuds sont atteignables depuis A',
+  tr_bf_cycle: 'Les coûts baissent encore après chaque passe : une boucle de total négatif rend les chemins toujours moins chers',
   tr_mst_done: 'Arbre couvrant minimal : {k} arêtes, poids total {t}',
 };
 
