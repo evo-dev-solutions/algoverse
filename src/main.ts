@@ -764,11 +764,12 @@ function drawTimeline(
   const row = Math.max(14, Math.min(34, (h - top - axis) / Math.max(1, n)));
   const x = (hour: number): number => left + (hour / DAY) * (w - left - right);
   const bottom = top + row * n;
-  // Hour marks every 3 hours, with faint lines up through the rows.
+  // Hour marks every 3 hours (6 on a narrow stage), with faint lines up through the rows.
   ctx.font = `500 11px ${c.mono}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  for (let hour = 0; hour <= DAY; hour += 3) {
+  const every = w < 480 ? 6 : 3;
+  for (let hour = 0; hour <= DAY; hour += every) {
     ctx.strokeStyle = c.line;
     ctx.lineWidth = 1;
     ctx.globalAlpha = 0.5;
