@@ -8,7 +8,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     tagline: 'See how algorithms and data structures really work, one recorded step at a time.',
     notice: 'Pick an algorithm, press play or step through it. Every step is recorded, so you can go back as well.',
     langSwitch: 'FR',
-    langLabel: 'Language',
+    // The name starts with the visible text, so speech users can say what they see.
+    langLabel: 'FR: read in French',
     skip: 'Skip to content',
     algorithm: 'Algorithm',
     g_sort: 'Sorting',
@@ -141,7 +142,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     notice:
       'Choisis un algorithme, lance-le ou avance pas à pas. Chaque étape est enregistrée, tu peux donc aussi revenir en arrière.',
     langSwitch: 'EN',
-    langLabel: 'Langue',
+    langLabel: 'EN : lire en anglais',
     skip: 'Aller au contenu',
     algorithm: 'Algorithme',
     g_sort: 'Tri',
