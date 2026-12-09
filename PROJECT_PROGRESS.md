@@ -38,7 +38,8 @@
 
 - PR #1 (`feat/curriculum-expansion`) fusionnée dans `main` le 2026-12-06 à 21:31 (commit de fusion `ccffe90`).
 - PR #2 (`feat/design-pass`) fusionnée dans `main` le 2026-12-06 à 21:45 (commit de fusion `137756f`).
-- Branche en cours : `feat/dp-chapter` (PR #3) : programmation dynamique, retour arrière, chaînes, graphes dessinés.
+- PR #3 (`feat/dp-chapter`) fusionnée dans `main` le 2026-12-09 à 16:38 (commit de fusion `f42826f`) : programmation dynamique, N reines, KMP, graphes dessinés, carte de code des 33 sujets. Publication sur GitHub Pages juste après.
+- Branche en cours : `feat/learning-next` (PR suivante).
 
 | Commit    | Message                                                                      |
 | --------- | ---------------------------------------------------------------------------- |
