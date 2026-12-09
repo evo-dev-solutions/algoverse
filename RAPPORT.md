@@ -62,3 +62,10 @@ Voir `DECISIONS.md` (D1 à D8). Nouveau :
 - **Tests** : 163 unitaires et 22 end-to-end passent.
 - **En attente de décision** : la suppression du site Netlify `evo-dev-solutions`. On ne peut pas supprimer seulement `/algoverse/` : il faut supprimer le site entier, studio compris. `regex-for-humans-rosetta` et `blob-physarum` ne sont pas encore sur GitHub Pages.
 - **Honnêteté sur le temps** : environ 3 h 30 de travail effectif en tout ; le minimum de 12 h du GOAL n'est pas atteint.
+
+## 2026-12-09 (suite) — AVL, trie, Bellman-Ford, fusion de la PR #4
+
+- **Nouveaux sujets** : arbre AVL (rotations simples et doubles), trie (mots et préfixes), Bellman-Ford (poids négatifs, passes jusqu’à stabilité). 36 sujets, chacun avec son code testé contre l’animation.
+- **Dessin** : les poids s’affichent maintenant sur les graphes orientés quand ils comptent.
+- **Fusion** : PR #4 fusionnée dans `main` à 17:03 (CI verte), branche `feat/learning-more` ouverte, GitHub Pages republié et vérifié en ligne.
+- **En attente de ta réponse** : supprimer le site Netlify `evo-dev-solutions` (studio + `/algoverse/`) est irréversible et efface aussi le studio ; rien n’a été supprimé.
