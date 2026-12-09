@@ -807,6 +807,89 @@ class BinarySearchTree {
   }
 }`,
   },
+  avl: {
+    fn: 'AvlTree',
+    args: [],
+    calls: {
+      name: 'tree',
+      steps: [
+        ['insert', 1],
+        ['insert', 2],
+        ['insert', 3],
+        ['has', 2],
+        ['has', 5],
+      ],
+    },
+    expected: [true, true, true, true, false],
+    source: `type AvlNode = { value: number; left: AvlNode | null; right: AvlNode | null; height: number };
+
+const height = (n: AvlNode | null): number => (n ? n.height : 0);
+
+/** A search tree that stays balanced: at every node, the two sides differ in height by at most one. */
+class AvlTree {
+  private root: AvlNode | null = null;
+
+  insert(v: number): boolean {
+    let added = false;
+    // Go down to an empty place, then rebalance every node on the way back up.
+    const place = (n: AvlNode | null): AvlNode => {
+      if (!n) {
+        added = true;
+        return { value: v, left: null, right: null, height: 1 }; // a new leaf @tr_avl_root @tr_avl_left @tr_avl_right
+      }
+      if (v === n.value) return n; // equal: already in the tree @tr_avl_compare @tr_avl_dup
+      if (v < n.value) n.left = place(n.left);
+      else n.right = place(n.right);
+      return added ? this.rebalance(n) : n;
+    };
+    this.root = place(this.root);
+    return added;
+  }
+
+  private rebalance(n: AvlNode): AvlNode {
+    n.height = 1 + Math.max(height(n.left), height(n.right));
+    const balance = height(n.left) - height(n.right); // @tr_avl_check
+    if (balance > 1) {
+      // Left-right case: the left child leans right, so straighten it first.
+      if (height(n.left!.left) < height(n.left!.right)) n.left = this.rotateLeft(n.left!); // @leftRight
+      return this.rotateRight(n); // @tr_avl_rotr
+    }
+    if (balance < -1) {
+      if (height(n.right!.right) < height(n.right!.left)) n.right = this.rotateRight(n.right!); // @rightLeft
+      return this.rotateLeft(n); // @tr_avl_rotl
+    }
+    return n;
+  }
+
+  /** The left child y rises and x becomes its right child; y's old right subtree moves under x. */
+  private rotateRight(x: AvlNode): AvlNode {
+    const y = x.left!;
+    x.left = y.right;
+    y.right = x;
+    x.height = 1 + Math.max(height(x.left), height(x.right));
+    y.height = 1 + Math.max(height(y.left), height(y.right));
+    return y;
+  }
+
+  private rotateLeft(x: AvlNode): AvlNode {
+    const y = x.right!;
+    x.right = y.left;
+    y.left = x;
+    x.height = 1 + Math.max(height(x.left), height(x.right));
+    y.height = 1 + Math.max(height(y.left), height(y.right));
+    return y;
+  }
+
+  has(v: number): boolean {
+    let cur = this.root;
+    while (cur) {
+      if (v === cur.value) return true; // @hasCompare @tr_avl_found
+      cur = v < cur.value ? cur.left : cur.right; // smaller: go left; larger: go right
+    }
+    return false; // @tr_avl_miss
+  }
+}`,
+  },
   lcs: {
     fn: 'lcs',
     args: ['KITTEN', 'SITTING'],

@@ -28,7 +28,8 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Tables de hachage (adressage ouvert, sondage linéaire, pierres tombales) | Intermédiaire | Visualized (lot 10 : traces, tests, dessinée, e2e tested)          |
 | Ensembles, dictionnaires                                                 | Fondamental   | Not started                                                        |
 | Arbres binaires de recherche (ABR)                                       | Intermédiaire | Visualized (lot 11 : traces, tests, dessinée en arbre, e2e tested) |
-| Arbres AVL, rouge-noir                                                   | Intermédiaire | Not started                                                        |
+| Arbre AVL                                                                | Avancé        | Visualized, Tested, Documented (`src/avl.ts`, code testé)          |
+| Arbre rouge-noir                                                         | Intermédiaire | Not started                                                        |
 | Tries, B-arbres, B+ arbres                                               | Avancé        | Not started                                                        |
 | Union-Find                                                               | Avancé        | Implemented, Tested (dans Kruskal, avec compression des chemins)   |
 | Arbres de segments, Fenwick                                              | Avancé        | Not started                                                        |

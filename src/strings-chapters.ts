@@ -96,6 +96,13 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_n_ready: 'Ready or candidate',
     legend_n_kept: 'Kept or done',
     legend_n_dropped: 'Left out',
+    alg_avl: 'AVL tree',
+    d_avl:
+      'A binary search tree that keeps itself balanced. After each insert, the nodes on the way back up update their height; when one side of a node is two levels taller than the other, one or two rotations lift the middle value up. The keys here arrive in rising order, which would turn a plain search tree into a list.',
+    use_avl: 'You need search, insert and delete in O(log n) even when keys arrive in order, and lookups outnumber changes.',
+    avoid_avl:
+      'Changes are very frequent: red-black trees rotate less. Or you never need the keys in order: a hash table is simpler and faster.',
+    note_avl: 'The height stays below about 1.44 log₂ n, so every path from the root is short.',
     codeTitle: 'The code',
     codeNote:
       'Plain TypeScript, the same algorithm as the animation. The lit line is the one doing the step shown above; the tests run this code and check it agrees with the animation.',
@@ -207,6 +214,14 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_n_ready: 'Prêt ou candidat',
     legend_n_kept: 'Gardé ou terminé',
     legend_n_dropped: 'Écarté',
+    alg_avl: 'Arbre AVL',
+    d_avl:
+      'Un arbre binaire de recherche qui reste équilibré. Après chaque insertion, les nœuds du chemin de retour mettent à jour leur hauteur ; quand un côté dépasse l’autre de deux niveaux, une ou deux rotations font remonter la valeur du milieu. Ici les clés arrivent dans l’ordre croissant, ce qui ferait d’un arbre de recherche simple une liste.',
+    use_avl:
+      'Il te faut recherche, insertion et suppression en O(log n) même quand les clés arrivent triées, avec plus de lectures que de modifications.',
+    avoid_avl:
+      'Les modifications sont très fréquentes : un arbre rouge-noir fait moins de rotations. Ou l’ordre des clés ne sert jamais : une table de hachage est plus simple et plus rapide.',
+    note_avl: 'La hauteur reste sous environ 1,44 log₂ n : tout chemin depuis la racine est court.',
     codeTitle: 'Le code',
     codeNote:
       "Du TypeScript simple, le même algorithme que l'animation. La ligne éclairée est celle qui fait l'étape affichée au-dessus ; les tests exécutent ce code et vérifient qu'il suit l'animation.",
