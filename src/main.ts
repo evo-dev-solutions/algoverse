@@ -25,12 +25,26 @@ import {
   type DpTrace,
 } from './dp';
 import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } from './backtracking';
-import { DAY, GREEDY_ALGOS, actName, makeActivities, type GreedyId, type GreedyStep, type GreedyTrace } from './greedy';
+import {
+  DAY,
+  GREEDY_ALGOS,
+  HUFF_TEXTS,
+  MAX_HUFF_TEXT,
+  actName,
+  huffman,
+  makeActivities,
+  type GreedyId,
+  type GreedyStep,
+  type GreedyTrace,
+  type HuffNode,
+  type HuffStep,
+  type HuffTrace,
+} from './greedy';
 import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } from './text-search';
 import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
 import { copyListing, lightStep, showListing, type Lightable } from './code-panel';
 
-type Kind = Category | 'network';
+type Kind = Category | 'network' | 'forest';
 
 /** Which kind of picture each topic draws, straight from the catalog. */
 const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.view ?? tp.category]));
@@ -68,6 +82,8 @@ let dpTrace: DpTrace = lcs(wordA, wordB);
 let queensN = 4;
 let queensTrace: QueensTrace = queens(queensN);
 let greedyTrace: GreedyTrace = GREEDY_ALGOS.activity(makeActivities(seed));
+let huffText = HUFF_TEXTS[0] ?? 'ABRACADABRA';
+let huffTrace: HuffTrace = huffman(huffText);
 let [kmpText, kmpPattern] = KMP_PAIRS[0] ?? ['ABABDABACDABABCABAB', 'ABABCABAB'];
 let kmpTrace: KmpTrace = kmp(kmpText, kmpPattern);
 let netTrace: NetTrace = NETWORK_ALGOS.kruskal.run(makeNet(seed, false));
@@ -90,6 +106,7 @@ const totalSteps = (): number => {
   if (kind() === 'dp') return dpTrace.steps.length;
   if (kind() === 'backtrack') return queensTrace.steps.length;
   if (kind() === 'greedy') return greedyTrace.steps.length;
+  if (kind() === 'forest') return huffTrace.steps.length;
   if (kind() === 'string') return kmpTrace.steps.length;
   if (kind() === 'network') return netTrace.steps.length;
   return arrayTrace.steps.length;
@@ -645,6 +662,91 @@ function crown(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, c
  * Draws one step of the N-Queens search: the board, the queens placed so far, the square being tried and, on a
  * conflict, a line from the queen that attacks it. A queen just taken back stays as a faint outline for one step.
  */
+/** Huffman's waiting trees side by side, each as wide as its letters, with 0 and 1 on the branches. */
+function drawForest(ctx: CanvasRenderingContext2D, w: number, h: number, step: HuffStep, c: ReturnType<typeof colors>): void {
+  const leaves = (n: HuffNode | null): number => (!n ? 0 : n.ch !== null ? 1 : leaves(n.left) + leaves(n.right));
+  const depth = (n: HuffNode | null): number => (!n ? 0 : 1 + Math.max(depth(n.left), depth(n.right)));
+  const total = step.forest.reduce((s, n) => s + leaves(n), 0);
+  const levels = Math.max(1, ...step.forest.map(depth));
+  const pad = 22;
+  const codeRow = step.codes ? 20 : 0;
+  const slot = (w - pad * 2) / Math.max(1, total);
+  const gap = Math.min(64, (h - pad * 2 - codeRow - 18) / Math.max(1, levels - 1 || 1));
+  const r = Math.max(10, Math.min(19, slot * 0.36, gap * 0.36));
+  const focus = new Set(step.focus);
+  const made = step.action === 'merge' || step.action === 'codes';
+  type Placed = { n: HuffNode; x: number; y: number };
+  const placed: Placed[] = [];
+  const links: [Placed, Placed, string][] = [];
+  let leaf = 0;
+  const place = (n: HuffNode, d: number): Placed => {
+    let p: Placed;
+    if (n.ch !== null) {
+      p = { n, x: pad + slot * (leaf + 0.5), y: pad + d * gap };
+      leaf++;
+    } else {
+      const kids: [Placed, string][] = [];
+      if (n.left) kids.push([place(n.left, d + 1), '0']);
+      if (n.right) kids.push([place(n.right, d + 1), '1']);
+      const xs = kids.map(([k]) => k.x);
+      p = { n, x: (Math.min(...xs) + Math.max(...xs)) / 2, y: pad + d * gap };
+      for (const [k, bit] of kids) links.push([p, k, bit]);
+    }
+    placed.push(p);
+    return p;
+  };
+  // Trees grow down from a shared top line, so the newest tree, at the end, is as easy to find as the others.
+  for (const tree of step.forest) place(tree, 0);
+  ctx.lineWidth = 2;
+  ctx.font = `600 11px ${c.mono}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const [a, b, bit] of links) {
+    ctx.strokeStyle = c.line;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    const mx = (a.x + b.x) / 2 + (bit === '0' ? -7 : 7);
+    ctx.fillStyle = c.muted;
+    ctx.fillText(bit, mx, (a.y + b.y) / 2 - 4);
+  }
+  for (const p of placed) {
+    const on = focus.has(p.n.id);
+    const ring = on ? (made ? c.ok : c.accent) : c.line;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = c.card;
+    ctx.fill();
+    if (on) {
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = ring;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.lineWidth = on ? 3 : 1.5;
+    ctx.strokeStyle = ring;
+    ctx.stroke();
+    ctx.fillStyle = c.fg;
+    if (p.n.ch !== null) {
+      ctx.font = `700 ${Math.round(r * 0.85)}px ${c.font}`;
+      ctx.fillText(p.n.ch, p.x, p.y + 1);
+      ctx.font = `600 10px ${c.mono}`;
+      ctx.fillStyle = c.muted;
+      ctx.fillText(String(p.n.w), p.x + r * 0.9, p.y - r * 0.95);
+      const code = step.codes?.[p.n.ch];
+      if (code) {
+        ctx.font = `700 11px ${c.mono}`;
+        ctx.fillStyle = c.ok;
+        ctx.fillText(code, p.x, p.y + r + 12);
+      }
+    } else {
+      ctx.font = `700 ${Math.round(r * 0.75)}px ${c.mono}`;
+      ctx.fillText(String(p.n.w), p.x, p.y + 1);
+    }
+  }
+}
+
 /** Activities as bars on a day's timeline, one row each, with a line where the room is free again. */
 function drawTimeline(
   ctx: CanvasRenderingContext2D,
@@ -1099,6 +1201,11 @@ function renderMeasures(): void {
     const step = kmpTrace.steps[index];
     add(t('m_compare'), String(step?.comparisons ?? 0));
     add(t('m_matches'), String(step?.found.length ?? 0));
+  } else if (kind() === 'forest') {
+    const step = huffTrace.steps[index];
+    add(t('m_trees'), String(step?.forest.length ?? 0));
+    const done = step?.action === 'done' ? step.say.vars['bits'] : undefined;
+    add(t('m_bits'), done === undefined ? '–' : String(done));
   } else if (kind() === 'greedy') {
     const step = greedyTrace.steps[index];
     add(t('m_chosen'), String(step?.kept.length ?? 0));
@@ -1169,6 +1276,9 @@ function render(): void {
     } else if (kind() === 'dp') {
       const step = dpTrace.steps[index];
       if (step) drawTable(ctx, w, h, step, dpTrace, c);
+    } else if (kind() === 'forest') {
+      const step = huffTrace.steps[index];
+      if (step) drawForest(ctx, w, h, step, c);
     } else if (kind() === 'greedy') {
       const step = greedyTrace.steps[index];
       if (step) drawTimeline(ctx, w, h, step, greedyTrace, c);
@@ -1219,6 +1329,8 @@ function currentStep(): Lightable | undefined {
       return queensTrace.steps[index];
     case 'greedy':
       return greedyTrace.steps[index];
+    case 'forest':
+      return huffTrace.steps[index];
     case 'string':
       return kmpTrace.steps[index];
     case 'network':
@@ -1235,6 +1347,7 @@ function captionText(): string {
     dp: () => dpTrace.steps[index]?.say,
     backtrack: () => queensTrace.steps[index]?.say,
     greedy: () => greedyTrace.steps[index]?.say,
+    forest: () => huffTrace.steps[index]?.say,
     string: () => kmpTrace.steps[index]?.say,
     network: () => netTrace.steps[index]?.say,
   };
@@ -1269,6 +1382,8 @@ function build(): void {
     arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(sorted, target);
   } else if (kind() === 'structure') {
     demoSteps = runDemo(algo as DemoKind, values, target);
+  } else if (kind() === 'forest') {
+    huffTrace = huffman(huffText);
   } else if (kind() === 'greedy') {
     greedyTrace = (GREEDY_ALGOS[algo as GreedyId] ?? GREEDY_ALGOS.activity)(makeActivities(seed));
   } else if (kind() === 'backtrack') {
@@ -1513,7 +1628,7 @@ function onKey(ev: KeyboardEvent): void {
 }
 
 function syncControls(): void {
-  const noSize = kind() === 'graph' || kind() === 'dp' || kind() === 'network' || kind() === 'greedy';
+  const noSize = kind() === 'graph' || kind() === 'dp' || kind() === 'network' || kind() === 'greedy' || kind() === 'forest';
   const board = kind() === 'backtrack';
   $input('size').disabled = noSize;
   $('size-field').hidden = noSize;
@@ -1523,14 +1638,21 @@ function syncControls(): void {
   $('size-label').textContent = t(board ? 'boardSize' : 'size');
   // The two text fields hold two words for the string tables, or a text and a pattern for KMP.
   const text = algo === 'kmp';
+  const huff = algo === 'huffman';
   const words = algo === 'lcs' || algo === 'edit' || text;
   const fields = [
-    ['word-a', text ? kmpText : wordA, text ? 'textLabel' : 'wordA', text ? MAX_TEXT : MAX_WORD],
-    ['word-b', text ? kmpPattern : wordB, text ? 'patternLabel' : 'wordB', text ? MAX_PATTERN : MAX_WORD],
+    [
+      'word-a',
+      huff ? huffText : text ? kmpText : wordA,
+      huff || text ? 'textLabel' : 'wordA',
+      huff ? MAX_HUFF_TEXT : text ? MAX_TEXT : MAX_WORD,
+      words || huff,
+    ],
+    ['word-b', text ? kmpPattern : wordB, text ? 'patternLabel' : 'wordB', text ? MAX_PATTERN : MAX_WORD, words],
   ] as const;
-  for (const [field, value, name, max] of fields) {
-    $(`${field}-field`).hidden = !words;
-    $input(field).disabled = !words;
+  for (const [field, value, name, max, shown] of fields) {
+    $(`${field}-field`).hidden = !shown;
+    $input(field).disabled = !shown;
     $input(field).value = value;
     $input(field).maxLength = max;
     $(`${field}-label`).textContent = t(name);
@@ -1547,6 +1669,7 @@ function newData(): void {
   seed++;
   [wordA, wordB] = WORD_PAIRS[(seed - 1) % WORD_PAIRS.length] ?? [wordA, wordB];
   [kmpText, kmpPattern] = KMP_PAIRS[(seed - 1) % KMP_PAIRS.length] ?? [kmpText, kmpPattern];
+  huffText = HUFF_TEXTS[(seed - 1) % HUFF_TEXTS.length] ?? huffText;
   values = randomArray(size, seed);
   grid = makeGrid(GRID_W, GRID_H, seed);
   target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? values[0] ?? 1;
@@ -1697,6 +1820,13 @@ function boot(): void {
   for (const field of ['word-a', 'word-b'] as const) {
     const input = $input(field);
     input.addEventListener('input', () => {
+      if (algo === 'huffman') {
+        const value = cleanWord(input.value, MAX_HUFF_TEXT);
+        if (!value) return;
+        huffText = value;
+        build();
+        return;
+      }
       if (algo === 'kmp') {
         const value = cleanWord(input.value, field === 'word-a' ? MAX_TEXT : MAX_PATTERN);
         if (!value) return;
@@ -1712,7 +1842,8 @@ function boot(): void {
       build();
     });
     input.addEventListener('change', () => {
-      if (algo === 'kmp') input.value = field === 'word-a' ? kmpText : kmpPattern;
+      if (algo === 'huffman') input.value = huffText;
+      else if (algo === 'kmp') input.value = field === 'word-a' ? kmpText : kmpPattern;
       else input.value = field === 'word-a' ? wordA : wordB;
     });
   }

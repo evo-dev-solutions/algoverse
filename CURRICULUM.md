@@ -55,15 +55,16 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## E. Graphes
 
-| Algorithme                                                           | Niveau        | Statut                                               |
-| -------------------------------------------------------------------- | ------------- | ---------------------------------------------------- |
-| Parcours en largeur, en profondeur                                   | Fondamental   | Visualized (héritage 1.0.0, sur grille)              |
-| Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille)              |
-| Bellman-Ford, Floyd-Warshall, A\*                                    | Intermédiaire | Not started                                          |
-| Tri topologique, Kruskal, Prim                                       | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find) |
-| Sélection d’activités (glouton)                                      | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)  |
-| Bellman-Ford (poids négatifs)                                        | Avancé        | Visualized, Tested (contre Floyd-Warshall)           |
-| Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                                          |
+| Algorithme                                                           | Niveau        | Statut                                                |
+| -------------------------------------------------------------------- | ------------- | ----------------------------------------------------- |
+| Parcours en largeur, en profondeur                                   | Fondamental   | Visualized (héritage 1.0.0, sur grille)               |
+| Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille)               |
+| Bellman-Ford, Floyd-Warshall, A\*                                    | Intermédiaire | Not started                                           |
+| Tri topologique, Kruskal, Prim                                       | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find)  |
+| Codage de Huffman (glouton)                                          | Avancé        | Visualized, Tested (codes sans préfixe, coût minimal) |
+| Sélection d’activités (glouton)                                      | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)   |
+| Bellman-Ford (poids négatifs)                                        | Avancé        | Visualized, Tested (contre Floyd-Warshall)            |
+| Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                                           |
 
 ## F. Programmation dynamique
 

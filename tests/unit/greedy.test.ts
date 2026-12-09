@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY, activitySelection, makeActivities, type Activity } from '../../src/greedy';
+import { DAY, activitySelection, huffman, makeActivities, type Activity } from '../../src/greedy';
 import { TRACE_STRINGS, format } from '../../src/trace-text';
 
 const overlaps = (a: Activity, b: Activity): boolean => a.start < b.end && b.start < a.end;
@@ -56,5 +56,67 @@ test('each look is followed by its keep or skip, and the drawing agrees with the
       assert.equal(format(TRACE_STRINGS.en[s.say.key], s.say.vars), s.message);
       assert.doesNotMatch(format(TRACE_STRINGS.fr[s.say.key], s.say.vars), /\{\w+\}/);
     });
+  }
+});
+
+/** The fewest bits any prefix code can use, by Huffman's two-queue method: a different program from the one tested. */
+function twoQueueCost(text: string): number {
+  const counts = [...new Map([...text].map((c) => [c, [...text].filter((x) => x === c).length])).values()];
+  if (counts.length < 2) return text.length;
+  const leaves = counts.sort((a, b) => a - b);
+  const merged: number[] = [];
+  let cost = 0;
+  const take = (): number => {
+    if (merged.length === 0 || (leaves.length > 0 && (leaves[0] ?? 0) <= (merged[0] ?? 0))) return leaves.shift() ?? 0;
+    return merged.shift() ?? 0;
+  };
+  while (leaves.length + merged.length > 1) {
+    const s = take() + take();
+    cost += s;
+    merged.push(s);
+  }
+  return cost;
+}
+
+test('Huffman codes are prefix-free, fill a full tree, and use the fewest bits possible', () => {
+  const letters = 'ABCDEFGH';
+  for (let seed = 1; seed <= 150; seed++) {
+    const text = Array.from({ length: 3 + (seed % 22) }, (_, i) => letters[(seed * 13 + i * i * 5 + i) % (1 + (seed % 8))]).join(
+      '',
+    );
+    const trace = huffman(text);
+    const codes = trace.steps.at(-1)?.codes;
+    assert.ok(codes, text);
+    const list = Object.values(codes);
+    assert.deepEqual(Object.keys(codes).sort(), [...new Set(text)].sort(), `${text}: one code per letter`);
+    for (const a of list) for (const b of list) if (a !== b) assert.ok(!b.startsWith(a), `${text}: ${a} starts ${b}`);
+    if (list.length > 1) {
+      assert.equal(
+        list.reduce((s, code) => s + 2 ** -code.length, 0),
+        1,
+        `${text}: the tree is full`,
+      );
+    }
+    const bits = [...text].reduce((s, c) => s + (codes[c]?.length ?? 0), 0);
+    assert.equal(bits, twoQueueCost(text), `${text}: fewest bits`);
+    const done = trace.steps.at(-1);
+    assert.equal(done?.say.vars['bits'], bits);
+    assert.ok(bits <= Number(done?.say.vars['fixed']), `${text}: never worse than equal-length codes`);
+  }
+});
+
+test('each Huffman pick names the two lightest trees, and the merge that follows joins exactly them', () => {
+  const { steps } = huffman('ABRACADABRA');
+  for (const [k, s] of steps.entries()) {
+    if (s.action !== 'pick') continue;
+    const weights = s.forest.map((n) => n.w).sort((a, b) => a - b);
+    assert.equal(Number(s.say.vars['x']) + Number(s.say.vars['y']), (weights[0] ?? 0) + (weights[1] ?? 0));
+    const next = steps[k + 1];
+    assert.equal(next?.action, 'merge');
+    assert.equal(next?.forest.length, s.forest.length - 1);
+  }
+  for (const s of steps) {
+    assert.equal(format(TRACE_STRINGS.en[s.say.key], s.say.vars), s.message);
+    assert.doesNotMatch(format(TRACE_STRINGS.fr[s.say.key], s.say.vars), /\{\w+\}/);
   }
 });

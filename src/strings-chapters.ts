@@ -43,6 +43,19 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Activities have different values, or several rooms are available: the earliest-finish rule no longer gives the best answer (weighted intervals need dynamic programming).',
     note_activity:
       'Sorting costs O(n log n); the pass after it is O(n). Why it is safe: some best answer starts with the activity that ends first, since swapping it in for that answer’s first activity frees the room no later.',
+    alg_huffman: 'Huffman coding',
+    d_huffman:
+      'Give each letter a code of 0s and 1s, short for frequent letters, so the text takes as few bits as possible. Every letter starts as a tree weighted by its count; the two lightest trees are joined again and again until one is left. A letter’s code is its path from the top. Type your own text.',
+    use_huffman:
+      'Compression where letters (or bytes) are far from equally common: it is inside ZIP, gzip, PNG and JPEG. No code is the start of another, so the bits decode without separators.',
+    avoid_huffman:
+      'Every letter is about as common as the others: equal-length codes do as well. When the counts change along the text, adaptive or arithmetic coding does better.',
+    note_huffman:
+      'n is the text length and k the number of different letters. A heap makes each pick O(log k); this page re-sorts the waiting trees before each pick, which is simpler to follow. Why the greedy choice is safe: in some best tree, the two rarest letters are siblings at the bottom.',
+    m_trees: 'Trees left',
+    m_bits: 'Bits',
+    legend_hf_pick: 'Two lightest trees',
+    legend_hf_made: 'New node',
     m_chosen: 'Kept',
     m_free: 'Room free from',
     legend_as_free: 'Room free from',
@@ -185,6 +198,19 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Les activités n’ont pas la même valeur, ou il y a plusieurs salles : la règle « la première qui finit » ne donne plus la meilleure réponse (les intervalles pondérés demandent la programmation dynamique).',
     note_activity:
       'Le tri coûte O(n log n), le passage qui suit O(n). Pourquoi c’est sûr : une meilleure réponse commence par l’activité qui finit en premier, car la mettre à la place de la première activité de cette réponse libère la salle au plus tard au même moment.',
+    alg_huffman: 'Codage de Huffman',
+    d_huffman:
+      'Donner à chaque lettre un code de 0 et de 1, court pour les lettres fréquentes, pour que le texte prenne le moins de bits possible. Chaque lettre commence comme un arbre qui pèse son nombre d’apparitions ; on réunit encore et encore les deux arbres les plus légers jusqu’à n’en garder qu’un. Le code d’une lettre est son chemin depuis le haut. Tape ton propre texte.',
+    use_huffman:
+      'La compression quand les lettres (ou les octets) sont loin d’être aussi fréquentes : on la trouve dans ZIP, gzip, PNG et JPEG. Aucun code n’est le début d’un autre, donc les bits se décodent sans séparateur.',
+    avoid_huffman:
+      'Toutes les lettres sont à peu près aussi fréquentes : des codes de même longueur font aussi bien. Quand les fréquences changent le long du texte, le codage adaptatif ou arithmétique fait mieux.',
+    note_huffman:
+      'n est la longueur du texte et k le nombre de lettres différentes. Un tas rend chaque choix O(log k) ; cette page retrie les arbres en attente avant chaque choix, ce qui est plus simple à suivre. Pourquoi le choix glouton est sûr : dans un meilleur arbre, les deux lettres les plus rares sont sœurs tout en bas.',
+    m_trees: 'Arbres restants',
+    m_bits: 'Bits',
+    legend_hf_pick: 'Les deux arbres les plus légers',
+    legend_hf_made: 'Nouveau nœud',
     m_chosen: 'Gardées',
     m_free: 'Salle libre à',
     legend_as_free: 'Salle libre à partir de',

@@ -80,6 +80,99 @@ export function activitySelection(acts: readonly Activity[]): GreedyTrace {
   return { acts, steps };
 }
 
+/** A Huffman tree node as the drawing takes it. Leaves carry a letter; every node carries its count. */
+export interface HuffNode {
+  id: number;
+  w: number;
+  ch: string | null;
+  left: HuffNode | null;
+  right: HuffNode | null;
+}
+
+export type HuffAction = 'start' | 'pick' | 'merge' | 'codes' | 'done';
+
+export interface HuffStep {
+  /** The trees still waiting to be merged, in the order the algorithm keeps them. */
+  forest: readonly HuffNode[];
+  /** Ids of the two roots picked to merge, or of the new root, depending on the action. */
+  focus: readonly number[];
+  /** Each letter's code, once the tree is complete. */
+  codes: Readonly<Record<string, string>> | null;
+  action: HuffAction;
+  message: string;
+  say: Say;
+}
+
+export interface HuffTrace {
+  text: string;
+  steps: HuffStep[];
+}
+
+export const MAX_HUFF_TEXT = 24;
+
+/** Sample texts for new data: each repeats some letters far more than others. */
+export const HUFF_TEXTS: readonly string[] = ['ABRACADABRA', 'MISSISSIPPI', 'BANANABANDANA', 'TATATOTOTITUTU', 'EERIEEVENING'];
+
+const copyTree = (n: HuffNode): HuffNode => ({
+  ...n,
+  left: n.left ? copyTree(n.left) : null,
+  right: n.right ? copyTree(n.right) : null,
+});
+
+const label = (n: HuffNode): string => {
+  const letters: string[] = [];
+  const walk = (x: HuffNode | null): void => {
+    if (!x) return;
+    if (x.ch !== null) letters.push(x.ch);
+    walk(x.left);
+    walk(x.right);
+  };
+  walk(n);
+  return letters.join('');
+};
+
+/**
+ * Huffman coding: one tree per letter, weighted by its count; repeatedly merge the two lightest trees (ties go to
+ * the earlier tree, letters in order of first appearance and merged trees at the end), then read each letter's code
+ * on the path from the root: 0 for left, 1 for right. A text with one distinct letter gets the code 0.
+ */
+export function huffman(text: string): HuffTrace {
+  const steps: HuffStep[] = [];
+  const count = new Map<string, number>();
+  for (const c of text) count.set(c, (count.get(c) ?? 0) + 1);
+  let next = 0;
+  let forest: HuffNode[] = [...count].map(([ch, w]) => ({ id: next++, w, ch, left: null, right: null }));
+  let codes: Record<string, string> | null = null;
+  const push = (action: HuffAction, focus: number[], key: TraceKey, vars: Vars = {}): void => {
+    steps.push({ forest: forest.map(copyTree), focus, codes: codes ? { ...codes } : null, action, ...caption(key, vars) });
+  };
+  push('start', [], 'tr_hf_start', { n: text.length, k: forest.length });
+  while (forest.length > 1) {
+    forest = [...forest].sort((x, y) => x.w - y.w);
+    const [a, b] = forest as [HuffNode, HuffNode];
+    push('pick', [a.id, b.id], 'tr_hf_pick', { a: label(a), x: a.w, b: label(b), y: b.w });
+    const made: HuffNode = { id: next++, w: a.w + b.w, ch: null, left: a, right: b };
+    forest = [...forest.slice(2), made];
+    push('merge', [made.id], 'tr_hf_merge', { a: label(a), b: label(b), w: made.w });
+  }
+  const root = forest[0];
+  codes = {};
+  const walk = (n: HuffNode, path: string): void => {
+    if (n.ch !== null && codes) codes[n.ch] = path || '0';
+    if (n.left) walk(n.left, path + '0');
+    if (n.right) walk(n.right, path + '1');
+  };
+  if (root) walk(root, '');
+  const list = Object.entries(codes)
+    .map(([c, code]) => `${c} = ${code}`)
+    .join(', ');
+  push('codes', root ? [root.id] : [], 'tr_hf_codes', { list });
+  const bits = [...text].reduce((sum, c) => sum + (codes?.[c]?.length ?? 0), 0);
+  const fixed = text.length * Math.max(1, Math.ceil(Math.log2(count.size)));
+  push('done', [], 'tr_hf_done', { bits, fixed, n: text.length });
+  return { text, steps };
+}
+
 /** The topics this module draws, in learning order. */
 export const GREEDY_ALGOS = {
   activity: activitySelection,
