@@ -12,7 +12,7 @@
 
 ## Completed work
 
-- 36 sujets jouables pas à pas, en français et en anglais :
+- 37 sujets jouables pas à pas, en français et en anglais :
   - **Recherche** : linéaire, dichotomique, par saut, exponentielle, par interpolation, ternaire.
   - **Tri** : bulles, sélection, insertion, fusion, rapide, tas, comptage, radix, seau.
   - **Structures** : pile, file circulaire, liste chaînée, table de hachage (chaînage), table à adressage ouvert, file de priorité (tas min), arbre binaire de recherche, arbre AVL (rotations tracées), trie.
@@ -94,7 +94,7 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 
 ## Testing
 
-- Unitaires (`npm test`) : 176 / 176 passent, dont 21 sur le code affiché : chaque code est compilé et exécuté sur des entrées au hasard et comparé à la trace (résultat, comparaisons, échanges, lectures).
+- Unitaires (`npm test`) : 182 / 182 passent, dont 21 sur le code affiché : chaque code est compilé et exécuté sur des entrées au hasard et comparé à la trace (résultat, comparaisons, échanges, lectures).
 - End-to-end (`npm run test:e2e`) : 22 / 22 passent. Ils couvrent la carte de code (ligne éclairée qui suit les étapes), la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, le quiz, et chacun des 33 sujets joué jusqu'à sa dernière étape sans erreur console.
 - Typecheck, lint, build, `prettier --check` : passent.
 - Bugs corrigés dans ce lot : bouton Lecture resté sur « Pause » un temps après la dernière étape ; tiroir fermé encore atteignable au clavier.

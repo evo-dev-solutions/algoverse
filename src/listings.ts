@@ -1314,6 +1314,37 @@ function prim(n: number, edges: Edge[]): Edge[] {
   return tree; // @tr_mst_done
 }`,
   },
+  activity: {
+    fn: 'selectActivities',
+    args: [
+      [
+        { start: 1, end: 4 },
+        { start: 3, end: 5 },
+        { start: 0, end: 6 },
+        { start: 5, end: 7 },
+        { start: 8, end: 9 },
+      ],
+    ],
+    expected: [
+      { start: 1, end: 4 },
+      { start: 5, end: 7 },
+      { start: 8, end: 9 },
+    ],
+    source: `type Activity = { start: number; end: number };
+
+/** As many activities as possible with no two overlapping (greedy: earliest finish first). */
+function selectActivities(acts: Activity[]): Activity[] {
+  const byEnd = [...acts].sort((a, b) => a.end - b.end); // @tr_as_sort
+  const chosen: Activity[] = [];
+  let free = -Infinity; // when the last chosen activity ends
+  for (const a of byEnd) { // the next to finish @tr_as_look
+    if (a.start < free) continue; // overlaps the last one chosen @tr_as_skip
+    chosen.push(a); // @tr_as_keep
+    free = a.end;
+  }
+  return chosen; // @tr_as_done
+}`,
+  },
   bellman: {
     fn: 'bellmanFord',
     args: [

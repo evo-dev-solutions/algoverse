@@ -33,6 +33,19 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     wordB: 'Second word',
 
     g_backtrack: 'Backtracking',
+    g_greedy: 'Greedy algorithms',
+    alg_activity: 'Activity selection',
+    d_activity:
+      'Fit as many activities as possible into one room, with no two overlapping. Sort them by end time, then go down the list and keep each one that starts once the last kept one is over. The vertical line marks when the room is free again.',
+    use_activity:
+      'Booking one resource for as many requests as possible: a meeting room, a machine, a runway, a single CPU running whole jobs.',
+    avoid_activity:
+      'Activities have different values, or several rooms are available: the earliest-finish rule no longer gives the best answer (weighted intervals need dynamic programming).',
+    note_activity:
+      'Sorting costs O(n log n); the pass after it is O(n). Why it is safe: some best answer starts with the activity that ends first, since swapping it in for that answer’s first activity frees the room no later.',
+    m_chosen: 'Kept',
+    m_free: 'Room free from',
+    legend_as_free: 'Room free from',
     alg_queens: 'N-Queens',
     d_queens:
       'Place n queens on an n × n board so that none can attack another: no two in the same row, column or diagonal. Go row by row and put each queen in the first safe column. When a row has no safe column left, take back the queen above and move it further right.',
@@ -162,6 +175,19 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     wordB: 'Second mot',
 
     g_backtrack: 'Retour sur trace',
+    g_greedy: 'Algorithmes gloutons',
+    alg_activity: 'Sélection d’activités',
+    d_activity:
+      'Faire tenir le plus d’activités possible dans une salle, sans que deux se chevauchent. On les range par heure de fin, puis on parcourt la liste et on garde chacune qui commence une fois la dernière gardée terminée. Le trait vertical marque l’heure où la salle se libère.',
+    use_activity:
+      'Réserver une seule ressource pour le plus de demandes possible : une salle, une machine, une piste, un processeur qui exécute des tâches entières.',
+    avoid_activity:
+      'Les activités n’ont pas la même valeur, ou il y a plusieurs salles : la règle « la première qui finit » ne donne plus la meilleure réponse (les intervalles pondérés demandent la programmation dynamique).',
+    note_activity:
+      'Le tri coûte O(n log n), le passage qui suit O(n). Pourquoi c’est sûr : une meilleure réponse commence par l’activité qui finit en premier, car la mettre à la place de la première activité de cette réponse libère la salle au plus tard au même moment.',
+    m_chosen: 'Gardées',
+    m_free: 'Salle libre à',
+    legend_as_free: 'Salle libre à partir de',
     alg_queens: 'N reines',
     d_queens:
       'Placer n reines sur un échiquier n × n sans qu’aucune ne puisse en attaquer une autre : jamais deux sur la même ligne, colonne ou diagonale. On avance ligne par ligne et on pose chaque reine dans la première colonne sûre. Quand une ligne n’a plus de colonne sûre, on reprend la reine du dessus et on la décale à droite.',

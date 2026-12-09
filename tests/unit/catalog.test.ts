@@ -8,6 +8,7 @@ import { ADVANCED_SEARCHES } from '../../src/search-advanced';
 import { GRAPHS } from '../../src/graphs';
 import { DP_IDS } from '../../src/dp';
 import { NETWORK_ALGOS } from '../../src/network';
+import { GREEDY_ALGOS } from '../../src/greedy';
 
 const STRUCTURES = ['stack', 'queue', 'list', 'hash', 'pq', 'open', 'bst', 'avl', 'trie'];
 
@@ -20,6 +21,7 @@ test('the catalog lists exactly the implemented algorithms and structures, each 
   for (const id of DP_IDS) implemented.set(id, 'dp');
   implemented.set('queens', 'backtrack');
   implemented.set('kmp', 'string');
+  for (const id of Object.keys(GREEDY_ALGOS)) implemented.set(id, 'greedy');
   for (const id of Object.keys(NETWORK_ALGOS)) implemented.set(id, 'graph');
   const ids = TOPICS.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length, 'no duplicate ids');

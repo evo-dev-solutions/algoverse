@@ -83,6 +83,7 @@ export const KEYED_QUIZZES: Readonly<Record<string, KeyedSpec>> = {
   kruskal: { keys: ['tr_kr_keep', 'tr_kr_skip'], vars: 'next' },
   bellman: { keys: ['tr_bf_relax', 'tr_bf_same', 'tr_bf_unreached'], vars: 'next' },
   avl: { keys: ['tr_avl_rotr', 'tr_avl_rotl'], on: 'tr_avl_check', other: 'none', vars: 'here' },
+  activity: { keys: ['tr_as_keep', 'tr_as_skip'], on: 'tr_as_look', vars: 'here' },
   bst: {
     keys: ['bst_eq', 'tr_b_left', 'tr_b_right', 'tr_b_miss'],
     alias: { tr_b_found: 'bst_eq', tr_b_dup: 'bst_eq' },
