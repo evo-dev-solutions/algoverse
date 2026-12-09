@@ -28,7 +28,8 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 7. **Fait** — trie (PR #4).
 8. **Fait** — Bellman-Ford, arbres AVL, trie, sélection d'activités ; quiz « prochaine décision » pour Kruskal, Bellman-Ford, ABR, AVL et activités.
 9. **Fait** — codage de Huffman, quiz des tableaux, fondamentaux (croissance du travail, grand O).
-10. **Suivant** — parcours d’apprentissage guidés, quiz de Huffman et des recherches sur grille, récursivité dans les fondamentaux.
+10. **Fait** — parcours débutant, intermédiaire et avancé, prérequis de chaque sujet.
+11. **Suivant** — quiz de Huffman et des recherches sur grille, récursivité dans les fondamentaux.
 
 ## Risques techniques
 

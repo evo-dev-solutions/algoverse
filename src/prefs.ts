@@ -7,6 +7,7 @@ type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
 const EXPLORED = 'algoverse:explored';
 const THEME = 'algoverse:theme';
+const PATH = 'algoverse:path';
 
 function defaultStore(): Store | null {
   try {
@@ -60,4 +61,14 @@ export function saveTheme(theme: Theme, store: Store | null = defaultStore()): v
 /** The theme after this one when the theme button is pressed: automatic, then light, then dark. */
 export function nextTheme(theme: Theme): Theme {
   return theme === 'auto' ? 'light' : theme === 'light' ? 'dark' : 'auto';
+}
+
+/** The chosen learning path, or '' for every topic. Anything else stored is ignored. */
+export function loadPath(store: Store | null = defaultStore()): string {
+  const v = read(store, PATH);
+  return v === 'beginner' || v === 'intermediate' || v === 'advanced' ? v : '';
+}
+
+export function savePath(path: string, store: Store | null = defaultStore()): void {
+  write(store, PATH, path);
 }

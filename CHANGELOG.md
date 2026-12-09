@@ -6,6 +6,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ### Learning experience
 
+- Learning paths (`src/catalog.ts`): beginner, intermediate and advanced paths that together cover every topic once. Picking one in the sidebar lists its topics as numbered steps, counts progress over that path, and makes "Next" follow it; the choice is remembered. Each lesson names what to study first, as buttons ticked once explored. Tests check that the paths cover the curriculum and that every prerequisite comes earlier.
 - New three-column interface: a topic sidebar grouped by category with level dots, search and a progress bar; the stage with a colour legend, a transport bar and a timeline slider; a lesson panel with how it works, when to use it, when to avoid it, a cost table and a "next topic" button.
 - Keyboard shortcuts: Space plays or pauses, the arrows step, Home and End jump, `/` searches, Esc closes the drawer.
 - Topics played to their last step are ticked off and remembered in the browser; the theme button cycles automatic, light and dark and is remembered.

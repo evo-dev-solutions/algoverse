@@ -409,9 +409,98 @@ export function topic(id: string): Topic | undefined {
 }
 
 /** The topic after this one in learning order, or undefined for the last one. */
-export function nextTopic(id: string): Topic | undefined {
-  const i = TOPICS.findIndex((t) => t.id === id);
-  return i === -1 ? undefined : TOPICS[i + 1];
+export type PathId = 'beginner' | 'intermediate' | 'advanced';
+
+/**
+ * Three learning paths that together cover every topic once. Each path is in the order to study it, and every
+ * topic's prerequisites come earlier in its own path or in an easier one.
+ */
+export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
+  beginner: ['growth', 'linear', 'binary', 'bubble', 'selection', 'insertion', 'stack', 'queue', 'list', 'bfs', 'dfs'],
+  intermediate: [
+    'merge',
+    'quick',
+    'hash',
+    'pq',
+    'heap',
+    'counting',
+    'bst',
+    'trie',
+    'topo',
+    'dijkstra',
+    'activity',
+    'lcs',
+    'edit',
+    'queens',
+  ],
+  advanced: [
+    'jump',
+    'exponential',
+    'interpolation',
+    'ternary',
+    'radix',
+    'bucket',
+    'open',
+    'avl',
+    'kruskal',
+    'prim',
+    'bellman',
+    'huffman',
+    'knapsack',
+    'kmp',
+  ],
+};
+
+export const PATH_IDS: readonly PathId[] = ['beginner', 'intermediate', 'advanced'];
+
+/** What to study first: the topics whose ideas a topic builds on. */
+export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
+  binary: ['linear'],
+  jump: ['binary'],
+  exponential: ['binary'],
+  interpolation: ['binary'],
+  ternary: ['binary'],
+  bubble: ['growth'],
+  merge: ['bubble'],
+  quick: ['merge'],
+  heap: ['pq'],
+  counting: ['bubble'],
+  radix: ['counting'],
+  bucket: ['insertion', 'counting'],
+  queue: ['stack'],
+  list: ['stack'],
+  hash: ['list'],
+  open: ['hash'],
+  pq: ['queue'],
+  bst: ['binary'],
+  avl: ['bst'],
+  trie: ['bst'],
+  bfs: ['queue'],
+  dfs: ['stack'],
+  dijkstra: ['bfs', 'pq'],
+  topo: ['bfs'],
+  kruskal: ['bfs'],
+  prim: ['kruskal', 'pq'],
+  bellman: ['dijkstra'],
+  activity: ['merge'],
+  huffman: ['pq', 'activity'],
+  lcs: ['growth'],
+  edit: ['lcs'],
+  knapsack: ['lcs'],
+  queens: ['dfs'],
+  kmp: ['linear'],
+};
+
+/** The topic after this one: in the path when one is given and holds it, else in the catalog order. */
+export function nextTopic(id: string, path?: PathId): Topic | undefined {
+  const list = path && PATHS[path].includes(id) ? PATHS[path] : TOPICS.map((t) => t.id);
+  const i = list.indexOf(id);
+  return i === -1 ? undefined : topic(list[i + 1] ?? '');
+}
+
+/** The path a topic belongs to. */
+export function pathOf(id: string): PathId | undefined {
+  return PATH_IDS.find((p) => PATHS[p].includes(id));
 }
 
 /** Topics whose translated name or description contains every word of the query (case and accents ignored). */
