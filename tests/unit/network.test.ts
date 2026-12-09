@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { kruskal, makeNet, prim, topoSort, type Edge, type NetTrace } from '../../src/network';
+import { bellmanFord, kruskal, makeNet, prim, topoSort, type Edge, type NetTrace } from '../../src/network';
 import { TRACE_STRINGS, format } from '../../src/trace-text';
 
 const N = 7;
@@ -109,4 +109,41 @@ test('topological sort lists every node once, each after every node pointing to 
     }
     captions(trace);
   }
+});
+
+/** Cheapest costs from node 0 by Floyd-Warshall, a different method that also allows negative weights. */
+function floydFrom0(edges: readonly Edge[]): number[] {
+  const d = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => (i === j ? 0 : Infinity)));
+  for (const e of edges) d[e.u]![e.v] = Math.min(d[e.u]![e.v]!, e.w);
+  for (let k = 0; k < N; k++)
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) d[i]![j] = Math.min(d[i]![j]!, d[i]![k]! + d[k]![j]!);
+  return d[0]!;
+}
+
+test('Bellman-Ford finds the cheapest cost from A to every node, negative weights included', () => {
+  let negatives = 0;
+  let laterPassHelps = 0;
+  for (let seed = 1; seed <= 80; seed++) {
+    const net = makeNet(seed, true, true);
+    negatives += net.edges.filter((e) => e.w < 0).length;
+    for (const e of net.edges) assert.ok(e.w >= -2 && e.w <= 6);
+    const trace = bellmanFord(net);
+    const last = trace.steps.at(-1);
+    assert.ok(last);
+    assert.equal(last.say.key, 'tr_bf_done', `seed ${seed}: a graph without loops always settles`);
+    const got = last.labels.map((l) => (l === '∞' ? Infinity : Number(l)));
+    assert.deepEqual(got, floydFrom0(net.edges), `seed ${seed}`);
+    // The kept edges form the tree of cheapest paths: each reached node but A has exactly one, and it matches.
+    for (const k of last.order) {
+      const e = net.edges[k];
+      assert.ok(e);
+      assert.equal((got[e.u] ?? 0) + e.w, got[e.v], `seed ${seed}: kept edge ${k} gives its node's cost`);
+    }
+    assert.equal(last.order.length, got.filter((d) => d < Infinity).length - 1, `seed ${seed}: one edge per node`);
+    assert.equal(last.edges.filter((s) => s === 'kept').length, last.order.length, `seed ${seed}: drawing`);
+    if (trace.steps.some((s) => s.action === 'update' && s.round > 1)) laterPassHelps++;
+    captions(trace);
+  }
+  assert.ok(negatives > 40, 'the demo graphs do have negative edges');
+  assert.ok(laterPassHelps > 0, 'some graphs need a second pass, so the passes are worth showing');
 });

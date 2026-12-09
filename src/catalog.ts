@@ -286,6 +286,17 @@ export const TOPICS: readonly Topic[] = [
     ],
     note: 'note_prim',
   },
+  {
+    id: 'bellman',
+    category: 'graph',
+    view: 'network',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(V·E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_bellman',
+  },
 
   // Dynamic programming: a table of smaller answers, filled in order, then read back.
   {

@@ -1314,6 +1314,37 @@ function prim(n: number, edges: Edge[]): Edge[] {
   return tree; // @tr_mst_done
 }`,
   },
+  bellman: {
+    fn: 'bellmanFord',
+    args: [
+      4,
+      [
+        { u: 0, v: 1, w: 4 },
+        { u: 0, v: 2, w: 2 },
+        { u: 1, v: 3, w: -3 },
+        { u: 2, v: 3, w: 2 },
+      ],
+    ],
+    expected: [0, 4, 2, 1],
+    source: `type Edge = { u: number; v: number; w: number };
+
+/** The cheapest cost from node 0 to each node; weights may be negative. Null when a negative loop exists. */
+function bellmanFord(n: number, edges: Edge[]): number[] | null {
+  const dist = new Array<number>(n).fill(Infinity);
+  dist[0] = 0; // @tr_bf_start
+  for (let pass = 1; pass <= n; pass++) {
+    let changed = false; // @tr_bf_round
+    for (const e of edges) {
+      if (dist[e.u] === Infinity) continue; // not reached yet @tr_bf_unreached
+      if (dist[e.u] + e.w >= dist[e.v]) continue; // no cheaper this way @tr_bf_same
+      dist[e.v] = dist[e.u] + e.w; // @tr_bf_relax
+      changed = true;
+    }
+    if (!changed) return dist; // a quiet pass: every cost is final @tr_bf_done
+  }
+  return null; // still dropping after n passes: a loop of negative total
+}`,
+  },
 };
 
 export interface Parsed {

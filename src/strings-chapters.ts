@@ -71,6 +71,16 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     alg_topo: 'Topological sort (Kahn)',
     alg_kruskal: 'Kruskal’s minimum spanning tree',
     alg_prim: 'Prim’s minimum spanning tree',
+    alg_bellman: 'Bellman-Ford shortest paths',
+    d_bellman:
+      'The cheapest cost from A to every node, even when some edges cost less than nothing. Pass over every edge and lower the cost at its end whenever the edge gives a cheaper way; stop when a whole pass changes nothing. The number by each node is its cheapest known cost.',
+    use_bellman:
+      'Costs that can be negative: refunds, energy regained downhill, currency exchange. Also finding a loop of negative total, which makes the cheapest path undefined.',
+    avoid_bellman: 'Every weight is zero or more: Dijkstra gives the same answer much faster.',
+    note_bellman:
+      'At most V − 1 passes are ever needed, because a cheapest path uses at most V − 1 edges; a pass that still lowers a cost after that proves a negative loop. The graphs here have no loop, so the passes stop early.',
+    m_round: 'Pass',
+    m_updates: 'Cost updates',
     d_topo:
       'Put the nodes of a graph with arrows in an order where every arrow points forward. Count the arrows coming into each node; output a node with none left, cross out its arrows, and repeat. The number by each node is how many arrows it still waits for.',
     d_kruskal:
@@ -192,6 +202,16 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     alg_topo: 'Tri topologique (Kahn)',
     alg_kruskal: 'Arbre couvrant minimal de Kruskal',
     alg_prim: 'Arbre couvrant minimal de Prim',
+    alg_bellman: 'Plus courts chemins de Bellman-Ford',
+    d_bellman:
+      'Le coût le plus bas de A vers chaque nœud, même quand certaines arêtes coûtent moins que rien. On parcourt toutes les arêtes et on baisse le coût de leur extrémité dès qu’une arête offre un chemin moins cher ; on s’arrête quand une passe entière ne change rien. Le nombre près de chaque nœud est son coût connu le plus bas.',
+    use_bellman:
+      'Des coûts qui peuvent être négatifs : remboursements, énergie récupérée en descente, change de devises. Aussi pour repérer une boucle de total négatif, qui rend le plus court chemin indéfini.',
+    avoid_bellman: 'Tous les poids sont positifs ou nuls : Dijkstra donne la même réponse bien plus vite.',
+    note_bellman:
+      'Il ne faut jamais plus de V − 1 passes, car un plus court chemin utilise au plus V − 1 arêtes ; une passe qui baisse encore un coût après cela prouve une boucle négative. Les graphes d’ici n’ont pas de boucle, donc les passes s’arrêtent tôt.',
+    m_round: 'Passe',
+    m_updates: 'Coûts baissés',
     d_topo:
       'Ranger les nœuds d’un graphe fléché pour que chaque flèche pointe vers l’avant. On compte les flèches qui arrivent sur chaque nœud ; on sort un nœud qui n’en a plus, on barre ses flèches, et on recommence. Le nombre près de chaque nœud est le nombre de flèches qu’il attend encore.',
     d_kruskal:

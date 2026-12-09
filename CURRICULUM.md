@@ -61,6 +61,7 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille)              |
 | Bellman-Ford, Floyd-Warshall, A\*                                    | Intermédiaire | Not started                                          |
 | Tri topologique, Kruskal, Prim                                       | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find) |
+| Bellman-Ford (poids négatifs)                                        | Avancé        | Visualized, Tested (contre Floyd-Warshall)           |
 | Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                                          |
 
 ## F. Programmation dynamique

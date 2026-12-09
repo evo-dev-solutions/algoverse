@@ -903,7 +903,8 @@ function drawNetwork(
       ctx.lineTo(bx - ux * head + uy * head * 0.55, by - uy * head - ux * head * 0.55);
       ctx.closePath();
       ctx.fill();
-    } else {
+    }
+    if (net.weighted) {
       // The weight sits on a small card in the middle of the edge, so it stays readable over the line.
       const mx = (x1 + x2) / 2;
       const my = (y1 + y2) / 2;
@@ -1010,6 +1011,9 @@ function renderMeasures(): void {
     const step = netTrace.steps[index];
     if (algo === 'topo') {
       add(t('m_output'), String(step?.order.length ?? 0));
+    } else if (algo === 'bellman') {
+      add(t('m_round'), String(step?.round ?? 0));
+      add(t('m_updates'), String(step?.total ?? 0));
     } else {
       add(t('m_kept'), String(step?.order.length ?? 0));
       add(t('m_total'), String(step?.total ?? 0));
@@ -1184,7 +1188,7 @@ function build(): void {
     kmpTrace = kmp(kmpText, kmpPattern);
   } else if (kind() === 'network') {
     const which = NETWORK_ALGOS[algo as NetworkId] ?? NETWORK_ALGOS.kruskal;
-    netTrace = which.run(makeNet(seed, which.directed));
+    netTrace = which.run(makeNet(seed, which.directed, 'signed' in which && which.signed));
   } else if (kind() === 'dp') {
     if (algo === 'knapsack') {
       const { items, capacity } = randomItems(seed);
