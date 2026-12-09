@@ -3,7 +3,7 @@
 
 export type Theme = 'auto' | 'light' | 'dark';
 
-type Store = Pick<Storage, 'getItem' | 'setItem'>;
+type Store = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
 
 const EXPLORED = 'algoverse:explored';
 const THEME = 'algoverse:theme';
@@ -71,4 +71,21 @@ export function loadPath(store: Store | null = defaultStore()): string {
 
 export function savePath(path: string, store: Store | null = defaultStore()): void {
   write(store, PATH, path);
+}
+
+/** The learner's own code for a challenge, or null when they have not written any. */
+export function loadCode(id: string, store: Store | null = defaultStore()): string | null {
+  return read(store, `algoverse:code:${id}`);
+}
+
+export function saveCode(id: string, code: string, store: Store | null = defaultStore()): void {
+  write(store, `algoverse:code:${id}`, code);
+}
+
+export function forgetCode(id: string, store: Store | null = defaultStore()): void {
+  try {
+    store?.removeItem?.(`algoverse:code:${id}`);
+  } catch {
+    // nothing stored, or storage blocked
+  }
 }

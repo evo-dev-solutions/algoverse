@@ -2,6 +2,10 @@
 
 Choix pris en autonomie, avec la raison. Chaque entrée peut être remise en cause par un commit ultérieur.
 
+## D12 — Défis de code dans un bac à sable (2026-12-09)
+
+Le code de l’apprenant tourne dans un worker, dans une iframe `sandbox="allow-scripts"` chargée par `srcdoc` (origine opaque, pas d’accès à la page ni au stockage), avec une CSP qui bloque le réseau, et un arrêt au bout de 2 s. `srcdoc` plutôt qu’un fichier `sandbox.html` : le navigateur intégré refusait d’exécuter une page chargée par URL dans une iframe sandboxée, alors que le même contenu en `srcdoc` fonctionnait, avec la même isolation. Les réponses attendues viennent d’implémentations indépendantes, et chaque solution de référence est testée.
+
 ## D1 — Réutiliser le dépôt AlgoVerse existant
 
 - **Décision** : la mission s'exécute dans `projects/evo/algoverse` (branche `feat/curriculum-expansion`), pas dans un nouveau projet.

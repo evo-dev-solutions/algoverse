@@ -178,6 +178,25 @@
           <button id="quiz-start" type="button"></button>
         </section>
 
+        <section id="challenge" class="card challenge" aria-labelledby="s-challenge" hidden>
+          <div class="quiz-head">
+            <h2 id="s-challenge" data-i18n="chTitle"></h2>
+            <span id="ch-score" class="quiz-score"></span>
+          </div>
+          <p id="ch-prompt" class="quiz-prompt"></p>
+          <p class="note" data-i18n="chNote"></p>
+          <label class="sr-only" for="ch-code" data-i18n="chEditor"></label>
+          <textarea id="ch-code" class="ch-code" spellcheck="false" autocapitalize="off" autocomplete="off" rows="12"></textarea>
+          <div class="ch-actions">
+            <button id="ch-run" type="button" class="primary" data-i18n="chRun"></button>
+            <button id="ch-show" type="button" class="small"></button>
+            <button id="ch-reset" type="button" class="small" data-i18n="chReset"></button>
+          </div>
+          <p id="ch-status" class="quiz-feedback" role="status" aria-live="polite"></p>
+          <ol id="ch-results" class="ch-results"></ol>
+          <pre id="ch-solution" class="code code-example" hidden><code></code></pre>
+        </section>
+
         <section class="card data-card" aria-labelledby="s-controls">
           <h2 id="s-controls" data-i18n="controls"></h2>
           <div class="data-row">
