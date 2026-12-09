@@ -6,6 +6,8 @@ import { SEARCHES, SORTS } from '../../src/sorting';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
 import { GRAPHS } from '../../src/graphs';
+import { DP_IDS } from '../../src/dp';
+import { NETWORK_ALGOS } from '../../src/network';
 
 const STRUCTURES = ['stack', 'queue', 'list', 'hash', 'pq', 'open', 'bst'];
 
@@ -15,6 +17,10 @@ test('the catalog lists exactly the implemented algorithms and structures, each 
   for (const id of Object.keys({ ...SEARCHES, ...ADVANCED_SEARCHES })) implemented.set(id, 'search');
   for (const id of Object.keys(GRAPHS)) implemented.set(id, 'graph');
   for (const id of STRUCTURES) implemented.set(id, 'structure');
+  for (const id of DP_IDS) implemented.set(id, 'dp');
+  implemented.set('queens', 'backtrack');
+  implemented.set('kmp', 'string');
+  for (const id of Object.keys(NETWORK_ALGOS)) implemented.set(id, 'graph');
   const ids = TOPICS.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length, 'no duplicate ids');
   assert.deepEqual([...ids].sort(), [...implemented.keys()].sort());

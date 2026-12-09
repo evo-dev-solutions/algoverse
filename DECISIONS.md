@@ -29,13 +29,15 @@ Choix pris en autonomie, avec la raison. Chaque entrée peut être remise en cau
 
 ## D6 — Fusion dans `main` toutes les 2 heures (remplace D4)
 
-- **Décision** : toutes les 2 heures environ, la PR en cours est fusionnée dans `main` (CI verte obligatoire, commit de fusion, jamais de force-push), puis une nouvelle branche et une nouvelle PR sont ouvertes pour la suite. Le site Netlify est ensuite redéployé depuis `main`.
+- **Décision** : toutes les 2 heures environ, la PR en cours est fusionnée dans `main` (CI verte obligatoire, commit de fusion, jamais de force-push), puis une nouvelle branche et une nouvelle PR sont ouvertes pour la suite. Le site est ensuite republié depuis `main` (GitHub Pages depuis D10).
 - **Raison** : demande explicite de l'utilisateur le 2026-12-06 (« each two hours before deploying to Netlify, merge the pull request into main, then start a new pull request »). `main` reste ainsi à jour avec tout ce qui est testé.
 
-## D7 — Déploiement Netlify bloqué par les crédits
+## D7 — Déploiement Netlify bloqué par les crédits (remplacé par D10)
 
 - **Constat** : le 2026-12-06 à 21:05, `netlify deploy --prod` sur le site `evo-dev-solutions` a été refusé : « Account credit usage exceeded - new deploys are blocked until credits are added ». Le compte est sur l'offre gratuite (300 crédits par période).
 - **Décision** : aucun crédit n'est acheté (règle « jamais de paiement »). La période suivante commence le 2026-12-10 à 09:00 (heure de Paris) ; le déploiement est refait à ce moment-là. Le site assemblé (`evo-dev-solutions/site/`) est prêt localement.
+
+- **Correction (21:46)** : un déploiement d'essai a de nouveau été accepté le même soir. La date du 10/12 était une supposition que je n'avais pas revérifiée ; le site en ligne est resté ancien pendant ce temps.
 
 ## D8 — Légendes des structures traduisibles
 
@@ -57,3 +59,20 @@ Choix pris en autonomie, avec la raison. Chaque entrée peut être remise en cau
   - couleurs relevées au-dessus de 4,5:1 ;
   - sélection, barres de défilement et curseur aux couleurs du site.
 - **Vérification** : le détecteur Impeccable passe de 9 constats (7 sur la page rendue, 3 dans le code) à 0, en 1440 × 900 comme en 390 × 844.
+
+## D10 — Publication sur GitHub Pages au lieu de Netlify
+
+- **Décision** : le site est publié sur GitHub Pages, à <https://evo-dev-solutions.github.io/algoverse/>, et Netlify n'est plus utilisé.
+  - Le dépôt `evo-dev-solutions/evo-dev-solutions.github.io` construit le site du studio et chaque produit depuis leur branche `main`, puis publie.
+  - Il tourne à la demande (`gh workflow run deploy.yml -R evo-dev-solutions/evo-dev-solutions.github.io`), à chaque push sur ce dépôt et toutes les 2 heures.
+- **Raison** : demande explicite de l'utilisateur le 2026-12-06 vers 21:48 (« utilise github.io et publie là-bas. On va plus utiliser Netlify »). GitHub Pages n'a pas de crédits de déploiement.
+- **Conséquence pour D6** : après chaque fusion dans `main`, je lance le workflow et je vérifie la page en ligne dans le navigateur.
+
+## D11 — Carte de code : TypeScript testé, sous la scène
+
+- **Décision** : chaque sujet affiche son code en TypeScript seulement (conforme à D3), sous la scène, avec la ligne de l'étape en cours éclairée.
+  - Le code est écrit pour être lu : pas d'astuces d'écriture, des commentaires courts en anglais. Les commentaires restent en anglais aussi dans l'interface française, comme dans la plupart du code réel.
+  - La ligne éclairée est répétée en une ligne sous la légende de l'étape, car sur un écran de 1440 × 900 la carte de code commence sous le bas de l'écran.
+  - Les étapes de tri reçoivent une étiquette (`tag`) quand l'action seule désignerait une autre ligne (pivot du tri rapide, extraction du tri par tas, restes de la fusion).
+- **Raison** : le GOAL (§5) demande un code cohérent avec le visualiseur. Les tests exécutent chaque code et le comparent à la trace : résultat identique, mêmes comparaisons et mêmes échanges. Ils vérifient aussi que chaque étape éclaire une ligne. Le code ne peut donc pas diverger de l'animation sans faire échouer les tests.
+- **État** : les 33 sujets ont leur code ; un test vérifie que chaque sujet du catalogue en a un.

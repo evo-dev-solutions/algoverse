@@ -10,11 +10,27 @@ import type { BstNode } from './bst';
 import { CATEGORIES, TOPICS, nextTopic, searchTopics, topic, type Category, type Topic } from './catalog';
 import { loadExplored, loadTheme, nextTheme, saveExplored, saveTheme, type Theme } from './prefs';
 import { nextQuestion, record, type Question, type Score } from './quiz';
+import {
+  MAX_WORD,
+  WORD_PAIRS,
+  cleanWord,
+  editDistance,
+  knapsack,
+  lcs,
+  randomItems,
+  type Cell,
+  type DpStep,
+  type DpTrace,
+} from './dp';
+import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } from './backtracking';
+import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } from './text-search';
+import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
+import { copyListing, lightStep, showListing, type Lightable } from './code-panel';
 
-type Kind = Category;
+type Kind = Category | 'network';
 
 /** Which kind of picture each topic draws, straight from the catalog. */
-const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.category]));
+const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.view ?? tp.category]));
 
 const SORT_ALGOS: Record<string, (input: readonly number[]) => Trace> = { ...SORTS, ...LINEAR_SORTS };
 const SEARCH_ALGOS: Record<string, (input: readonly number[], target: number) => Trace> = {
@@ -43,6 +59,14 @@ let grid: Grid = makeGrid(GRID_W, GRID_H, seed);
 let arrayTrace: Trace = SORTS.bubble(values);
 let graphTrace: GraphTrace = GRAPHS.bfs(grid);
 let demoSteps: DemoStep[] = runDemo('stack', values, target);
+// The two words of the string tables, shared by both topics so a learner can compare them on the same pair.
+let [wordA, wordB] = WORD_PAIRS[0] ?? ['KITTEN', 'SITTING'];
+let dpTrace: DpTrace = lcs(wordA, wordB);
+let queensN = 4;
+let queensTrace: QueensTrace = queens(queensN);
+let [kmpText, kmpPattern] = KMP_PAIRS[0] ?? ['ABABDABACDABABCABAB', 'ABABCABAB'];
+let kmpTrace: KmpTrace = kmp(kmpText, kmpPattern);
+let netTrace: NetTrace = NETWORK_ALGOS.kruskal.run(makeNet(seed, false));
 let index = 0;
 let timer: ReturnType<typeof setInterval> | undefined;
 let interval = SPEEDS['normal'] ?? 400;
@@ -59,10 +83,14 @@ const kind = (): Kind => KIND[algo] ?? 'sort';
 const totalSteps = (): number => {
   if (kind() === 'graph') return graphTrace.steps.length;
   if (kind() === 'structure') return demoSteps.length;
+  if (kind() === 'dp') return dpTrace.steps.length;
+  if (kind() === 'backtrack') return queensTrace.steps.length;
+  if (kind() === 'string') return kmpTrace.steps.length;
+  if (kind() === 'network') return netTrace.steps.length;
   return arrayTrace.steps.length;
 };
 
-function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'line' | 'card' | 'bg' | 'bar' | 'font' | 'mono', string> {
+function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'bad' | 'line' | 'card' | 'bg' | 'bar' | 'font' | 'mono', string> {
   const css = getComputedStyle(document.documentElement);
   const v = (n: string): string => css.getPropertyValue(n).trim();
   return {
@@ -70,6 +98,7 @@ function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'line' | 'card' | '
     muted: v('--muted'),
     accent: v('--accent'),
     ok: v('--ok'),
+    bad: v('--bad'),
     line: v('--line'),
     card: v('--card'),
     bg: v('--bg'),
@@ -402,6 +431,481 @@ function drawStructure(
   if (head !== undefined && head >= 0) tag(x0 + head * nw + (nw - 18) / 2, y - 16, 'HEAD ↓');
 }
 
+/**
+ * Draws one step of a dynamic-programming table: the row and column labels, the values written so far, the cell
+ * being computed, the cells it reads (with arrows showing which way the answer flows) and the traceback.
+ */
+function drawTable(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: DpStep,
+  trace: DpTrace,
+  c: ReturnType<typeof colors>,
+): void {
+  const rows = step.table.length;
+  const cols = step.table[0]?.length ?? 0;
+  if (rows === 0 || cols === 0) return;
+  const pad = 10;
+  const guess = Math.min(46, (h - pad * 2) / (rows + 1), (w - pad * 2) / (cols + 2));
+  const fontPx = Math.max(10, Math.round(guess * 0.38));
+  ctx.font = `600 ${fontPx}px ${c.mono}`;
+  const labelW = Math.max(...trace.rows.map((r) => ctx.measureText(r).width)) + 16;
+  const size = Math.max(14, Math.min(46, (h - pad * 2) / (rows + 1), (w - pad * 2 - labelW) / cols));
+  const headW = Math.max(size, labelW);
+  const ox = (w - (headW + size * cols)) / 2;
+  const oy = (h - size * (rows + 1)) / 2;
+  const cx = (col: number): number => ox + headW + col * size;
+  const cy = (row: number): number => oy + size + row * size;
+  const id = ([r, k]: Cell): number => r * cols + k;
+  const reads = new Set(step.reads.map(id));
+  const path = new Set(step.path.map(id));
+  const picks = new Set(step.picks.map(id));
+  const [cr, cc] = step.cell ?? [-1, -1];
+  ctx.textBaseline = 'middle';
+
+  // Labels: the letters or capacities along the top, the letters or items down the side. The pair being compared
+  // lights up, so the eye goes from the two letters to the cell they decide.
+  ctx.textAlign = 'center';
+  trace.cols.forEach((label, k) => {
+    ctx.fillStyle = k === cc ? c.accent : c.muted;
+    ctx.fillText(label, cx(k) + size / 2, oy + size / 2);
+  });
+  ctx.textAlign = 'right';
+  trace.rows.forEach((label, r) => {
+    ctx.fillStyle = r === cr ? c.accent : c.muted;
+    ctx.fillText(label, ox + headW - 8, cy(r) + size / 2);
+  });
+
+  ctx.textAlign = 'center';
+  const radius = Math.min(6, size * 0.18);
+  step.table.forEach((row, r) =>
+    row.forEach((v, k) => {
+      const n = r * cols + k;
+      const x = cx(k) + 2;
+      const y = cy(r) + 2;
+      const s = size - 4;
+      const current = r === cr && k === cc;
+      const pick = picks.has(n);
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, s, s, radius);
+      else ctx.rect(x, y, s, s);
+      ctx.fillStyle = c.card;
+      ctx.fill();
+      const tint = (color: string, alpha: number): void => {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      };
+      if (path.has(n) && !pick) tint(c.ok, 0.3);
+      if (reads.has(n)) tint(c.accent, 0.45);
+      if (pick) tint(c.ok, 1);
+      if (current) tint(c.accent, 1);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = c.line;
+      ctx.stroke();
+      if (v !== null) {
+        ctx.fillStyle = current || pick ? c.bg : c.fg;
+        ctx.fillText(String(v), x + s / 2, y + s / 2 + 1);
+      }
+    }),
+  );
+
+  // Arrows: a fill reads smaller cases (they point at the new cell); the traceback points where it goes next.
+  const arrow = ([fr, fk]: Cell, [tr, tk]: Cell): void => {
+    const x1 = cx(fk) + size / 2;
+    const y1 = cy(fr) + size / 2;
+    const x2 = cx(tk) + size / 2;
+    const y2 = cy(tr) + size / 2;
+    const d = Math.hypot(x2 - x1, y2 - y1);
+    if (d === 0) return;
+    const ux = (x2 - x1) / d;
+    const uy = (y2 - y1) / d;
+    const cut = size * 0.3;
+    const bx = x2 - ux * cut;
+    const by = y2 - uy * cut;
+    const head = Math.max(5, size * 0.17);
+    ctx.strokeStyle = c.fg;
+    ctx.fillStyle = c.fg;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1 + ux * cut, y1 + uy * cut);
+    ctx.lineTo(bx - ux * head * 0.5, by - uy * head * 0.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - ux * head - uy * head * 0.55, by - uy * head + ux * head * 0.55);
+    ctx.lineTo(bx - ux * head + uy * head * 0.55, by - uy * head - ux * head * 0.55);
+    ctx.closePath();
+    ctx.fill();
+  };
+  if (step.cell) {
+    const here = step.cell;
+    for (const r of step.reads) {
+      if (step.action === 'trace') arrow(here, r);
+      else arrow(r, here);
+    }
+  }
+}
+
+/** A queen: a crown with three points on a band, drawn so it reads at every board size. */
+function crown(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string): void {
+  const w = s * 0.62;
+  const h = s * 0.5;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x - w / 2, y + h * 0.32);
+  ctx.lineTo(x - w / 2, y - h * 0.22);
+  ctx.lineTo(x - w / 4, y + h * 0.04);
+  ctx.lineTo(x, y - h * 0.42);
+  ctx.lineTo(x + w / 4, y + h * 0.04);
+  ctx.lineTo(x + w / 2, y - h * 0.22);
+  ctx.lineTo(x + w / 2, y + h * 0.32);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillRect(x - w / 2, y + h * 0.4, w, h * 0.16);
+  for (const [px, py] of [
+    [x - w / 2, y - h * 0.22],
+    [x, y - h * 0.42],
+    [x + w / 2, y - h * 0.22],
+  ] as const) {
+    ctx.beginPath();
+    ctx.arc(px, py, Math.max(1.5, s * 0.05), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/**
+ * Draws one step of the N-Queens search: the board, the queens placed so far, the square being tried and, on a
+ * conflict, a line from the queen that attacks it. A queen just taken back stays as a faint outline for one step.
+ */
+function drawBoard(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: QueensStep,
+  n: number,
+  c: ReturnType<typeof colors>,
+): void {
+  const label = 22;
+  const size = Math.max(16, Math.min(72, (h - 16 - label) / n, (w - 16 - label) / n));
+  const ox = (w - size * n + label) / 2;
+  const oy = (h - size * n - label) / 2;
+  const center = (r: number, k: number): [number, number] => [ox + k * size + size / 2, oy + r * size + size / 2];
+  const [cr, ck] = step.cell ?? [-1, -1];
+  const solved = step.action === 'solved';
+  for (let r = 0; r < n; r++) {
+    for (let k = 0; k < n; k++) {
+      const x = ox + k * size;
+      const y = oy + r * size;
+      ctx.fillStyle = c.card;
+      ctx.fillRect(x, y, size, size);
+      if ((r + k) % 2 === 1) {
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle = c.bar;
+        ctx.fillRect(x, y, size, size);
+        ctx.globalAlpha = 1;
+      }
+      if (r === cr && k === ck && step.action !== 'back') {
+        ctx.globalAlpha = step.action === 'conflict' ? 0.3 : 0.45;
+        ctx.fillStyle = step.action === 'conflict' ? c.bad : c.accent;
+        ctx.fillRect(x, y, size, size);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = step.action === 'conflict' ? c.bad : c.accent;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 1.5, y + 1.5, size - 3, size - 3);
+      }
+    }
+  }
+  ctx.strokeStyle = c.line;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(ox, oy, size * n, size * n);
+
+  // Row numbers down the side and column numbers along the bottom, as the captions count them.
+  ctx.font = `600 ${Math.max(10, Math.round(Math.min(size * 0.3, 13)))}px ${c.mono}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < n; i++) {
+    ctx.fillStyle = i === cr ? c.accent : c.muted;
+    ctx.fillText(String(i + 1), ox - label / 2, oy + i * size + size / 2);
+    ctx.fillStyle = i === ck ? c.accent : c.muted;
+    ctx.fillText(String(i + 1), ox + i * size + size / 2, oy + n * size + label / 2);
+  }
+
+  if (step.action === 'conflict' && step.attacker && step.cell) {
+    const [x1, y1] = center(step.attacker[0], step.attacker[1]);
+    const [x2, y2] = center(step.cell[0], step.cell[1]);
+    ctx.strokeStyle = c.bad;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  step.queens.forEach((k, r) => {
+    if (k < 0) return;
+    const [x, y] = center(r, k);
+    const attacker = step.action === 'conflict' && step.attacker?.[0] === r;
+    crown(ctx, x, y, size, solved ? c.ok : attacker ? c.bad : c.fg);
+  });
+  if (step.action === 'back' && step.cell) {
+    const [x, y] = center(step.cell[0], step.cell[1]);
+    ctx.globalAlpha = 0.3;
+    crown(ctx, x, y, size, c.fg);
+    ctx.globalAlpha = 1;
+  }
+}
+
+/**
+ * Draws one step of KMP. While the prefix table is built, the pattern sits alone with its table under it. During
+ * the search the text runs along the top, the pattern slides under it, and the table follows the pattern, so a
+ * slide can be read straight off the number under the last matched letter.
+ */
+function drawText(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: KmpStep,
+  trace: KmpTrace,
+  c: ReturnType<typeof colors>,
+): void {
+  const { text, pattern } = trace;
+  const m = pattern.length;
+  const searching = step.phase === 'search';
+  // Keep the layout still from step to step: wide enough for the text and the furthest the pattern ever slides.
+  const reach = Math.max(text.length, m, ...trace.steps.filter((x) => x.phase === 'search').map((x) => x.shift + m));
+  const cols = searching ? reach : m;
+  const names = [t('kmpRowText'), t('kmpRowPattern'), t('kmpRowTable')];
+  ctx.font = `600 13px ${c.font}`;
+  const labelW = Math.max(...names.map((l) => ctx.measureText(l).width)) + 14;
+  const size = Math.max(12, Math.min(44, (w - 20 - labelW) / Math.max(1, cols), (h - 40) / 4.6));
+  const gap = size * 0.5;
+  const rowsH = searching ? size * 3 + gap * 2 : size * 2 + gap;
+  const ox = (w - labelW - cols * size) / 2 + labelW;
+  const oy = (h - rowsH) / 2;
+  const letterFont = `600 ${Math.max(10, Math.round(size * 0.46))}px ${c.mono}`;
+  const smallFont = `600 ${Math.max(9, Math.round(size * 0.34))}px ${c.mono}`;
+  const radius = Math.min(6, size * 0.18);
+  const cell = (x: number, y: number, fill: string, alpha: number, stroke: string | null): void => {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(x + 1.5, y + 1.5, size - 3, size - 3, radius);
+    else ctx.rect(x + 1.5, y + 1.5, size - 3, size - 3);
+    ctx.fillStyle = c.card;
+    ctx.fill();
+    if (alpha > 0) {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.lineWidth = stroke ? 2.5 : 1;
+    ctx.strokeStyle = stroke ?? c.line;
+    ctx.stroke();
+  };
+  const letter = (ch: string, x: number, y: number): void => {
+    ctx.font = letterFont;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = c.fg;
+    ctx.fillText(ch, x + size / 2, y + size / 2 + 1);
+  };
+  const rowName = (name: string, y: number): void => {
+    ctx.font = `600 13px ${c.font}`;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = c.muted;
+    ctx.fillText(name, ox - 10, y);
+  };
+  ctx.textBaseline = 'middle';
+  const outcome = step.outcome === 'match' ? c.ok : step.outcome === 'mismatch' ? c.bad : c.accent;
+
+  if (!searching) {
+    // The prefix table: pattern on top, its table below. i is the letter being placed, j the prefix letter it meets.
+    const py = oy;
+    const ty = oy + size + gap;
+    rowName(names[1] ?? '', py + size / 2);
+    rowName(names[2] ?? '', ty + size / 2);
+    [...pattern].forEach((ch, k) => {
+      const x = ox + k * size;
+      const isI = k === step.i && step.action !== 'start';
+      const isJ = k === step.j && step.outcome !== null && k !== step.i;
+      cell(x, py, outcome, isI ? 0.35 : 0, isI ? outcome : isJ ? c.accent : null);
+      letter(ch, x, py);
+      const v = step.lps[k];
+      const fresh = k === step.i && step.action === 'table';
+      cell(x, ty, c.accent, fresh ? 1 : 0, null);
+      if (v !== null && v !== undefined) {
+        ctx.font = smallFont;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = fresh ? c.bg : c.fg;
+        ctx.fillText(String(v), x + size / 2, ty + size / 2 + 1);
+      }
+    });
+    return;
+  }
+
+  // The search: text, sliding pattern, and the table under the pattern.
+  const xy = oy;
+  const py = oy + size + gap;
+  const ty = py + size + gap;
+  rowName(names[0] ?? '', xy + size / 2);
+  if (step.action !== 'done') {
+    rowName(names[1] ?? '', py + size / 2);
+    rowName(names[2] ?? '', ty + size * 0.4);
+  }
+  const inMatch = new Set(step.found.flatMap((s0) => Array.from({ length: m }, (_, k) => s0 + k)));
+  const comparing = step.outcome !== null;
+  const live = step.action !== 'start' && step.action !== 'done';
+  [...text].forEach((ch, k) => {
+    const x = ox + k * size;
+    const here = comparing && k === step.i;
+    const matched = !here && live && k >= step.shift && k < step.i;
+    const alpha = here ? 0.35 : inMatch.has(k) ? 0.3 : matched ? 0.18 : 0;
+    cell(x, xy, here ? outcome : c.ok, alpha, here ? outcome : null);
+    letter(ch, x, xy);
+  });
+  // A bar under each match found so far.
+  ctx.fillStyle = c.ok;
+  for (const s0 of step.found) ctx.fillRect(ox + s0 * size + 3, xy + size + 2, m * size - 6, 3);
+  if (step.action === 'done') return;
+  [...pattern].forEach((ch, k) => {
+    const x = ox + (step.shift + k) * size;
+    const here = comparing && k === step.j;
+    const matched = k < step.j || step.action === 'found';
+    cell(x, py, here ? outcome : c.ok, here ? 0.35 : matched ? 0.18 : 0, here ? outcome : null);
+    letter(ch, x, py);
+    const v = step.lps[k];
+    // On a slide, the entry that decides how far the pattern moves is the one under the last matched letter.
+    const decides = step.action === 'slide' && k === step.j - 1;
+    if (v !== null && v !== undefined) {
+      ctx.font = smallFont;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = decides ? c.accent : c.muted;
+      ctx.fillText(String(v), x + size / 2, ty + size * 0.4);
+    }
+    if (decides) {
+      ctx.strokeStyle = c.accent;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + size * 0.18, ty, size * 0.64, size * 0.8);
+    }
+  });
+}
+
+/**
+ * Draws one step of a graph algorithm on nodes and edges: edges first (kept in green, the one being looked at in
+ * the accent colour, left-out ones dashed), weights on undirected graphs, arrows on directed ones, then the nodes
+ * with their names and a small label each (arrows still to come, group, or cheapest known link).
+ */
+function drawNetwork(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: NetStep,
+  net: Net,
+  c: ReturnType<typeof colors>,
+): void {
+  const r = Math.max(13, Math.min(22, h * 0.07, w * 0.045));
+  const padX = r + 26;
+  const padY = r + 18;
+  const at = (i: number): [number, number] => {
+    const [x, y] = net.pos[i] ?? [0.5, 0.5];
+    return [padX + x * (w - padX * 2), padY + y * (h - padY * 2)];
+  };
+  ctx.lineCap = 'round';
+  net.edges.forEach((e, k) => {
+    const state = step.edges[k] ?? 'idle';
+    const [x1, y1] = at(e.u);
+    const [x2, y2] = at(e.v);
+    const d = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const ux = (x2 - x1) / d;
+    const uy = (y2 - y1) / d;
+    const color = state === 'kept' ? c.ok : state === 'active' ? c.accent : state === 'dropped' ? c.muted : c.bar;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = state === 'idle' ? 2 : state === 'dropped' ? 1.5 : 4;
+    ctx.globalAlpha = state === 'dropped' ? 0.6 : 1;
+    if (state === 'dropped') ctx.setLineDash([5, 6]);
+    const end = net.directed ? r + 9 : r;
+    ctx.beginPath();
+    ctx.moveTo(x1 + ux * r, y1 + uy * r);
+    ctx.lineTo(x2 - ux * end, y2 - uy * end);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (net.directed) {
+      const bx = x2 - ux * (r + 2);
+      const by = y2 - uy * (r + 2);
+      const head = 10;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx - ux * head - uy * head * 0.55, by - uy * head + ux * head * 0.55);
+      ctx.lineTo(bx - ux * head + uy * head * 0.55, by - uy * head - ux * head * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // The weight sits on a small card in the middle of the edge, so it stays readable over the line.
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      ctx.font = `600 12px ${c.mono}`;
+      const tw = ctx.measureText(String(e.w)).width + 10;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = c.card;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(mx - tw / 2, my - 9, tw, 18, 6);
+      else ctx.rect(mx - tw / 2, my - 9, tw, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = state === 'idle' || state === 'dropped' ? c.muted : c.fg;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(e.w), mx, my + 1);
+    }
+    ctx.globalAlpha = 1;
+  });
+
+  net.pos.forEach((_, i) => {
+    const state = step.nodes[i] ?? 'idle';
+    const [x, y] = at(i);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = state === 'active' ? c.accent : c.card;
+    ctx.fill();
+    if (state === 'ready' || state === 'done') {
+      ctx.globalAlpha = state === 'ready' ? 0.3 : 0.22;
+      ctx.fillStyle = state === 'ready' ? c.accent : c.ok;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.lineWidth = state === 'idle' ? 1.5 : 2.5;
+    ctx.strokeStyle = state === 'idle' ? c.line : state === 'done' ? c.ok : c.accent;
+    ctx.stroke();
+    ctx.font = `700 ${Math.round(r * 0.8)}px ${c.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = state === 'active' ? c.bg : c.fg;
+    ctx.fillText(name(i), x, y + 1);
+    const label = step.labels[i];
+    if (label !== null && label !== undefined) {
+      ctx.font = `600 11px ${c.mono}`;
+      const tw = Math.max(18, ctx.measureText(label).width + 10);
+      const bx = x + r * 0.55;
+      const by = y - r - 14;
+      ctx.fillStyle = c.card;
+      ctx.strokeStyle = c.line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, tw, 17, 8);
+      else ctx.rect(bx, by, tw, 17);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c.muted;
+      ctx.fillText(label, bx + tw / 2, by + 9);
+    }
+  });
+}
+
 function explainKey(): string {
   const step = kind() === 'graph' ? graphTrace.steps[index] : arrayTrace.steps[index];
   const action = step?.action ?? 'start';
@@ -441,6 +945,28 @@ function renderMeasures(): void {
   if (kind() === 'structure') {
     const step = demoSteps[index];
     add(t('m_items'), String(step ? demoCount(algo as DemoKind, step) : 0));
+  } else if (kind() === 'network') {
+    const step = netTrace.steps[index];
+    if (algo === 'topo') {
+      add(t('m_output'), String(step?.order.length ?? 0));
+    } else {
+      add(t('m_kept'), String(step?.order.length ?? 0));
+      add(t('m_total'), String(step?.total ?? 0));
+    }
+  } else if (kind() === 'string') {
+    const step = kmpTrace.steps[index];
+    add(t('m_compare'), String(step?.comparisons ?? 0));
+    add(t('m_matches'), String(step?.found.length ?? 0));
+  } else if (kind() === 'backtrack') {
+    const step = queensTrace.steps[index];
+    add(t('m_tries'), String(step?.tries ?? 0));
+    add(t('m_backs'), String(step?.backs ?? 0));
+  } else if (kind() === 'dp') {
+    const step = dpTrace.steps[index];
+    const filled = step ? step.table.flat().filter((v) => v !== null).length : 0;
+    add(t('m_cells'), `${filled} / ${dpTrace.cells}`);
+    const known = step?.action === 'trace' || step?.action === 'done';
+    add(t('m_answer'), known ? String(dpTrace.answer) : t('none'));
   } else if (kind() === 'graph') {
     add(t('m_visits'), String(graphTrace.visits));
     add(t('m_cost'), graphTrace.cost === null ? t('none') : String(graphTrace.cost));
@@ -478,8 +1004,7 @@ function render(): void {
   const prev = arrayTrace.steps[from];
   const next = arrayTrace.steps[index];
   const moving =
-    kind() !== 'graph' &&
-    kind() !== 'structure' &&
+    (kind() === 'sort' || kind() === 'search') &&
     from === index - 1 &&
     prev !== undefined &&
     next !== undefined &&
@@ -495,14 +1020,26 @@ function render(): void {
     } else if (kind() === 'structure') {
       const step = demoSteps[index];
       if (step) drawStructure(ctx, w, h, step, algo as DemoKind, c);
+    } else if (kind() === 'dp') {
+      const step = dpTrace.steps[index];
+      if (step) drawTable(ctx, w, h, step, dpTrace, c);
+    } else if (kind() === 'backtrack') {
+      const step = queensTrace.steps[index];
+      if (step) drawBoard(ctx, w, h, step, queensTrace.n, c);
+    } else if (kind() === 'string') {
+      const step = kmpTrace.steps[index];
+      if (step) drawText(ctx, w, h, step, kmpTrace, c);
+    } else if (kind() === 'network') {
+      const step = netTrace.steps[index];
+      if (step) drawNetwork(ctx, w, h, step, netTrace.net, c);
     } else {
       const step = arrayTrace.steps[index];
       if (step) drawBars(ctx, w, h, step, c);
     }
   }
   renderMeasures();
-  const current = demoSteps[index];
-  $('explain').textContent = kind() === 'structure' ? (current ? t(current.say.key, current.say.vars) : '') : t(explainKey());
+  lightStep(currentStep());
+  $('explain').textContent = captionText();
   const total = totalSteps();
   $('back').toggleAttribute('disabled', index === 0);
   $('forward').toggleAttribute('disabled', index >= total - 1);
@@ -518,6 +1055,41 @@ function render(): void {
     question = null;
     renderQuiz();
   }
+}
+
+/** The step on screen, whatever the kind of topic, for the code card to light its line. */
+function currentStep(): Lightable | undefined {
+  switch (kind()) {
+    case 'graph':
+      return graphTrace.steps[index];
+    case 'structure':
+      return demoSteps[index];
+    case 'dp':
+      return dpTrace.steps[index];
+    case 'backtrack':
+      return queensTrace.steps[index];
+    case 'string':
+      return kmpTrace.steps[index];
+    case 'network':
+      return netTrace.steps[index];
+    default:
+      return arrayTrace.steps[index];
+  }
+}
+
+/** What the current step says: a recorded caption for structures and tables, a generic one for arrays and grids. */
+function captionText(): string {
+  const recorded: Record<string, () => { key: string; vars: Record<string, string | number> } | undefined> = {
+    structure: () => demoSteps[index]?.say,
+    dp: () => dpTrace.steps[index]?.say,
+    backtrack: () => queensTrace.steps[index]?.say,
+    string: () => kmpTrace.steps[index]?.say,
+    network: () => netTrace.steps[index]?.say,
+  };
+  const read = recorded[kind()];
+  if (!read) return t(explainKey());
+  const said = read();
+  return said ? t(said.key, said.vars) : '';
 }
 
 function stop(): void {
@@ -545,6 +1117,20 @@ function build(): void {
     arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(sorted, target);
   } else if (kind() === 'structure') {
     demoSteps = runDemo(algo as DemoKind, values, target);
+  } else if (kind() === 'backtrack') {
+    queensTrace = queens(queensN);
+  } else if (kind() === 'string') {
+    kmpTrace = kmp(kmpText, kmpPattern);
+  } else if (kind() === 'network') {
+    const which = NETWORK_ALGOS[algo as NetworkId] ?? NETWORK_ALGOS.kruskal;
+    netTrace = which.run(makeNet(seed, which.directed));
+  } else if (kind() === 'dp') {
+    if (algo === 'knapsack') {
+      const { items, capacity } = randomItems(seed);
+      dpTrace = knapsack(items, capacity);
+    } else {
+      dpTrace = (algo === 'edit' ? editDistance : lcs)(wordA, wordB);
+    }
   } else {
     graphTrace = GRAPHS[algo as keyof typeof GRAPHS](grid);
   }
@@ -569,6 +1155,7 @@ function renderLesson(): void {
   $('use-text').textContent = t('use_' + algo);
   $('avoid-text').textContent = t('avoid_' + algo);
   renderCost(tp);
+  showListing(algo);
   const next = nextTopic(algo);
   const btn = $<HTMLButtonElement>('next');
   btn.disabled = next === undefined;
@@ -770,18 +1357,40 @@ function onKey(ev: KeyboardEvent): void {
 }
 
 function syncControls(): void {
-  $input('size').disabled = kind() === 'graph';
-  $('size-field').hidden = kind() === 'graph';
+  const noSize = kind() === 'graph' || kind() === 'dp' || kind() === 'network';
+  const board = kind() === 'backtrack';
+  $input('size').disabled = noSize;
+  $('size-field').hidden = noSize;
+  // The same slider sets the array size, or the board size for N-Queens.
+  $input('size').min = String(board ? MIN_QUEENS : 5);
+  $input('size').max = String(board ? MAX_QUEENS : 40);
+  $('size-label').textContent = t(board ? 'boardSize' : 'size');
+  // The two text fields hold two words for the string tables, or a text and a pattern for KMP.
+  const text = algo === 'kmp';
+  const words = algo === 'lcs' || algo === 'edit' || text;
+  const fields = [
+    ['word-a', text ? kmpText : wordA, text ? 'textLabel' : 'wordA', text ? MAX_TEXT : MAX_WORD],
+    ['word-b', text ? kmpPattern : wordB, text ? 'patternLabel' : 'wordB', text ? MAX_PATTERN : MAX_WORD],
+  ] as const;
+  for (const [field, value, name, max] of fields) {
+    $(`${field}-field`).hidden = !words;
+    $input(field).disabled = !words;
+    $input(field).value = value;
+    $input(field).maxLength = max;
+    $(`${field}-label`).textContent = t(name);
+  }
   const usesTarget = kind() === 'search' || kind() === 'structure';
   $input('target').disabled = !usesTarget;
   $('target-field').hidden = !usesTarget;
   $input('target').value = String(target);
-  $input('size').value = String(size);
-  $('size-out').textContent = kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : String(size);
+  $input('size').value = String(board ? queensN : size);
+  $('size-out').textContent = kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : board ? `${queensN} × ${queensN}` : String(size);
 }
 
 function newData(): void {
   seed++;
+  [wordA, wordB] = WORD_PAIRS[(seed - 1) % WORD_PAIRS.length] ?? [wordA, wordB];
+  [kmpText, kmpPattern] = KMP_PAIRS[(seed - 1) % KMP_PAIRS.length] ?? [kmpText, kmpPattern];
   values = randomArray(size, seed);
   grid = makeGrid(GRID_W, GRID_H, seed);
   target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? values[0] ?? 1;
@@ -904,6 +1513,12 @@ function boot(): void {
     }
   });
   $input('size').addEventListener('input', (ev) => {
+    if (kind() === 'backtrack') {
+      queensN = Number((ev.target as HTMLInputElement).value);
+      syncControls();
+      build();
+      return;
+    }
     size = Number((ev.target as HTMLInputElement).value);
     values = randomArray(size, seed);
     target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? 1;
@@ -914,9 +1529,33 @@ function boot(): void {
     target = Number((ev.target as HTMLInputElement).value) || 0;
     build();
   });
+  // Typed words: letters only, in capitals, nine at most. The table follows each keystroke that leaves a word.
+  for (const field of ['word-a', 'word-b'] as const) {
+    const input = $input(field);
+    input.addEventListener('input', () => {
+      if (algo === 'kmp') {
+        const value = cleanWord(input.value, field === 'word-a' ? MAX_TEXT : MAX_PATTERN);
+        if (!value) return;
+        if (field === 'word-a') kmpText = value;
+        else kmpPattern = value;
+        build();
+        return;
+      }
+      const word = cleanWord(input.value);
+      if (!word) return;
+      if (field === 'word-a') wordA = word;
+      else wordB = word;
+      build();
+    });
+    input.addEventListener('change', () => {
+      if (algo === 'kmp') input.value = field === 'word-a' ? kmpText : kmpPattern;
+      else input.value = field === 'word-a' ? wordA : wordB;
+    });
+  }
   $input('scrub').addEventListener('input', (ev) => goTo(Number((ev.target as HTMLInputElement).value)));
   $('new').addEventListener('click', newData);
   $('quiz-start').addEventListener('click', askQuestion);
+  $('code-copy').addEventListener('click', () => void copyListing());
   $('play').addEventListener('click', togglePlay);
   $('back').addEventListener('click', () => goTo(index - 1));
   $('forward').addEventListener('click', () => goTo(index + 1));

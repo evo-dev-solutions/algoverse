@@ -30,7 +30,8 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Arbres binaires de recherche (ABR)                                       | Intermédiaire | Visualized (lot 11 : traces, tests, dessinée en arbre, e2e tested) |
 | Arbres AVL, rouge-noir                                                   | Intermédiaire | Not started                                                        |
 | Tries, B-arbres, B+ arbres                                               | Avancé        | Not started                                                        |
-| Arbres de segments, Fenwick, Union-Find                                  | Avancé        | Not started                                                        |
+| Union-Find                                                               | Avancé        | Implemented, Tested (dans Kruskal, avec compression des chemins)   |
+| Arbres de segments, Fenwick                                              | Avancé        | Not started                                                        |
 | Graphes (matrice et liste d'adjacence)                                   | Fondamental   | Partiel (grille, héritage 1.0.0)                                   |
 
 ## C. Tris
@@ -52,14 +53,38 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## E. Graphes
 
-| Algorithme                                                           | Niveau        | Statut                                  |
-| -------------------------------------------------------------------- | ------------- | --------------------------------------- |
-| Parcours en largeur, en profondeur                                   | Fondamental   | Visualized (héritage 1.0.0, sur grille) |
-| Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille) |
-| Bellman-Ford, Floyd-Warshall, A\*                                    | Intermédiaire | Not started                             |
-| Tri topologique, Kruskal, Prim                                       | Intermédiaire | Not started                             |
-| Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                             |
+| Algorithme                                                           | Niveau        | Statut                                               |
+| -------------------------------------------------------------------- | ------------- | ---------------------------------------------------- |
+| Parcours en largeur, en profondeur                                   | Fondamental   | Visualized (héritage 1.0.0, sur grille)              |
+| Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille)              |
+| Bellman-Ford, Floyd-Warshall, A\*                                    | Intermédiaire | Not started                                          |
+| Tri topologique, Kruskal, Prim                                       | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find) |
+| Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                                          |
 
-## F. Programmation dynamique, G. Glouton, H. Retour arrière, I. Chaînes, J. Avancé
+## F. Programmation dynamique
+
+| Problème                                            | Niveau        | Statut                                                               |
+| --------------------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| Plus longue sous-suite commune (LCS)                | Intermédiaire | Visualized, Tested (tableau tracé, retour en arrière, mots au choix) |
+| Distance d'édition (Levenshtein)                    | Intermédiaire | Visualized, Tested (liste des modifications rejouée dans les tests)  |
+| Sac à dos 0/1                                       | Avancé        | Visualized, Tested (comparé à toutes les combinaisons d'objets)      |
+| Fibonacci (mémoïsation et tabulation)               | Fondamental   | Not started                                                          |
+| Rendu de monnaie, plus longue sous-suite croissante | Intermédiaire | Not started                                                          |
+
+## H. Retour arrière
+
+| Problème                             | Niveau        | Statut                                                                              |
+| ------------------------------------ | ------------- | ----------------------------------------------------------------------------------- |
+| N reines                             | Intermédiaire | Visualized, Tested (échiquier 4 à 8, conflits et retours, comparé aux permutations) |
+| Sudoku, sous-ensembles, permutations | Intermédiaire | Not started                                                                         |
+
+## I. Chaînes
+
+| Algorithme                          | Niveau | Statut                                                                              |
+| ----------------------------------- | ------ | ----------------------------------------------------------------------------------- |
+| Knuth–Morris–Pratt (KMP)            | Avancé | Visualized, Tested (table des préfixes, glissements, comparé à la recherche simple) |
+| Rabin–Karp, Z, tableau des suffixes | Avancé | Not started                                                                         |
+
+## G. Glouton, J. Avancé
 
 Non commencé. Voir `ROADMAP.md` (phases 8 et 9).

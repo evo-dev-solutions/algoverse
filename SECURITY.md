@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The latest commit on `main` and the live site at <https://evo-dev-solutions.netlify.app/algoverse/>.
+The latest commit on `main` and the live site at <https://evo-dev-solutions.github.io/algoverse/>.
 
 ## Reporting a vulnerability
 

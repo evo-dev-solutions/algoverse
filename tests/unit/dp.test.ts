@@ -1,0 +1,196 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { WORD_PAIRS, cleanWord, editDistance, knapsack, lcs, randomItems, type DpTrace, type Item } from '../../src/dp';
+import { TRACE_STRINGS, format } from '../../src/trace-text';
+import { mulberry32 } from '../../src/rng';
+
+// Brute-force references, slow but obviously right on small inputs.
+
+function isSubsequence(s: string, of: string): boolean {
+  let k = 0;
+  for (const ch of of) if (k < s.length && s[k] === ch) k++;
+  return k === s.length;
+}
+
+/** Tries every subsequence of a. */
+function bruteLcs(a: string, b: string): number {
+  let best = 0;
+  for (let mask = 0; mask < 1 << a.length; mask++) {
+    let s = '';
+    for (let i = 0; i < a.length; i++) if (mask & (1 << i)) s += a[i];
+    if (s.length > best && isSubsequence(s, b)) best = s.length;
+  }
+  return best;
+}
+
+/** The textbook recursion, without memory. */
+function bruteEdit(a: string, b: string): number {
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  if (a[0] === b[0]) return bruteEdit(a.slice(1), b.slice(1));
+  return 1 + Math.min(bruteEdit(a.slice(1), b.slice(1)), bruteEdit(a.slice(1), b), bruteEdit(a, b.slice(1)));
+}
+
+/** Tries every subset of items. */
+function bruteKnapsack(items: readonly Item[], cap: number): number {
+  let best = 0;
+  for (let mask = 0; mask < 1 << items.length; mask++) {
+    let w = 0;
+    let v = 0;
+    items.forEach((it, i) => {
+      if (mask & (1 << i)) {
+        w += it.w;
+        v += it.v;
+      }
+    });
+    if (w <= cap && v > best) best = v;
+  }
+  return best;
+}
+
+function randomWord(rnd: () => number, max: number, alphabet = 'ABCD'): string {
+  const n = Math.floor(rnd() * (max + 1));
+  return Array.from({ length: n }, () => alphabet[Math.floor(rnd() * alphabet.length)]).join('');
+}
+
+/** Checks the shape every table trace shares: one new cell per fill, read cells already known, a full table. */
+function checkTable(trace: DpTrace, label: string): void {
+  const { steps } = trace;
+  assert.equal(steps[0]?.action, 'start', `${label}: starts with an explanation`);
+  assert.equal(steps[1]?.action, 'base', `${label}: then fills the base cases`);
+  assert.equal(steps.at(-1)?.action, 'done', `${label}: ends with the answer`);
+  assert.equal(steps[0]?.table.flat().filter((v) => v !== null).length, 0, `${label}: the table starts empty`);
+  for (let k = 1; k < steps.length; k++) {
+    const prev = steps[k - 1];
+    const step = steps[k];
+    if (!prev || !step) continue;
+    if (step.action !== 'fill') continue;
+    const changed: [number, number][] = [];
+    step.table.forEach((row, r) =>
+      row.forEach((v, c) => {
+        if (v !== prev.table[r]?.[c]) changed.push([r, c]);
+      }),
+    );
+    assert.deepEqual(changed, [step.cell], `${label}: step ${k} writes exactly its own cell`);
+    for (const [r, c] of step.reads) {
+      assert.notEqual(prev.table[r]?.[c], null, `${label}: step ${k} reads only cells already filled`);
+    }
+  }
+  const last = steps.at(-1);
+  assert.ok(last);
+  assert.equal(last.table.flat().filter((v) => v === null).length, 0, `${label}: every cell is filled`);
+  assert.equal(trace.cells, last.table.flat().length, `${label}: each cell is written once`);
+  assert.equal(last.table.at(-1)?.at(-1), trace.answer, `${label}: the answer is the bottom-right cell`);
+  assert.equal(trace.rows.length, last.table.length, `${label}: one label per row`);
+  assert.equal(trace.cols.length, last.table[0]?.length, `${label}: one label per column`);
+  for (const s of steps) {
+    assert.equal(format(TRACE_STRINGS.en[s.say.key], s.say.vars), s.message, `${label}: caption matches`);
+    assert.doesNotMatch(format(TRACE_STRINGS.fr[s.say.key], s.say.vars), /\{\w+\}/, `${label}: French caption filled`);
+  }
+}
+
+test('longest common subsequence matches brute force and rebuilds a real common subsequence', () => {
+  const rnd = mulberry32(11);
+  const cases: [string, string][] = [...WORD_PAIRS.map(([a, b]) => [a, b] as [string, string]), ['', 'ABC'], ['ABC', 'XYZ']];
+  for (let k = 0; k < 60; k++) cases.push([randomWord(rnd, 7), randomWord(rnd, 7)]);
+  for (const [a, b] of cases) {
+    const trace = lcs(a, b);
+    checkTable(trace, `lcs(${a}, ${b})`);
+    assert.equal(trace.answer, bruteLcs(a, b), `lcs(${a}, ${b})`);
+    const done = trace.steps.at(-1);
+    const s = trace.answer ? String(done?.say.vars['s']) : '';
+    assert.equal(s.length, trace.answer);
+    assert.ok(isSubsequence(s, a) && isSubsequence(s, b), `${s} is in both ${a} and ${b}`);
+    assert.equal(done?.picks.length, trace.answer, 'one highlighted cell per shared letter');
+  }
+});
+
+test('the classic examples give the textbook answers', () => {
+  assert.equal(lcs('ABCBDAB', 'BDCABA').answer, 4);
+  assert.equal(editDistance('KITTEN', 'SITTING').answer, 3);
+  assert.equal(editDistance('SUNDAY', 'SATURDAY').answer, 3);
+  assert.equal(editDistance('INTENTION', 'EXECUTION').answer, 5);
+  assert.equal(editDistance('', 'ABC').answer, 3);
+  assert.equal(editDistance('SAME', 'SAME').answer, 0);
+});
+
+test('edit distance matches the recursion, and its traceback is a real edit script', () => {
+  const rnd = mulberry32(23);
+  const cases: [string, string][] = [
+    ['KITTEN', 'SITTING'],
+    ['HORSE', 'ROSES'],
+    ['', ''],
+    ['A', ''],
+  ];
+  for (let k = 0; k < 60; k++) cases.push([randomWord(rnd, 5), randomWord(rnd, 5)]);
+  for (const [a, b] of cases) {
+    const trace = editDistance(a, b);
+    checkTable(trace, `edit(${a}, ${b})`);
+    assert.equal(trace.answer, bruteEdit(a, b), `edit(${a}, ${b})`);
+    // Replay the traceback from the first letter: it must read a and write b, with exactly `answer` edits.
+    const moves = trace.steps.filter((s) => s.action === 'trace').reverse();
+    let read = '';
+    let wrote = '';
+    let edits = 0;
+    for (const m of moves) {
+      const x = String(m.say.vars['x'] ?? '');
+      const y = String(m.say.vars['y'] ?? '');
+      if (m.say.key === 'tr_dp_ed_keep') {
+        read += x;
+        wrote += x;
+      } else if (m.say.key === 'tr_dp_ed_replace') {
+        read += x;
+        wrote += y;
+        edits++;
+      } else if (m.say.key === 'tr_dp_ed_delete') {
+        read += x;
+        edits++;
+      } else if (m.say.key === 'tr_dp_ed_insert') {
+        wrote += y;
+        edits++;
+      }
+    }
+    assert.equal(read, a, `the edits of ${a} → ${b} read ${a}`);
+    assert.equal(wrote, b, `the edits of ${a} → ${b} write ${b}`);
+    assert.equal(edits, trace.answer, 'one edit per unit of distance');
+  }
+});
+
+test('0/1 knapsack matches brute force, and the chosen items fit and add up to the answer', () => {
+  const rnd = mulberry32(5);
+  for (let k = 0; k < 80; k++) {
+    const n = 1 + Math.floor(rnd() * 6);
+    const items = Array.from({ length: n }, () => ({ w: 1 + Math.floor(rnd() * 6), v: Math.floor(rnd() * 10) }));
+    const cap = Math.floor(rnd() * 12);
+    const trace = knapsack(items, cap);
+    checkTable(trace, `knapsack #${k}`);
+    assert.equal(trace.answer, bruteKnapsack(items, cap), `knapsack #${k}`);
+    const done = trace.steps.at(-1);
+    const chosen = done?.picks.map(([r]) => items[r - 1]) ?? [];
+    const weight = chosen.reduce((s, it) => s + (it?.w ?? 0), 0);
+    const value = chosen.reduce((s, it) => s + (it?.v ?? 0), 0);
+    assert.ok(weight <= cap, 'the chosen items fit in the bag');
+    assert.equal(value, trace.answer, 'the chosen items are worth the answer');
+  }
+});
+
+test('the generated knapsack data is reproducible and in range', () => {
+  assert.deepEqual(randomItems(3), randomItems(3));
+  for (let seed = 1; seed < 30; seed++) {
+    const { items, capacity } = randomItems(seed);
+    assert.equal(items.length, 4);
+    assert.equal(capacity, 8);
+    for (const it of items) {
+      assert.ok(it.w >= 1 && it.w <= 5);
+      assert.ok(it.v >= 1 && it.v <= 9);
+    }
+  }
+});
+
+test('typed words keep letters only, in capitals, nine at most', () => {
+  assert.equal(cleanWord('kitten'), 'KITTEN');
+  assert.equal(cleanWord(' a-b c1 '), 'ABC');
+  assert.equal(cleanWord('été'), 'ÉTÉ');
+  assert.equal(cleanWord('abcdefghijklmnop'), 'ABCDEFGHI');
+  assert.equal(cleanWord('123'), '');
+});

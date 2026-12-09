@@ -13,8 +13,14 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 - The curriculum lives in one catalog (`src/catalog.ts`): 25 topics with category, level and honest costs (graph searches show both the textbook cost and this page's cost).
 - Step captions of the data structures are translated (`src/trace-text.ts`): the French interface no longer shows English captions.
 - "Predict the next step" quiz on every sort and search (`src/quiz.ts`): it pauses on a real comparison from the trace, offers the actions that can follow one in this algorithm, plays the real next step once answered and keeps a score per topic. Digits answer from the keyboard. Data structures and graph searches have no quiz yet.
+- "The code" card under the stage for all 33 topics (`src/listings.ts`, `src/code-panel.ts`): a commented TypeScript version of the algorithm with syntax colours, the line doing the current step lit (and repeated under the caption, so it stays in view beside the animation), a worked example with its expected output, and a copy button. The listings are real code: the unit tests compile and run each one on random inputs and check it returns what the animation shows, with the same comparisons, swaps, writes and letter reads, and that every step has a line to light. Data structures are classes: their example is a series of calls on one object, each with its result, and the tests run random operations on each class and on the traced structure and compare every answer and the internal state after each one.
 
 ### Algorithms and structures
+
+- Graphs on nodes and edges (`src/network.ts`): topological sort (Kahn), Kruskal's minimum spanning tree with union-find, and Prim's. Each node shows a live label (arrows still to come, group, cheapest known link); kept edges turn green, loop-closing ones are dashed. New data draws a new connected graph. Kruskal and Prim are tested against a brute-force minimum spanning tree.
+- String matching chapter (`src/text-search.ts`): Knuth–Morris–Pratt with its prefix table built step by step, then the pattern sliding under the text; on a slide, the table entry that decides the jump is circled. The final caption compares its comparisons with the plain search, honestly (on short inputs the plain search can win). Learners type their own text and pattern.
+- Backtracking chapter (`src/backtracking.ts`): N-Queens on a drawn board from 4 × 4 to 8 × 8. Every square tried is shown; a conflict draws a dashed line from the queen that attacks it; a dead end takes back the queen above. Tested against trying every permutation.
+- Dynamic programming chapter (`src/dp.ts`): longest common subsequence, edit distance and 0/1 knapsack, drawn as tables filled cell by cell. Each fill lights the cells it reads, with arrows; a traceback then rebuilds the answer itself (the shared letters, the edit script, the chosen items). Learners can type their own pair of words. Tested against brute force.
 
 - Traced stack, circular queue and singly linked list (`src/structures.ts`), with named pointers and tests against native models.
 - Jump, interpolation, exponential and ternary search (`src/search-advanced.ts`).
@@ -31,7 +37,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 ### Project
 
 - Mission tracking documents: `PROJECT_PROGRESS.md`, `ROADMAP.md`, `CURRICULUM.md`, `DECISIONS.md`.
-- 105 unit tests and 17 browser tests.
+- 123 unit tests and 21 browser tests.
 
 ## [1.0.0]
 

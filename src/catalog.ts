@@ -3,7 +3,7 @@
 // that says what exists. Costs describe the code in this repository, not an idealised version; where the two
 // differ, a note says so.
 
-export type Category = 'search' | 'sort' | 'structure' | 'graph';
+export type Category = 'search' | 'sort' | 'structure' | 'graph' | 'dp' | 'backtrack' | 'string';
 
 /** 1 beginner, 2 intermediate, 3 advanced. */
 export type Level = 1 | 2 | 3;
@@ -21,10 +21,12 @@ export interface Topic {
   stable?: boolean;
   /** Translation key of a note shown under the cost table, when the costs need a caveat. */
   note?: string;
+  /** How the stage draws the topic, when it differs from its category: 'network' draws nodes and edges. */
+  view?: 'network';
 }
 
 /** Categories in the order a learner meets them. */
-export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph'];
+export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph', 'dp', 'backtrack', 'string'];
 
 const searchCost = (best: string, avg: string, worst: string): [string, string][] => [
   ['cx_best', best],
@@ -226,6 +228,97 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(V)'],
     ],
     note: 'note_dijkstra',
+  },
+  {
+    id: 'topo',
+    category: 'graph',
+    view: 'network',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(V + E)'],
+      ['cx_here', 'O(V² + E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_topo',
+  },
+  {
+    id: 'kruskal',
+    category: 'graph',
+    view: 'network',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(E log E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_kruskal',
+  },
+  {
+    id: 'prim',
+    category: 'graph',
+    view: 'network',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(E log V)'],
+      ['cx_here', 'O(V² + E·V)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_prim',
+  },
+
+  // Dynamic programming: a table of smaller answers, filled in order, then read back.
+  {
+    id: 'lcs',
+    category: 'dp',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(n · m)'],
+      ['cx_space', 'O(n · m)'],
+    ],
+    note: 'note_lcs',
+  },
+  {
+    id: 'edit',
+    category: 'dp',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(n · m)'],
+      ['cx_space', 'O(n · m)'],
+    ],
+    note: 'note_lcs',
+  },
+  {
+    id: 'knapsack',
+    category: 'dp',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(n · W)'],
+      ['cx_space', 'O(n · W)'],
+    ],
+    note: 'note_knapsack',
+  },
+
+  // Backtracking: try, check, undo.
+  {
+    id: 'queens',
+    category: 'backtrack',
+    level: 2,
+    cost: [
+      ['cx_worst', 'O(n!)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_queens',
+  },
+
+  // Strings: finding a pattern in a text without reading any letter twice in a row of matches.
+  {
+    id: 'kmp',
+    category: 'string',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(n + m)'],
+      ['cx_space', 'O(m)'],
+    ],
+    note: 'note_kmp',
   },
 ];
 

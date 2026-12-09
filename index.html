@@ -68,6 +68,10 @@
           <div class="caption">
             <h2 class="sr-only" data-i18n="explainTitle"></h2>
             <p id="explain" role="status" aria-live="polite"></p>
+            <a id="code-now" class="code-now" href="#code-card" hidden>
+              <span id="code-now-n"></span>
+              <code id="code-now-text"></code>
+            </a>
           </div>
 
           <div class="transport">
@@ -107,12 +111,39 @@
               <li data-kinds="sort search graph"><i class="sw sw-visited"></i><span data-i18n="legend_visited"></span></li>
               <li data-kinds="graph"><i class="sw sw-path"></i><span data-i18n="legend_path"></span></li>
               <li data-kinds="graph"><i class="sw sw-wall"></i><span data-i18n="legend_wall"></span></li>
+              <li data-kinds="dp"><i class="sw sw-active"></i><span data-i18n="legend_dp_cell"></span></li>
+              <li data-kinds="dp"><i class="sw sw-frontier"></i><span data-i18n="legend_dp_read"></span></li>
+              <li data-kinds="dp"><i class="sw sw-trail"></i><span data-i18n="legend_dp_path"></span></li>
+              <li data-kinds="dp"><i class="sw sw-settled"></i><span data-i18n="legend_dp_pick"></span></li>
+              <li data-kinds="backtrack"><i class="sw sw-active"></i><span data-i18n="legend_q_try"></span></li>
+              <li data-kinds="backtrack"><i class="sw sw-wall"></i><span data-i18n="legend_q_queen"></span></li>
+              <li data-kinds="backtrack"><i class="sw sw-bad"></i><span data-i18n="legend_q_attack"></span></li>
+              <li data-kinds="backtrack"><i class="sw sw-settled"></i><span data-i18n="legend_q_solved"></span></li>
+              <li data-kinds="string"><i class="sw sw-active"></i><span data-i18n="legend_kmp_compare"></span></li>
+              <li data-kinds="string"><i class="sw sw-trail"></i><span data-i18n="legend_kmp_match"></span></li>
+              <li data-kinds="string"><i class="sw sw-bad"></i><span data-i18n="legend_kmp_miss"></span></li>
+              <li data-kinds="network"><i class="sw sw-active"></i><span data-i18n="legend_n_active"></span></li>
+              <li data-kinds="network"><i class="sw sw-frontier"></i><span data-i18n="legend_n_ready"></span></li>
+              <li data-kinds="network"><i class="sw sw-settled"></i><span data-i18n="legend_n_kept"></span></li>
+              <li data-kinds="network"><i class="sw sw-visited"></i><span data-i18n="legend_n_dropped"></span></li>
             </ul>
             <p class="keys">
               <kbd data-i18n="k_space">Space</kbd> <span data-i18n="k_play"></span> · <kbd>←</kbd> <kbd>→</kbd>
               <span data-i18n="k_step"></span> · <kbd>/</kbd> <span data-i18n="k_search"></span>
             </p>
           </div>
+        </section>
+
+        <section id="code-card" class="card code-card" aria-labelledby="s-code">
+          <div class="code-head">
+            <h2 id="s-code" data-i18n="codeTitle"></h2>
+            <span class="code-lang">TypeScript</span>
+            <button id="code-copy" class="small" type="button" data-i18n="copyCode"></button>
+          </div>
+          <p class="note" data-i18n="codeNote"></p>
+          <pre id="code" class="code" tabindex="0" aria-labelledby="s-code"><code id="code-lines"></code></pre>
+          <h3 class="code-sub" data-i18n="codeExample"></h3>
+          <pre class="code code-example"><code id="code-example"></code></pre>
         </section>
 
         <section id="quiz" class="card quiz" aria-labelledby="s-quiz">
@@ -130,12 +161,20 @@
           <h2 id="s-controls" data-i18n="controls"></h2>
           <div class="data-row">
             <label class="field" id="size-field">
-              <span><span data-i18n="size"></span> <output id="size-out"></output></span>
+              <span><span id="size-label" data-i18n="size"></span> <output id="size-out"></output></span>
               <input id="size" type="range" min="5" max="40" step="1" value="12" />
             </label>
             <label class="field" id="target-field">
               <span data-i18n="target"></span>
               <input id="target" type="number" min="0" max="99" value="0" />
+            </label>
+            <label class="field word-field" id="word-a-field">
+              <span id="word-a-label" data-i18n="wordA"></span>
+              <input id="word-a" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            </label>
+            <label class="field word-field" id="word-b-field">
+              <span id="word-b-label" data-i18n="wordB"></span>
+              <input id="word-b" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" />
             </label>
             <button id="new" type="button" data-i18n="newData"></button>
           </div>
