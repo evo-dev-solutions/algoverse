@@ -125,7 +125,11 @@ test('topic search filters the sidebar and Enter opens the first match', async (
   const visible = await page.$$eval('#topic-list li:not([hidden]) .topic-btn', (els) =>
     els.map((el) => (el as HTMLElement).dataset['topic']),
   );
-  assert.deepEqual(visible, ['bst', 'avl', 'trie', 'kruskal', 'prim'], 'the tree topics, spanning trees included');
+  assert.deepEqual(
+    visible,
+    ['bst', 'avl', 'trie', 'kruskal', 'prim', 'huffman'],
+    'the tree topics, spanning and code trees included',
+  );
   await page.fill('#search', 'zzzz');
   assert.equal(await page.isVisible('#no-results'), true, 'an empty search says so');
   await page.fill('#search', 'dijkstra');
@@ -190,15 +194,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 37/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 38/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 37/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 38/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 37/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 38/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -280,6 +284,25 @@ test('graph and tree topics ask about the next decision, named in the question',
   assert.equal(await page.locator('.quiz-option').count(), 5);
   await choose(page, 'prim');
   assert.equal(await page.isHidden('#quiz'), true, 'Prim has no quiz yet');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('Huffman coding follows the typed text and ends on its bit count', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'huffman');
+  assert.equal(await page.isVisible('#word-a'), true, 'one text field');
+  assert.equal(await page.isHidden('#word-b'), true, 'no second field');
+  await page.fill('#word-a', 'aaaa bbc!');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  assert.equal(await page.inputValue('#word-a'), 'AAAABBC');
+  await page.keyboard.press('End');
+  // C and B join first, then A: A = 1, B = 01, C = 00, so 4 + 4 + 2 bits, against 7 × 2 with equal-length codes.
+  assert.equal(
+    (await page.textContent('#explain'))?.trim(),
+    'The text takes 10 bits instead of 14 with codes of equal length: frequent letters got short codes',
+  );
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -474,7 +497,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 37);
+  assert.equal(ids.length, 38);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -483,7 +506,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^37 of 37/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^38 of 38/);
   assert.deepEqual(errors, []);
   await page.close();
 });

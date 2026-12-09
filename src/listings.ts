@@ -1345,6 +1345,32 @@ function selectActivities(acts: Activity[]): Activity[] {
   return chosen; // @tr_as_done
 }`,
   },
+  huffman: {
+    fn: 'huffmanCodes',
+    args: ['ABRACADABRA'],
+    expected: { A: '0', C: '100', D: '101', B: '110', R: '111' },
+    source: `type Node = { w: number; ch?: string; left?: Node; right?: Node };
+
+/** A code of 0s and 1s for each letter, shorter for frequent letters, none the start of another (Huffman). */
+function huffmanCodes(text: string): Record<string, string> {
+  const count = new Map<string, number>();
+  for (const c of text) count.set(c, (count.get(c) ?? 0) + 1);
+  let forest: Node[] = [...count].map(([ch, w]) => ({ w, ch })); // one tree per letter @tr_hf_start
+  while (forest.length > 1) {
+    forest.sort((a, b) => a.w - b.w); // ties keep their order
+    const [a, b] = forest; // the two lightest @tr_hf_pick
+    forest = [...forest.slice(2), { w: a.w + b.w, left: a, right: b }]; // join them @tr_hf_merge
+  }
+  const codes: Record<string, string> = {};
+  const walk = (n: Node, path: string): void => {
+    if (n.ch !== undefined) codes[n.ch] = path || '0'; // @tr_hf_codes
+    if (n.left) walk(n.left, path + '0');
+    if (n.right) walk(n.right, path + '1');
+  };
+  walk(forest[0], '');
+  return codes; // @tr_hf_done
+}`,
+  },
   bellman: {
     fn: 'bellmanFord',
     args: [

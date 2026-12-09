@@ -22,7 +22,7 @@ export interface Topic {
   /** Translation key of a note shown under the cost table, when the costs need a caveat. */
   note?: string;
   /** How the stage draws the topic, when it differs from its category: 'network' draws nodes and edges. */
-  view?: 'network';
+  view?: 'network' | 'forest';
 }
 
 /** Categories in the order a learner meets them. */
@@ -308,6 +308,18 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(n)'],
     ],
     note: 'note_activity',
+  },
+  {
+    id: 'huffman',
+    category: 'greedy',
+    view: 'forest',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(n + k log k)'],
+      ['cx_here', 'O(n + k² log k)'],
+      ['cx_space', 'O(k)'],
+    ],
+    note: 'note_huffman',
   },
 
   // Dynamic programming: a table of smaller answers, filled in order, then read back.

@@ -183,6 +183,11 @@ const EN = {
   tr_as_keep: '{a} starts at {s}, once the room is free: keep it. The room is now busy until {e}',
   tr_as_skip: '{a} starts at {s}, before the room is free at {t}: skip it',
   tr_as_done: '{k} activities kept: {list}. No other choice keeps more',
+  tr_hf_start: '{n} letters, {k} different ones. Each becomes a tree of one node, weighted by how often it appears',
+  tr_hf_pick: 'The two lightest trees: {a} ({x}) and {b} ({y})',
+  tr_hf_merge: 'Join them under a new node of weight {w}: {a} on the 0 side, {b} on the 1 side',
+  tr_hf_codes: 'One tree is left. Each letter’s code is its path from the top, 0 for left and 1 for right: {list}',
+  tr_hf_done: 'The text takes {bits} bits instead of {fixed} with codes of equal length: frequent letters got short codes',
 } as const;
 
 export type TraceKey = keyof typeof EN;
@@ -371,6 +376,12 @@ const FR: Record<TraceKey, string> = {
   tr_as_keep: '{a} commence à {s}, quand la salle est libre : on la garde. La salle est prise jusqu’à {e}',
   tr_as_skip: '{a} commence à {s}, avant que la salle soit libre à {t} : on l’écarte',
   tr_as_done: '{k} activités gardées : {list}. Aucun autre choix n’en garde plus',
+  tr_hf_start: '{n} lettres, dont {k} différentes. Chacune devient un arbre d’un seul nœud, pesant son nombre d’apparitions',
+  tr_hf_pick: 'Les deux arbres les plus légers : {a} ({x}) et {b} ({y})',
+  tr_hf_merge: 'On les réunit sous un nouveau nœud de poids {w} : {a} du côté 0, {b} du côté 1',
+  tr_hf_codes: 'Il ne reste qu’un arbre. Le code d’une lettre est son chemin depuis le haut, 0 à gauche et 1 à droite : {list}',
+  tr_hf_done:
+    'Le texte prend {bits} bits au lieu de {fixed} avec des codes de même longueur : les lettres fréquentes ont des codes courts',
 };
 
 export const TRACE_STRINGS: { en: Record<TraceKey, string>; fr: Record<TraceKey, string> } = { en: EN, fr: FR };
