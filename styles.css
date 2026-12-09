@@ -726,6 +726,16 @@ input[type='range'] {
   border-color: var(--bad);
   background: color-mix(in srgb, var(--bad) 10%, var(--card));
 }
+.quiz-hint {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+#quiz-hint {
+  margin: 0.6rem 0.4rem 0 0;
+}
 .quiz-feedback {
   margin-top: 0.6rem;
   font-weight: 600;

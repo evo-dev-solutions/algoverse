@@ -124,6 +124,7 @@ test('every keyed prompt and choice is written in both languages, with all its v
   for (const [id, spec] of Object.entries(KEYED_QUIZZES)) {
     for (const lang of ['en', 'fr'] as const) {
       assert.ok(DICTS[lang][`qp_${id}`], `${lang} qp_${id}`);
+      assert.ok(DICTS[lang][`qh_${id}`], `${lang} qh_${id}`);
       for (const k of [...spec.keys, ...(spec.other ? [spec.other] : [])]) assert.ok(DICTS[lang][`qo_${k}`], `${lang} qo_${k}`);
     }
   }
@@ -132,6 +133,8 @@ test('every keyed prompt and choice is written in both languages, with all its v
   assert.ok(q);
   for (const lang of ['en', 'fr'] as const) {
     assert.doesNotMatch(format(DICTS[lang]['qp_bellman'] ?? '', q.vars), /\{\w+\}/);
+    assert.doesNotMatch(format(DICTS[lang]['qh_bellman'] ?? '', q.vars), /\{\w+\}/);
+    assert.ok(DICTS[lang]['qh_sort'] && DICTS[lang]['qh_search']);
     for (const o of q.options) assert.doesNotMatch(format(DICTS[lang][`qo_${o}`] ?? '', q.vars), /\{\w+\}/);
   }
 });

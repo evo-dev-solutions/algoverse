@@ -52,6 +52,7 @@ test('each look is followed by its keep or skip, and the drawing agrees with the
     );
     steps.forEach((s, k) => {
       if (s.action === 'look') assert.match(steps[k + 1]?.action ?? '', /^(keep|skip)$/);
+      if (s.action === 'look') assert.notEqual(s.say.vars['t'], '–', 'the room is free from the start of the day');
       if (s.action === 'skip') assert.ok((s.free ?? -1) > Number(s.say.vars['s']), 'a skipped activity starts too early');
       assert.equal(format(TRACE_STRINGS.en[s.say.key], s.say.vars), s.message);
       assert.doesNotMatch(format(TRACE_STRINGS.fr[s.say.key], s.say.vars), /\{\w+\}/);

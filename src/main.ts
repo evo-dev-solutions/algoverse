@@ -113,6 +113,8 @@ let question: { at: number; answer: string; options: readonly string[]; vars?: V
 let answered: string | null = null;
 let score: Score = { asked: 0, right: 0 };
 let quizEmpty = false;
+/** Whether the hint for the open question is shown. */
+let hinted = false;
 
 const kind = (): Kind => KIND[algo] ?? 'sort';
 const totalSteps = (): number => {
@@ -1840,6 +1842,7 @@ function askQuestion(): void {
     question = nextQuestion(arrayTrace.steps, from);
   }
   answered = null;
+  hinted = false;
   quizEmpty = question === null;
   if (question) {
     goTo(question.at);
@@ -1864,6 +1867,7 @@ function answerQuestion(a: string): void {
 function resetQuiz(keepScore: boolean): void {
   question = null;
   answered = null;
+  hinted = false;
   quizEmpty = false;
   if (!keepScore) score = { asked: 0, right: 0 };
   renderQuiz();
@@ -1877,6 +1881,13 @@ function renderQuiz(): void {
   const options = $('quiz-options');
   const feedback = $('quiz-feedback');
   const button = $('quiz-start');
+  const hint = $('quiz-hint');
+  const hintText = $('quiz-hint-text');
+  hint.hidden = question === null || answered !== null || hinted;
+  hintText.hidden = question === null || !hinted;
+  if (question && hinted) {
+    hintText.textContent = t(keyedSpec() ? 'qh_' + algo : kind() === 'search' ? 'qh_search' : 'qh_sort', question.vars ?? {});
+  }
   options.replaceChildren();
   delete feedback.dataset['state'];
   feedback.textContent = '';
@@ -2000,6 +2011,11 @@ function boot(): void {
   $input('scrub').addEventListener('input', (ev) => goTo(Number((ev.target as HTMLInputElement).value)));
   $('new').addEventListener('click', newData);
   $('quiz-start').addEventListener('click', askQuestion);
+  $('quiz-hint').addEventListener('click', () => {
+    hinted = true;
+    renderQuiz();
+    $('quiz-options').querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+  });
   $('code-copy').addEventListener('click', () => void copyListing());
   $('play').addEventListener('click', togglePlay);
   $('back').addEventListener('click', () => goTo(index - 1));

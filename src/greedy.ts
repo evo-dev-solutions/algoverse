@@ -63,7 +63,7 @@ export function activitySelection(acts: readonly Activity[]): GreedyTrace {
   for (const i of rows) {
     const a = acts[i];
     if (!a) continue;
-    const vars = { a: actName(i), s: a.start, e: a.end, t: free ?? '–' };
+    const vars = { a: actName(i), s: a.start, e: a.end, t: free ?? 0 };
     states[i] = 'active';
     push('look', 'tr_as_look', vars);
     if (free !== null && a.start < free) {

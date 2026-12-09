@@ -271,6 +271,15 @@ test('graph and tree topics ask about the next decision, named in the question',
   // The caption now names the same edge as the question.
   const edge = prompt.match(/[A-G] → [A-G] \(-?\d\)/)?.[0] ?? '';
   assert.ok(((await page.textContent('#explain')) ?? '').startsWith(edge), 'the step shown is the edge asked about');
+  // A hint can be asked before answering; it names the same edge, and it goes away with the next question.
+  await page.click('#quiz-start');
+  await page.click('#quiz-hint');
+  assert.match((await page.textContent('#quiz-hint-text')) ?? '', /^Add -?\d+ to the cost by [A-G]/);
+  assert.equal(await page.isHidden('#quiz-hint'), true, 'the hint button goes once used');
+  await page.click('.quiz-option >> nth=0');
+  await page.click('#quiz-start');
+  assert.equal(await page.isHidden('#quiz-hint-text'), true);
+  assert.equal(await page.isVisible('#quiz-hint'), true);
   await choose(page, 'kruskal');
   await page.click('#quiz-start');
   assert.match((await page.textContent('#quiz-prompt')) ?? '', /^Next edge: [A-G]–[A-G]/);
