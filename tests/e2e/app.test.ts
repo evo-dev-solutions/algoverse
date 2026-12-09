@@ -336,7 +336,7 @@ test('graph topics on nodes and edges: Kruskal and Prim agree, and the topologic
   await page.close();
 });
 
-test('the code card lights the line doing each step and hides for topics without a listing', async () => {
+test('the code card lights the line doing each step, for functions and for classes', async () => {
   const { page, errors } = await openPage(browser, `${url}?alg=bubble`);
   await ready(page);
   assert.equal(await page.isVisible('#code-card'), true);
@@ -360,11 +360,14 @@ test('the code card lights the line doing each step and hides for topics without
   assert.match((await page.textContent('#code-lines')) ?? '', /function kmp\(text: string, pattern: string\)/);
   await page.click('#forward');
   assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /lps\[0\] is always 0/);
-  // The hash tables, the heap and the search tree have no listing yet: the card and the strip are hidden rather
-  // than empty.
+  // A structure shows a class, and its example is a series of calls on one object. Its first step already
+  // hashes a key; the next one puts the key in its bucket.
   await choose(page, 'hash');
-  assert.equal(await page.isVisible('#code-card'), false);
-  assert.equal(await page.isVisible('#code-now'), false);
+  assert.equal(await page.isVisible('#code-card'), true);
+  assert.match((await page.textContent('#code-example')) ?? '', /const table = new ChainedHashTable\(4\);/);
+  assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /const chain = this\.buckets\[this\.index\(key\)\];/);
+  await page.click('#forward');
+  assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /chain\.unshift\(key\);/);
   assert.deepEqual(errors, []);
   await page.close();
 });

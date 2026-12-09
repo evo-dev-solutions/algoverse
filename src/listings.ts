@@ -500,6 +500,313 @@ class LinkedList {
   }
 }`,
   },
+  hash: {
+    fn: 'ChainedHashTable',
+    args: [4],
+    calls: {
+      name: 'table',
+      steps: [
+        ['set', 7],
+        ['set', 11],
+        ['set', 3],
+        ['has', 11],
+        ['delete', 7],
+        ['has', 7],
+      ],
+    },
+    expected: [undefined, undefined, undefined, true, true, false],
+    source: `/** Each bucket holds a list (a chain) of the keys whose hash points at it, so collisions simply share. */
+class ChainedHashTable {
+  private buckets: number[][];
+  private size = 0;
+
+  constructor(capacity = 8) {
+    this.buckets = Array.from({ length: capacity }, () => []);
+  }
+
+  private index(key: number): number {
+    const m = this.buckets.length;
+    return ((key % m) + m) % m; // key mod m, kept positive for negative keys
+  }
+
+  set(key: number): void {
+    const chain = this.buckets[this.index(key)]; // @tr_h_hash
+    if (chain.includes(key)) return; // already stored @tr_h_update
+    chain.unshift(key); // new keys join the front of the chain, even after a collision @tr_h_collision @tr_h_insert
+    this.size++;
+    if (this.size / this.buckets.length > 0.75) this.grow(); // too full: chains get long, so double the buckets
+  }
+
+  has(key: number): boolean {
+    const chain = this.buckets[this.index(key)]; // only this bucket can hold it @tr_h_look
+    for (const k of chain) {
+      if (k === key) return true; // @tr_h_compare @tr_h_found
+    }
+    return false; // @tr_h_miss
+  }
+
+  delete(key: number): boolean {
+    const chain = this.buckets[this.index(key)]; // @delLook
+    const at = chain.indexOf(key);
+    if (at === -1) return false; // @tr_h_miss_del
+    chain.splice(at, 1); // @tr_h_delete
+    this.size--;
+    return true;
+  }
+
+  private grow(): void {
+    const old = this.buckets;
+    this.buckets = Array.from({ length: old.length * 2 }, () => []); // @tr_h_grow
+    // Every key moves to the bucket its hash points at now; each chain keeps its order.
+    for (const chain of old) {
+      for (const k of [...chain].reverse()) this.buckets[this.index(k)].unshift(k); // @tr_h_rehash
+    }
+  }
+}`,
+  },
+  open: {
+    fn: 'OpenHashTable',
+    args: [8],
+    calls: {
+      name: 'table',
+      steps: [
+        ['set', 3],
+        ['set', 11],
+        ['delete', 3],
+        ['has', 11],
+        ['set', 19],
+        ['has', 3],
+      ],
+    },
+    expected: [undefined, undefined, true, true, undefined, false],
+    source: `/** Keys live in the slots themselves. A taken slot sends a key to the next one (linear probing), and a
+ * deleted key leaves a tombstone so that searches keep walking past it. */
+class OpenHashTable {
+  private slots: (number | null)[];
+  private dead: boolean[]; // tombstones
+  private count = 0;
+
+  constructor(capacity = 8) {
+    this.slots = new Array<number | null>(capacity).fill(null);
+    this.dead = new Array<boolean>(capacity).fill(false);
+  }
+
+  private home(key: number): number {
+    const m = this.slots.length;
+    return ((key % m) + m) % m; // the slot the key tries first
+  }
+
+  set(key: number): void {
+    const cap = this.slots.length;
+    const h = this.home(key); // @tr_h_hash
+    let firstDead = -1;
+    for (let k = 0; k < cap; k++) {
+      const i = (h + k) % cap;
+      if (this.slots[i] === null) {
+        // An empty slot: the key is not in the table. Use the first tombstone passed, if any, or this slot.
+        const at = firstDead !== -1 ? firstDead : i;
+        this.slots[at] = key; // @tr_o_place @tr_o_place_reuse
+        this.dead[at] = false;
+        this.count++;
+        if (this.count * 2 > cap) this.grow(); // more than half full: probes get long, so double the table
+        return;
+      }
+      if (this.dead[i]) {
+        if (firstDead === -1) firstDead = i; // a tombstone: remember it and keep looking @tr_o_tomb
+        continue;
+      }
+      if (this.slots[i] !== key) continue; // another key lives here: try the next slot @tr_o_collision
+      return; // the key is already here @tr_o_update
+    }
+    if (firstDead !== -1) {
+      this.slots[firstDead] = key; // no empty slot left, but a tombstone to reuse @tr_o_place_tomb
+      this.dead[firstDead] = false;
+      this.count++;
+      return;
+    }
+    this.grow(); // every slot holds a key: grow, then try again
+    this.set(key);
+  }
+
+  has(key: number): boolean {
+    const cap = this.slots.length;
+    const h = this.home(key); // @tr_o_start
+    for (let k = 0; k < cap; k++) {
+      const i = (h + k) % cap;
+      if (this.slots[i] === null) break; // an empty slot: the key would have been placed here
+      if (!this.dead[i] && this.slots[i] === key) return true; // else walk on past it @tr_o_found @tr_o_next @hasTomb
+    }
+    return false; // @tr_o_miss
+  }
+
+  delete(key: number): boolean {
+    const cap = this.slots.length;
+    const h = this.home(key);
+    for (let k = 0; k < cap; k++) {
+      const i = (h + k) % cap;
+      if (this.slots[i] === null) break;
+      if (this.dead[i] || this.slots[i] !== key) continue;
+      this.dead[i] = true; // a tombstone, so searches still walk past this slot @tr_o_delete
+      this.count--;
+      return true;
+    }
+    return false; // @tr_o_miss_del
+  }
+
+  private grow(): void {
+    const old = this.slots.filter((v, i) => v !== null && !this.dead[i]);
+    this.slots = new Array<number | null>(this.slots.length * 2).fill(null); // @tr_o_grow
+    this.dead = new Array<boolean>(this.slots.length).fill(false);
+    this.count = 0;
+    for (const key of old) {
+      let i = this.home(key);
+      while (this.slots[i] !== null) i = (i + 1) % this.slots.length;
+      this.slots[i] = key; // every key moves to its new home @tr_o_rehash
+      this.count++;
+    }
+  }
+}`,
+  },
+  pq: {
+    fn: 'MinHeap',
+    args: [],
+    calls: {
+      name: 'heap',
+      steps: [['insert', 5], ['insert', 2], ['insert', 8], ['peek'], ['extractMin'], ['extractMin']],
+    },
+    expected: [undefined, undefined, undefined, 2, 2, 5],
+    source: `/** A min-heap in an array: every parent is at most its children, so the smallest value sits at index 0.
+ * The children of index i are at 2i + 1 and 2i + 2. */
+class MinHeap {
+  private heap: number[] = [];
+
+  insert(v: number): void {
+    this.heap.push(v); // the new value starts at the end @tr_p_insert
+    let i = this.heap.length - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (this.heap[parent] <= this.heap[i]) break; // its parent is not larger: it is in place @tr_p_parent
+      this.swap(i, parent); // otherwise it climbs one level
+      i = parent;
+    }
+  }
+
+  peek(): number | undefined {
+    return this.heap[0]; // the smallest value is at the root @tr_p_peek
+  }
+
+  extractMin(): number | undefined {
+    if (this.heap.length === 0) return undefined;
+    const top = this.heap[0];
+    const last = this.heap.pop()!;
+    if (this.heap.length === 0) return top; // it was the only value @tr_p_last
+    this.heap[0] = last; // the last value moves to the root, then sinks @tr_p_extract
+    let i = 0;
+    for (;;) {
+      const l = 2 * i + 1;
+      const r = l + 1;
+      let smallest = i;
+      if (l < this.heap.length && this.heap[l] < this.heap[smallest]) smallest = l; // @tr_p_left
+      if (r < this.heap.length && this.heap[r] < this.heap[smallest]) smallest = r; // @tr_p_right
+      if (smallest === i) return top; // no child is smaller: the heap is whole again
+      this.swap(i, smallest);
+      i = smallest;
+    }
+  }
+
+  private swap(a: number, b: number): void {
+    [this.heap[a], this.heap[b]] = [this.heap[b], this.heap[a]]; // @tr_p_swap
+  }
+}`,
+  },
+  bst: {
+    fn: 'BinarySearchTree',
+    args: [],
+    calls: {
+      name: 'tree',
+      steps: [['insert', 8], ['insert', 3], ['insert', 10], ['insert', 6], ['has', 6], ['delete', 3], ['inorder']],
+    },
+    expected: [true, true, true, true, true, true, [6, 8, 10]],
+    source: `type TreeNode = { value: number; left: TreeNode | null; right: TreeNode | null };
+
+/** At every node, smaller values sit on the left and larger on the right, so a search follows one path down. */
+class BinarySearchTree {
+  private root: TreeNode | null = null;
+
+  insert(v: number): boolean {
+    const node: TreeNode = { value: v, left: null, right: null };
+    if (!this.root) {
+      this.root = node; // the first value becomes the root @tr_b_root
+      return true;
+    }
+    let cur = this.root;
+    for (;;) {
+      if (v === cur.value) return false; // already in the tree: no duplicates @tr_b_compare @tr_b_dup
+      if (v < cur.value) {
+        if (!cur.left) {
+          cur.left = node; // a free place on the left @tr_b_left
+          return true;
+        }
+        cur = cur.left;
+      } else {
+        if (!cur.right) {
+          cur.right = node; // a free place on the right @tr_b_right
+          return true;
+        }
+        cur = cur.right;
+      }
+    }
+  }
+
+  has(v: number): boolean {
+    let cur = this.root;
+    while (cur) {
+      if (v === cur.value) return true; // @hasCompare @tr_b_found
+      cur = v < cur.value ? cur.left : cur.right; // smaller: go left; larger: go right
+    }
+    return false; // fell off the tree: not there @tr_b_miss
+  }
+
+  delete(v: number): boolean {
+    if (!this.has(v)) return false;
+    this.root = this.remove(this.root, v); // @tr_b_delete
+    return true;
+  }
+
+  private remove(n: TreeNode | null, v: number): TreeNode | null {
+    if (!n) return null;
+    if (v < n.value) {
+      n.left = this.remove(n.left, v);
+      return n;
+    }
+    if (v > n.value) {
+      n.right = this.remove(n.right, v);
+      return n;
+    }
+    if (!n.left) return n.right; // no left child: the right subtree takes its place
+    if (!n.right) return n.left;
+    // Two children: copy in the smallest value of the right subtree (the successor), then remove that one.
+    let succ = n.right;
+    while (succ.left) succ = succ.left; // @tr_b_succ
+    n.value = succ.value;
+    n.right = this.remove(n.right, succ.value);
+    return n;
+  }
+
+  /** The values in order: left subtree, node, right subtree. */
+  inorder(): number[] {
+    const out: number[] = [];
+    const walk = (n: TreeNode | null): void => {
+      if (!n) return;
+      walk(n.left);
+      out.push(n.value); // @tr_b_visit
+      walk(n.right);
+    };
+    walk(this.root);
+    return out;
+  }
+}`,
+  },
   lcs: {
     fn: 'lcs',
     args: ['KITTEN', 'SITTING'],
