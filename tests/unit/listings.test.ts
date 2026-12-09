@@ -7,6 +7,7 @@ import { ChainedHashTable } from '../../src/hashtable';
 import { OpenHashTable } from '../../src/hashtable-open';
 import { MinHeap } from '../../src/priority-queue';
 import { BinarySearchTree } from '../../src/bst';
+import { AvlTree } from '../../src/avl';
 import { runDemo, type DemoStep } from '../../src/structure-demo';
 import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
@@ -344,6 +345,11 @@ const STRUCTURES = {
       return r < 0.45 ? ['insert', v] : r < 0.7 ? ['has', v] : r < 0.92 ? ['delete', v] : ['inorder'];
     },
   },
+  avl: {
+    make: () => new AvlTree(),
+    args: [],
+    ops: (): [string, ...number[]] => (rnd() < 0.7 ? ['insert', int(1, 40)] : ['has', int(1, 40)]),
+  },
 } as const;
 
 /** Fields the listing and the traced structure both keep, compared after every operation (TypeScript's private
@@ -369,6 +375,7 @@ const SAME_STATE: Partial<Record<keyof typeof STRUCTURES, readonly string[]>> = 
   open: ['slots', 'dead', 'count'],
   pq: ['heap'],
   bst: ['root'],
+  avl: ['root'],
 };
 
 for (const id of Object.keys(STRUCTURES) as (keyof typeof STRUCTURES)[]) {

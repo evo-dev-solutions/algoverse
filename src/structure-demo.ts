@@ -1,6 +1,7 @@
 // Scripted runs of the traced data structures, for the interface. Each run performs real operations on a
 // structure (stack, queue, list, heap, hash tables, binary search tree) and maps every recorded step to one
 // shape the canvas can draw.
+import { AvlTree } from './avl';
 import { BinarySearchTree, type BstNode } from './bst';
 import { ChainedHashTable } from './hashtable';
 import { OpenHashTable } from './hashtable-open';
@@ -8,7 +9,7 @@ import { MinHeap } from './priority-queue';
 import { CircularQueue, LinkedList, Stack } from './structures';
 import type { Say } from './trace-text';
 
-export type DemoKind = 'stack' | 'queue' | 'list' | 'hash' | 'pq' | 'open' | 'bst';
+export type DemoKind = 'stack' | 'queue' | 'list' | 'hash' | 'pq' | 'open' | 'bst' | 'avl';
 
 export interface DemoStep {
   action: string;
@@ -62,7 +63,7 @@ function countNodes(n: BstNode | null): number {
 /** Number of live values the structure holds at this step (tombstones and empty slots are not counted). */
 export function demoCount(kind: DemoKind, s: DemoStep): number {
   if (kind === 'hash') return s.buckets?.flat().length ?? 0;
-  if (kind === 'bst') return countNodes(s.tree);
+  if (kind === 'bst' || kind === 'avl') return countNodes(s.tree);
   if (kind === 'open') return s.items.filter((v, i) => v !== null && s.dead?.[i] !== true).length;
   return s.items.filter((v) => v !== null).length;
 }
@@ -128,6 +129,19 @@ export function runDemo(kind: DemoKind, values: readonly number[], target: numbe
         ...(x.tag ? { tag: x.tag } : {}),
       }),
     );
+  }
+  if (kind === 'avl') {
+    // Keys in rising order: a plain search tree would become a list, the AVL tree rotates to stay balanced.
+    const tree = new AvlTree();
+    const keys = [...new Set(values.slice(0, 7))].sort((a, b) => a - b);
+    for (const k of keys) tree.insert(k);
+    tree.insert(target);
+    tree.has(target);
+    return tree
+      .trace()
+      .map((x) =>
+        step({ action: x.action, message: x.message, say: x.say, tree: x.root, focus: x.node, ...(x.tag ? { tag: x.tag } : {}) }),
+      );
   }
   if (kind === 'bst') {
     const tree = new BinarySearchTree();

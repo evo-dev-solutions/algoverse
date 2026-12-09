@@ -194,6 +194,17 @@ export const TOPICS: readonly Topic[] = [
     ],
     note: 'note_bst',
   },
+  {
+    id: 'avl',
+    category: 'structure',
+    level: 3,
+    cost: [
+      ['insert', 'O(log n)'],
+      ['has', 'O(log n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_avl',
+  },
 
   // Graphs: traversal, then weighted shortest paths.
   {

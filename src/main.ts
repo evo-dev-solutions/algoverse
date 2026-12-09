@@ -300,7 +300,7 @@ function drawStructure(
     return;
   }
 
-  if (which === 'bst') {
+  if (which === 'bst' || which === 'avl') {
     // Each node sits at its in-order position (x) and its depth (y), so the drawing reads left to right as sorted.
     const placed = new Map<BstNode, { i: number; d: number }>();
     const edges: [BstNode, BstNode][] = [];

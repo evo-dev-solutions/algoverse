@@ -17,6 +17,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ### Algorithms and structures
 
+- AVL tree (`src/avl.ts`): keys arrive in rising order, the worst case of a plain search tree; each insert shows the comparisons, the height and balance check of every node on the way back up, and the single or double rotations, drawn on the tree. Tested on order, stored heights and balance after every insert, the four rotation cases, and every snapshot during a double rotation.
 - Graphs on nodes and edges (`src/network.ts`): topological sort (Kahn), Kruskal's minimum spanning tree with union-find, and Prim's. Each node shows a live label (arrows still to come, group, cheapest known link); kept edges turn green, loop-closing ones are dashed. New data draws a new connected graph. Kruskal and Prim are tested against a brute-force minimum spanning tree.
 - String matching chapter (`src/text-search.ts`): Knuth–Morris–Pratt with its prefix table built step by step, then the pattern sliding under the text; on a slide, the table entry that decides the jump is circled. The final caption compares its comparisons with the plain search, honestly (on short inputs the plain search can win). Learners type their own text and pattern.
 - Backtracking chapter (`src/backtracking.ts`): N-Queens on a drawn board from 4 × 4 to 8 × 8. Every square tried is shown; a conflict draws a dashed line from the queen that attacks it; a dead end takes back the queen above. Tested against trying every permutation.
