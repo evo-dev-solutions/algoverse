@@ -12,10 +12,10 @@
 
 ## Completed work
 
-- 34 sujets jouables pas à pas, en français et en anglais :
+- 35 sujets jouables pas à pas, en français et en anglais :
   - **Recherche** : linéaire, dichotomique, par saut, exponentielle, par interpolation, ternaire.
   - **Tri** : bulles, sélection, insertion, fusion, rapide, tas, comptage, radix, seau.
-  - **Structures** : pile, file circulaire, liste chaînée, table de hachage (chaînage), table à adressage ouvert, file de priorité (tas min), arbre binaire de recherche, arbre AVL (rotations tracées).
+  - **Structures** : pile, file circulaire, liste chaînée, table de hachage (chaînage), table à adressage ouvert, file de priorité (tas min), arbre binaire de recherche, arbre AVL (rotations tracées), trie.
   - **Graphes** : parcours en largeur, en profondeur, Dijkstra ; tri topologique, Kruskal (union-find), Prim sur un graphe dessiné.
   - **Retour arrière** : N reines, de 4 × 4 à 8 × 8.
   - **Chaînes** : Knuth–Morris–Pratt (table des préfixes, glissements).
@@ -85,14 +85,15 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 | Retour arrière (N reines)                                                | Visualized, Tested, Documented |
 | Chaînes (KMP)                                                            | Visualized, Tested, Documented |
 | Arbre AVL (insertion, recherche, rotations)                              | Visualized, Tested, Documented |
-| Rouge-noir, trie, graphes avancés, glouton                               | Not started                    |
+| Trie (insertion, mot, préfixe)                                           | Visualized, Tested, Documented |
+| Rouge-noir, graphes avancés, glouton                                     | Not started                    |
 | Quiz « étape suivante » (tris et recherches)                             | Implemented, Tested            |
 | Quiz des structures et graphes, autres langages                          | Not started                    |
 | Panneau de code (33 sujets sur 33), exemple entrée/sortie                | Implemented, Tested            |
 
 ## Testing
 
-- Unitaires (`npm test`) : 169 / 169 passent, dont 21 sur le code affiché : chaque code est compilé et exécuté sur des entrées au hasard et comparé à la trace (résultat, comparaisons, échanges, lectures).
+- Unitaires (`npm test`) : 174 / 174 passent, dont 21 sur le code affiché : chaque code est compilé et exécuté sur des entrées au hasard et comparé à la trace (résultat, comparaisons, échanges, lectures).
 - End-to-end (`npm run test:e2e`) : 22 / 22 passent. Ils couvrent la carte de code (ligne éclairée qui suit les étapes), la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, le quiz, et chacun des 33 sujets joué jusqu'à sa dernière étape sans erreur console.
 - Typecheck, lint, build, `prettier --check` : passent.
 - Bugs corrigés dans ce lot : bouton Lecture resté sur « Pause » un temps après la dernière étape ; tiroir fermé encore atteignable au clavier.
@@ -107,8 +108,8 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 
 1. Vers minuit : fusionner la PR #3 (CI verte), ouvrir la suivante, relancer la publication GitHub Pages et vérifier la page en ligne.
 2. Fusionner la PR #11 du studio (passage à GitHub Pages) dès que sa CI est verte.
-3. Chapitres suivants : arbre AVL, trie, tri topologique, union-find.
-4. Quiz des structures ; chapitres AVL, trie, Bellman-Ford, glouton.
+3. Quiz des structures et des graphes.
+4. Chapitres suivants : Bellman-Ford, glouton (sélection d'activités, Huffman), fondamentaux (complexité).
 
 ## Decisions
 

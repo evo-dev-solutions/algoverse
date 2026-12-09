@@ -103,6 +103,13 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_avl:
       'Changes are very frequent: red-black trees rotate less. Or you never need the keys in order: a hash table is simpler and faster.',
     note_avl: 'The height stays below about 1.44 log₂ n, so every path from the root is short.',
+    alg_trie: 'Trie (prefix tree)',
+    d_trie:
+      'Each node is one letter and each word is a path from the root. Words that start alike share their first nodes, and a ring marks the nodes where a word ends. Searching a word or a prefix follows one letter at a time, whatever the number of words stored.',
+    use_trie: 'Autocomplete, spell checking, or any question of the form "which words start with…".',
+    avoid_trie: 'You only ever look up whole words: a hash table uses less memory.',
+    note_trie: 'm is the length of the word or prefix; the number of words stored does not matter.',
+    legend_trie_word: 'A word ends here',
     codeTitle: 'The code',
     codeNote:
       'Plain TypeScript, the same algorithm as the animation. The lit line is the one doing the step shown above; the tests run this code and check it agrees with the animation.',
@@ -222,6 +229,13 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_avl:
       'Les modifications sont très fréquentes : un arbre rouge-noir fait moins de rotations. Ou l’ordre des clés ne sert jamais : une table de hachage est plus simple et plus rapide.',
     note_avl: 'La hauteur reste sous environ 1,44 log₂ n : tout chemin depuis la racine est court.',
+    alg_trie: 'Trie (arbre préfixe)',
+    d_trie:
+      'Chaque nœud est une lettre et chaque mot un chemin depuis la racine. Les mots qui commencent pareil partagent leurs premiers nœuds, et un anneau marque les nœuds où un mot finit. Chercher un mot ou un préfixe suit une lettre à la fois, quel que soit le nombre de mots rangés.',
+    use_trie: 'Autocomplétion, correction orthographique, ou toute question du type « quels mots commencent par… ».',
+    avoid_trie: 'Tu ne cherches jamais que des mots entiers : une table de hachage prend moins de mémoire.',
+    note_trie: 'm est la longueur du mot ou du préfixe ; le nombre de mots rangés ne compte pas.',
+    legend_trie_word: 'Un mot finit ici',
     codeTitle: 'Le code',
     codeNote:
       "Du TypeScript simple, le même algorithme que l'animation. La ligne éclairée est celle qui fait l'étape affichée au-dessus ; les tests exécutent ce code et vérifient qu'il suit l'animation.",

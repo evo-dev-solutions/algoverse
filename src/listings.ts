@@ -890,6 +890,63 @@ class AvlTree {
   }
 }`,
   },
+  trie: {
+    fn: 'Trie',
+    args: [],
+    calls: {
+      name: 'trie',
+      steps: [
+        ['insert', 'CART'],
+        ['insert', 'CAT'],
+        ['has', 'CAR'],
+        ['startsWith', 'CAR'],
+        ['insert', 'CAR'],
+        ['has', 'CAR'],
+      ],
+    },
+    expected: [true, true, false, true, true, true],
+    source: `type TrieNode = { kids: Map<string, TrieNode>; end: boolean };
+
+/** Each node is one letter, a word is a path from the root, and \`end\` marks the nodes where a word stops. */
+class Trie {
+  private root: TrieNode = { kids: new Map(), end: false };
+
+  insert(word: string): boolean {
+    let n = this.root;
+    for (const c of word) {
+      let next = n.kids.get(c); // follow the letter if it is there @tr_t_walk
+      if (!next) {
+        next = { kids: new Map(), end: false };
+        n.kids.set(c, next); // otherwise add a node for it @tr_t_add
+      }
+      n = next;
+    }
+    if (n.end) return false; // already a word @tr_t_dup
+    n.end = true; // the word ends at this node @tr_t_mark
+    return true;
+  }
+
+  /** The node reached by following the letters of s, or null when one is missing. */
+  private follow(s: string): TrieNode | null {
+    let n = this.root;
+    for (const c of s) {
+      const next = n.kids.get(c);
+      if (!next) return null; // @tr_t_miss
+      n = next; // @tr_t_follow
+    }
+    return n;
+  }
+
+  has(word: string): boolean {
+    const n = this.follow(word);
+    return n !== null && n.end; // a word only if its last node is marked @tr_t_found @tr_t_only_prefix
+  }
+
+  startsWith(prefix: string): boolean {
+    return this.follow(prefix) !== null; // @tr_t_prefix
+  }
+}`,
+  },
   lcs: {
     fn: 'lcs',
     args: ['KITTEN', 'SITTING'],

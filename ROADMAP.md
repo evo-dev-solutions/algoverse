@@ -25,7 +25,8 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 4. **Fait** — graphes dessinés : tri topologique, Kruskal, Prim (PR #3).
 5. **Fait** — carte de code testée pour les 33 sujets, ligne éclairée à chaque étape (PR #3).
 6. **Fait** — arbre AVL avec rotations tracées (PR #4).
-7. **Suivant** — trie, quiz des structures, Bellman-Ford ; arbres AVL, trie ; quiz des structures et des tableaux.
+7. **Fait** — trie (PR #4).
+8. **Suivant** — quiz des structures, Bellman-Ford, glouton ; arbres AVL, trie ; quiz des structures et des tableaux.
 
 ## Risques techniques
 
