@@ -7,6 +7,8 @@ import { ChainedHashTable } from '../../src/hashtable';
 import { OpenHashTable } from '../../src/hashtable-open';
 import { MinHeap } from '../../src/priority-queue';
 import { BinarySearchTree } from '../../src/bst';
+import { AvlTree } from '../../src/avl';
+import { Trie } from '../../src/trie';
 import { runDemo, type DemoStep } from '../../src/structure-demo';
 import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
@@ -296,17 +298,17 @@ const STRUCTURES = {
   stack: {
     make: () => new Stack(4),
     args: [4],
-    ops: (): [string, ...number[]] => (rnd() < 0.5 ? ['push', int(1, 9)] : rnd() < 0.7 ? ['pop'] : ['peek']),
+    ops: (): [string, ...unknown[]] => (rnd() < 0.5 ? ['push', int(1, 9)] : rnd() < 0.7 ? ['pop'] : ['peek']),
   },
   queue: {
     make: () => new CircularQueue(4),
     args: [4],
-    ops: (): [string, ...number[]] => (rnd() < 0.55 ? ['enqueue', int(1, 9)] : ['dequeue']),
+    ops: (): [string, ...unknown[]] => (rnd() < 0.55 ? ['enqueue', int(1, 9)] : ['dequeue']),
   },
   list: {
     make: () => new LinkedList(),
     args: [],
-    ops: (): [string, ...number[]] => {
+    ops: (): [string, ...unknown[]] => {
       const r = rnd();
       const v = int(1, 6);
       return r < 0.3 ? ['insertTail', v] : r < 0.5 ? ['insertHead', v] : r < 0.75 ? ['find', v] : ['delete', v];
@@ -315,7 +317,7 @@ const STRUCTURES = {
   hash: {
     make: () => new ChainedHashTable(4),
     args: [4],
-    ops: (): [string, ...number[]] => {
+    ops: (): [string, ...unknown[]] => {
       const r = rnd();
       const v = int(-6, 30);
       return r < 0.5 ? ['set', v] : r < 0.8 ? ['has', v] : ['delete', v];
@@ -324,7 +326,7 @@ const STRUCTURES = {
   open: {
     make: () => new OpenHashTable(8),
     args: [8],
-    ops: (): [string, ...number[]] => {
+    ops: (): [string, ...unknown[]] => {
       const r = rnd();
       const v = int(-6, 40);
       return r < 0.45 ? ['set', v] : r < 0.75 ? ['has', v] : ['delete', v];
@@ -333,15 +335,29 @@ const STRUCTURES = {
   pq: {
     make: () => new MinHeap(),
     args: [],
-    ops: (): [string, ...number[]] => (rnd() < 0.55 ? ['insert', int(1, 30)] : rnd() < 0.8 ? ['extractMin'] : ['peek']),
+    ops: (): [string, ...unknown[]] => (rnd() < 0.55 ? ['insert', int(1, 30)] : rnd() < 0.8 ? ['extractMin'] : ['peek']),
   },
   bst: {
     make: () => new BinarySearchTree(),
     args: [],
-    ops: (): [string, ...number[]] => {
+    ops: (): [string, ...unknown[]] => {
       const r = rnd();
       const v = int(1, 15);
       return r < 0.45 ? ['insert', v] : r < 0.7 ? ['has', v] : r < 0.92 ? ['delete', v] : ['inorder'];
+    },
+  },
+  avl: {
+    make: () => new AvlTree(),
+    args: [],
+    ops: (): [string, ...unknown[]] => (rnd() < 0.7 ? ['insert', int(1, 40)] : ['has', int(1, 40)]),
+  },
+  trie: {
+    make: () => new Trie(),
+    args: [],
+    ops: (): [string, ...unknown[]] => {
+      const w = Array.from({ length: int(0, 3) }, () => (rnd() < 0.5 ? 'A' : 'B')).join('');
+      const r = rnd();
+      return r < 0.45 ? ['insert', w] : r < 0.75 ? ['has', w] : ['startsWith', w];
     },
   },
 } as const;
@@ -350,7 +366,7 @@ const STRUCTURES = {
  * fields are plain properties at run time). The linked list is left out: the listing links real nodes. */
 /** Runs that random operations rarely produce. Open addressing: four tombstones and four keys fill all eight
  * slots, so the next new key has no empty slot to stop at and must reuse the first tombstone. */
-const SCRIPTS: Partial<Record<keyof typeof STRUCTURES, [string, ...number[]][][]>> = {
+const SCRIPTS: Partial<Record<keyof typeof STRUCTURES, [string, ...unknown[]][][]>> = {
   open: [
     [
       ...[0, 1, 2, 3].map((v): [string, number] => ['set', v]),
@@ -369,13 +385,14 @@ const SAME_STATE: Partial<Record<keyof typeof STRUCTURES, readonly string[]>> = 
   open: ['slots', 'dead', 'count'],
   pq: ['heap'],
   bst: ['root'],
+  avl: ['root'],
 };
 
 for (const id of Object.keys(STRUCTURES) as (keyof typeof STRUCTURES)[]) {
   test(`listing ${id} answers every operation as the traced ${id} does`, () => {
     const Listed = loadClass(id);
     const { make, args, ops } = STRUCTURES[id];
-    const runs: [string, ...number[]][][] = [
+    const runs: [string, ...unknown[]][][] = [
       ...Array.from({ length: 40 }, () => Array.from({ length: 25 }, ops)),
       ...(SCRIPTS[id] ?? []),
     ];
@@ -405,12 +422,17 @@ for (const id of Object.keys(STRUCTURES) as (keyof typeof STRUCTURES)[]) {
 for (const id of Object.keys(NETWORK_ALGOS) as (keyof typeof NETWORK_ALGOS)[]) {
   test(`listing ${id} gives the result of the traced ${id}`, () => {
     const run = load(id);
-    const { directed, run: traced } = NETWORK_ALGOS[id];
+    const which = NETWORK_ALGOS[id];
     for (let seed = 1; seed <= 40; seed++) {
-      const net = makeNet(seed, directed);
-      const trace = traced(net);
+      const net = makeNet(seed, which.directed, 'signed' in which && which.signed);
+      const trace = which.run(net);
       const last = trace.steps.at(-1);
-      const expected = id === 'topo' ? last?.order : last?.order.map((k) => net.edges[k]);
+      const expected =
+        id === 'topo'
+          ? last?.order
+          : id === 'bellman'
+            ? last?.labels.map((l) => (l === '∞' ? Infinity : Number(l)))
+            : last?.order.map((k) => net.edges[k]);
       assert.deepEqual(
         run(
           net.pos.length,

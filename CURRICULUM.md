@@ -28,8 +28,10 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Tables de hachage (adressage ouvert, sondage linéaire, pierres tombales) | Intermédiaire | Visualized (lot 10 : traces, tests, dessinée, e2e tested)          |
 | Ensembles, dictionnaires                                                 | Fondamental   | Not started                                                        |
 | Arbres binaires de recherche (ABR)                                       | Intermédiaire | Visualized (lot 11 : traces, tests, dessinée en arbre, e2e tested) |
-| Arbres AVL, rouge-noir                                                   | Intermédiaire | Not started                                                        |
-| Tries, B-arbres, B+ arbres                                               | Avancé        | Not started                                                        |
+| Arbre AVL                                                                | Avancé        | Visualized, Tested, Documented (`src/avl.ts`, code testé)          |
+| Arbre rouge-noir                                                         | Intermédiaire | Not started                                                        |
+| Trie                                                                     | Intermédiaire | Visualized, Tested, Documented (`src/trie.ts`, code testé)         |
+| B-arbres, B+ arbres                                                      | Avancé        | Not started                                                        |
 | Union-Find                                                               | Avancé        | Implemented, Tested (dans Kruskal, avec compression des chemins)   |
 | Arbres de segments, Fenwick                                              | Avancé        | Not started                                                        |
 | Graphes (matrice et liste d'adjacence)                                   | Fondamental   | Partiel (grille, héritage 1.0.0)                                   |
@@ -59,6 +61,7 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille)              |
 | Bellman-Ford, Floyd-Warshall, A\*                                    | Intermédiaire | Not started                                          |
 | Tri topologique, Kruskal, Prim                                       | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find) |
+| Bellman-Ford (poids négatifs)                                        | Avancé        | Visualized, Tested (contre Floyd-Warshall)           |
 | Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                                          |
 
 ## F. Programmation dynamique

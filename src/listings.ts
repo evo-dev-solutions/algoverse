@@ -807,6 +807,146 @@ class BinarySearchTree {
   }
 }`,
   },
+  avl: {
+    fn: 'AvlTree',
+    args: [],
+    calls: {
+      name: 'tree',
+      steps: [
+        ['insert', 1],
+        ['insert', 2],
+        ['insert', 3],
+        ['has', 2],
+        ['has', 5],
+      ],
+    },
+    expected: [true, true, true, true, false],
+    source: `type AvlNode = { value: number; left: AvlNode | null; right: AvlNode | null; height: number };
+
+const height = (n: AvlNode | null): number => (n ? n.height : 0);
+
+/** A search tree that stays balanced: at every node, the two sides differ in height by at most one. */
+class AvlTree {
+  private root: AvlNode | null = null;
+
+  insert(v: number): boolean {
+    let added = false;
+    // Go down to an empty place, then rebalance every node on the way back up.
+    const place = (n: AvlNode | null): AvlNode => {
+      if (!n) {
+        added = true;
+        return { value: v, left: null, right: null, height: 1 }; // a new leaf @tr_avl_root @tr_avl_left @tr_avl_right
+      }
+      if (v === n.value) return n; // equal: already in the tree @tr_avl_compare @tr_avl_dup
+      if (v < n.value) n.left = place(n.left);
+      else n.right = place(n.right);
+      return added ? this.rebalance(n) : n;
+    };
+    this.root = place(this.root);
+    return added;
+  }
+
+  private rebalance(n: AvlNode): AvlNode {
+    n.height = 1 + Math.max(height(n.left), height(n.right));
+    const balance = height(n.left) - height(n.right); // @tr_avl_check
+    if (balance > 1) {
+      // Left-right case: the left child leans right, so straighten it first.
+      if (height(n.left!.left) < height(n.left!.right)) n.left = this.rotateLeft(n.left!); // @leftRight
+      return this.rotateRight(n); // @tr_avl_rotr
+    }
+    if (balance < -1) {
+      if (height(n.right!.right) < height(n.right!.left)) n.right = this.rotateRight(n.right!); // @rightLeft
+      return this.rotateLeft(n); // @tr_avl_rotl
+    }
+    return n;
+  }
+
+  /** The left child y rises and x becomes its right child; y's old right subtree moves under x. */
+  private rotateRight(x: AvlNode): AvlNode {
+    const y = x.left!;
+    x.left = y.right;
+    y.right = x;
+    x.height = 1 + Math.max(height(x.left), height(x.right));
+    y.height = 1 + Math.max(height(y.left), height(y.right));
+    return y;
+  }
+
+  private rotateLeft(x: AvlNode): AvlNode {
+    const y = x.right!;
+    x.right = y.left;
+    y.left = x;
+    x.height = 1 + Math.max(height(x.left), height(x.right));
+    y.height = 1 + Math.max(height(y.left), height(y.right));
+    return y;
+  }
+
+  has(v: number): boolean {
+    let cur = this.root;
+    while (cur) {
+      if (v === cur.value) return true; // @hasCompare @tr_avl_found
+      cur = v < cur.value ? cur.left : cur.right; // smaller: go left; larger: go right
+    }
+    return false; // @tr_avl_miss
+  }
+}`,
+  },
+  trie: {
+    fn: 'Trie',
+    args: [],
+    calls: {
+      name: 'trie',
+      steps: [
+        ['insert', 'CART'],
+        ['insert', 'CAT'],
+        ['has', 'CAR'],
+        ['startsWith', 'CAR'],
+        ['insert', 'CAR'],
+        ['has', 'CAR'],
+      ],
+    },
+    expected: [true, true, false, true, true, true],
+    source: `type TrieNode = { kids: Map<string, TrieNode>; end: boolean };
+
+/** Each node is one letter, a word is a path from the root, and \`end\` marks the nodes where a word stops. */
+class Trie {
+  private root: TrieNode = { kids: new Map(), end: false };
+
+  insert(word: string): boolean {
+    let n = this.root;
+    for (const c of word) {
+      let next = n.kids.get(c); // follow the letter if it is there @tr_t_walk
+      if (!next) {
+        next = { kids: new Map(), end: false };
+        n.kids.set(c, next); // otherwise add a node for it @tr_t_add
+      }
+      n = next;
+    }
+    if (n.end) return false; // already a word @tr_t_dup
+    n.end = true; // the word ends at this node @tr_t_mark
+    return true;
+  }
+
+  /** The node reached by following the letters of s, or null when one is missing. */
+  private follow(s: string): TrieNode | null {
+    let n = this.root;
+    for (const c of s) {
+      const next = n.kids.get(c);
+      if (!next) return null; // @tr_t_miss
+      n = next; // @tr_t_follow
+    }
+    return n;
+  }
+
+  has(word: string): boolean {
+    const n = this.follow(word);
+    return n !== null && n.end; // a word only if its last node is marked @tr_t_found @tr_t_only_prefix
+  }
+
+  startsWith(prefix: string): boolean {
+    return this.follow(prefix) !== null; // @tr_t_prefix
+  }
+}`,
+  },
   lcs: {
     fn: 'lcs',
     args: ['KITTEN', 'SITTING'],
@@ -1172,6 +1312,37 @@ function prim(n: number, edges: Edge[]): Edge[] {
     }
   }
   return tree; // @tr_mst_done
+}`,
+  },
+  bellman: {
+    fn: 'bellmanFord',
+    args: [
+      4,
+      [
+        { u: 0, v: 1, w: 4 },
+        { u: 0, v: 2, w: 2 },
+        { u: 1, v: 3, w: -3 },
+        { u: 2, v: 3, w: 2 },
+      ],
+    ],
+    expected: [0, 4, 2, 1],
+    source: `type Edge = { u: number; v: number; w: number };
+
+/** The cheapest cost from node 0 to each node; weights may be negative. Null when a negative loop exists. */
+function bellmanFord(n: number, edges: Edge[]): number[] | null {
+  const dist = new Array<number>(n).fill(Infinity);
+  dist[0] = 0; // @tr_bf_start
+  for (let pass = 1; pass <= n; pass++) {
+    let changed = false; // @tr_bf_round
+    for (const e of edges) {
+      if (dist[e.u] === Infinity) continue; // not reached yet @tr_bf_unreached
+      if (dist[e.u] + e.w >= dist[e.v]) continue; // no cheaper this way @tr_bf_same
+      dist[e.v] = dist[e.u] + e.w; // @tr_bf_relax
+      changed = true;
+    }
+    if (!changed) return dist; // a quiet pass: every cost is final @tr_bf_done
+  }
+  return null; // still dropping after n passes: a loop of negative total
 }`,
   },
 };

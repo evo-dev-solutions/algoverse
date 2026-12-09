@@ -1,6 +1,8 @@
 // Scripted runs of the traced data structures, for the interface. Each run performs real operations on a
 // structure (stack, queue, list, heap, hash tables, binary search tree) and maps every recorded step to one
 // shape the canvas can draw.
+import { AvlTree } from './avl';
+import { TRIE_SETS, Trie, type TrieView } from './trie';
 import { BinarySearchTree, type BstNode } from './bst';
 import { ChainedHashTable } from './hashtable';
 import { OpenHashTable } from './hashtable-open';
@@ -8,7 +10,7 @@ import { MinHeap } from './priority-queue';
 import { CircularQueue, LinkedList, Stack } from './structures';
 import type { Say } from './trace-text';
 
-export type DemoKind = 'stack' | 'queue' | 'list' | 'hash' | 'pq' | 'open' | 'bst';
+export type DemoKind = 'stack' | 'queue' | 'list' | 'hash' | 'pq' | 'open' | 'bst' | 'avl' | 'trie';
 
 export interface DemoStep {
   action: string;
@@ -33,6 +35,9 @@ export interface DemoStep {
   tree: BstNode | null;
   /** Binary search tree only: the value of the node being examined, or null. */
   focus: number | null;
+  /** Trie only: a copy of the trie, and the letters from the root to the node in focus. */
+  trie: TrieView | null;
+  prefix: string | null;
 }
 
 /** A step with every structure-specific field empty; callers fill in what their structure records. */
@@ -46,6 +51,8 @@ function step(fields: Partial<DemoStep> & Pick<DemoStep, 'action' | 'message' | 
     dead: null,
     tree: null,
     focus: null,
+    trie: null,
+    prefix: null,
     ...fields,
   };
 }
@@ -62,7 +69,11 @@ function countNodes(n: BstNode | null): number {
 /** Number of live values the structure holds at this step (tombstones and empty slots are not counted). */
 export function demoCount(kind: DemoKind, s: DemoStep): number {
   if (kind === 'hash') return s.buckets?.flat().length ?? 0;
-  if (kind === 'bst') return countNodes(s.tree);
+  if (kind === 'bst' || kind === 'avl') return countNodes(s.tree);
+  if (kind === 'trie') {
+    const words = (n: TrieView | null): number => (n ? (n.end ? 1 : 0) + n.kids.reduce((a, k) => a + words(k), 0) : 0);
+    return words(s.trie);
+  }
   if (kind === 'open') return s.items.filter((v, i) => v !== null && s.dead?.[i] !== true).length;
   return s.items.filter((v) => v !== null).length;
 }
@@ -128,6 +139,40 @@ export function runDemo(kind: DemoKind, values: readonly number[], target: numbe
         ...(x.tag ? { tag: x.tag } : {}),
       }),
     );
+  }
+  if (kind === 'trie') {
+    // A set of words that share prefixes, then a word, a prefix that is not a word, a prefix query and a miss.
+    const words = TRIE_SETS[Math.abs(values[0] ?? 0) % TRIE_SETS.length] ?? TRIE_SETS[0] ?? [];
+    const trie = new Trie();
+    for (const word of words) trie.insert(word);
+    const first = words[0] ?? 'A';
+    trie.has(words[2] ?? first);
+    trie.has(first.slice(0, 2));
+    trie.startsWith((words[4] ?? first).slice(0, 2));
+    trie.has(`${first[0] ?? 'A'}X`);
+    return trie.trace().map((x) =>
+      step({
+        action: x.action,
+        message: x.message,
+        say: x.say,
+        trie: x.root,
+        prefix: x.path,
+        ...(x.tag ? { tag: x.tag } : {}),
+      }),
+    );
+  }
+  if (kind === 'avl') {
+    // Keys in rising order: a plain search tree would become a list, the AVL tree rotates to stay balanced.
+    const tree = new AvlTree();
+    const keys = [...new Set(values.slice(0, 7))].sort((a, b) => a - b);
+    for (const k of keys) tree.insert(k);
+    tree.insert(target);
+    tree.has(target);
+    return tree
+      .trace()
+      .map((x) =>
+        step({ action: x.action, message: x.message, say: x.say, tree: x.root, focus: x.node, ...(x.tag ? { tag: x.tag } : {}) }),
+      );
   }
   if (kind === 'bst') {
     const tree = new BinarySearchTree();

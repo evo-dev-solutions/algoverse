@@ -1,5 +1,5 @@
-// Graphs drawn as nodes and edges, and three algorithms on them: topological sort (Kahn), and the minimum
-// spanning tree by Kruskal (with union-find) and by Prim. Every step records the state of each node and edge,
+// Graphs drawn as nodes and edges, and four algorithms on them: topological sort (Kahn), the minimum spanning
+// tree by Kruskal (with union-find) and by Prim, and shortest paths with negative weights by Bellman-Ford. Every step records the state of each node and edge,
 // a small label per node (arrows still to come, group, or cheapest known link) and a caption.
 
 import { mulberry32 } from './rng';
@@ -17,6 +17,8 @@ export interface Net {
   edges: readonly Edge[];
   /** Whether edges point from u to v. */
   directed: boolean;
+  /** Whether the weights matter, so the drawing shows them. */
+  weighted: boolean;
 }
 
 export type NodeState = 'idle' | 'ready' | 'active' | 'done';
@@ -30,8 +32,10 @@ export interface NetStep {
   labels: readonly (string | null)[];
   /** The output so far: nodes in order (topological sort) or kept edge indexes (spanning trees). */
   order: readonly number[];
-  /** Total weight of the kept edges. */
+  /** Total weight of the kept edges; for Bellman-Ford, the number of cost updates so far. */
   total: number;
+  /** The current pass over the edges (Bellman-Ford), or 0. */
+  round: number;
   action: NetAction;
   message: string;
   say: Say;
@@ -73,10 +77,11 @@ const CANDIDATES: readonly (readonly [number, number])[] = [
 /**
  * A connected graph on the seven places, reproducible from the seed: a random spanning tree of the candidate
  * edges, plus each other candidate with even odds, weights 1 to 9. A directed graph points every edge from the
- * earlier to the later node of a random order, so it never has a cycle.
+ * earlier to the later node of a random order, so it never has a cycle. A signed graph is directed, starts that
+ * order at A so A reaches as much as it can, and shifts weights to -2 to 6.
  */
-export function makeNet(seed: number, directed: boolean): Net {
-  const rnd = mulberry32(seed * 104729 + (directed ? 7 : 3));
+export function makeNet(seed: number, directed: boolean, signed = false): Net {
+  const rnd = mulberry32(seed * 104729 + (signed ? 11 : directed ? 7 : 3));
   const order = CANDIDATES.map((e, i) => ({ e, i, r: rnd() })).sort((a, b) => a.r - b.r);
   const parent = PLACES.map((_, i) => i);
   const find = (x: number): number => (parent[x] === x ? x : (parent[x] = find(parent[x] ?? x)));
@@ -89,16 +94,25 @@ export function makeNet(seed: number, directed: boolean): Net {
     }
   }
   for (let i = 0; i < CANDIDATES.length; i++) if (!chosen.has(i) && rnd() < 0.5) chosen.add(i);
-  const rank = PLACES.map(() => rnd());
+  // A signed graph points its edges left to right (with a random order inside a column), so A, on the far left,
+  // reaches most nodes.
+  const rank = PLACES.map(([x]) => (signed ? x : 0) + rnd() * (signed ? 0.01 : 1));
   const edges: Edge[] = [...chosen]
     .sort((a, b) => a - b)
     .map((i) => {
       const [a, b] = CANDIDATES[i] ?? [0, 1];
-      const w = 1 + Math.floor(rnd() * 9);
-      if (!directed) return { u: a, v: b, w };
+      const w = 1 + Math.floor(rnd() * 9) - (signed ? 3 : 0);
+      if (!directed && !signed) return { u: a, v: b, w };
       return (rank[a] ?? 0) < (rank[b] ?? 0) ? { u: a, v: b, w } : { u: b, v: a, w };
     });
-  return { pos: PLACES, edges, directed };
+  if (signed) {
+    // Bellman-Ford's passes go through the edges in list order; a shuffled list sometimes needs a second pass.
+    for (let i = edges.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [edges[i], edges[j]] = [edges[j] as Edge, edges[i] as Edge];
+    }
+  }
+  return { pos: PLACES, edges, directed: directed || signed, weighted: !directed || signed };
 }
 
 class Recorder {
@@ -107,6 +121,7 @@ class Recorder {
   readonly labels: (string | null)[];
   readonly order: number[] = [];
   total = 0;
+  round = 0;
   readonly steps: NetStep[] = [];
 
   constructor(net: Net) {
@@ -122,6 +137,7 @@ class Recorder {
       labels: [...this.labels],
       order: [...this.order],
       total: this.total,
+      round: this.round,
       action,
       ...caption(key, vars),
     });
@@ -268,10 +284,72 @@ export function prim(net: Net): NetTrace {
   return { net, steps: t.steps };
 }
 
+/**
+ * Bellman-Ford from A: pass over every edge, lowering a node's cost whenever an edge reaches it more cheaply, until a
+ * whole pass changes nothing. Unlike Dijkstra it accepts negative weights. A pass still changing costs after V passes
+ * would mean a loop of negative total; the graphs here never loop, so that branch only appears in the code.
+ */
+export function bellmanFord(net: Net): NetTrace {
+  const t = new Recorder(net);
+  const n = net.pos.length;
+  const dist = new Array<number>(n).fill(Infinity);
+  const via = new Array<number>(n).fill(-1);
+  const show = (d: number): string => (d === Infinity ? '∞' : String(d));
+  dist[0] = 0;
+  dist.forEach((d, i) => (t.labels[i] = show(d)));
+  t.nodes[0] = 'ready';
+  t.push('start', 'tr_bf_start', { s: name(0) });
+  for (let round = 1; round <= n; round++) {
+    t.round = round;
+    dist.forEach((d, i) => {
+      if (d < Infinity) t.nodes[i] = 'done';
+    });
+    t.push('take', 'tr_bf_round', { r: round });
+    let changed = false;
+    net.edges.forEach((e, k) => {
+      const before = t.edges[k] ?? 'idle';
+      t.edges[k] = 'active';
+      const du = dist[e.u] ?? Infinity;
+      const dv = dist[e.v] ?? Infinity;
+      const vars = { u: name(e.u), v: name(e.v), w: e.w };
+      if (du === Infinity) {
+        t.push('skip', 'tr_bf_unreached', vars);
+      } else if (du + e.w >= dv) {
+        t.push('skip', 'tr_bf_same', { ...vars, d: du, x: du + e.w, y: dv });
+      } else {
+        const old = via[e.v] ?? -1;
+        if (old >= 0) t.edges[old] = 'dropped';
+        dist[e.v] = du + e.w;
+        via[e.v] = k;
+        t.labels[e.v] = show(du + e.w);
+        t.nodes[e.v] = 'ready';
+        t.total++;
+        t.push('update', 'tr_bf_relax', { ...vars, d: du, x: du + e.w, y: show(dv) });
+        changed = true;
+        t.edges[k] = 'kept';
+        return;
+      }
+      t.edges[k] = before;
+    });
+    if (!changed) {
+      dist.forEach((d, i) => {
+        if (d < Infinity) t.nodes[i] = 'done';
+      });
+      t.order.push(...via.filter((k) => k >= 0));
+      t.push('done', 'tr_bf_done', { r: round, k: dist.filter((d) => d < Infinity).length - 1 });
+      return { net, steps: t.steps };
+    }
+  }
+  // Only a loop of negative total keeps lowering costs past V passes.
+  t.push('done', 'tr_bf_cycle');
+  return { net, steps: t.steps };
+}
+
 /** The topics this module draws, in learning order. */
 export const NETWORK_ALGOS = {
   topo: { directed: true, run: topoSort },
   kruskal: { directed: false, run: kruskal },
   prim: { directed: false, run: prim },
+  bellman: { directed: true, signed: true, run: bellmanFord },
 } as const;
 export type NetworkId = keyof typeof NETWORK_ALGOS;
