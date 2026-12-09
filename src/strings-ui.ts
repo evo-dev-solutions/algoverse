@@ -40,6 +40,16 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     chExpected: 'expected {e}, got {g}',
     chThrew: 'threw {e}',
     chRunning: 'Running…',
+    ch_insertion:
+      'Write insertionSort(a): it returns the numbers of a in increasing order, inserting each value into the sorted part on its left.',
+    ch_merge: 'Write mergeSorted(a, b): a and b are sorted; return one sorted array holding all their values.',
+    ch_bfs:
+      'Write fewestMoves(rows): rows are strings of . (open) and # (wall). Return the fewest moves from the top-left to the bottom-right cell, or -1.',
+    ch_dijkstra:
+      'Write cheapestPath(rows): a digit is the cost of entering its cell, # is a wall, the start is free. Return the cheapest cost to the bottom-right cell, or -1.',
+    ch_edit: 'Write editDistance(a, b): the fewest letter inserts, deletes and replacements that turn a into b.',
+    ch_knapsack:
+      'Write bestValue(items, capacity): items are [weight, value], each usable once. Return the best value that fits.',
     ch_bubble: 'Write bubbleSort(a): it returns the numbers of a in increasing order.',
     ch_binary: 'Write binarySearch(a, x): a is sorted with no repeats; return the index of x, or -1 when x is not there.',
     ch_stack:
@@ -242,6 +252,16 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     chExpected: 'attendu {e}, obtenu {g}',
     chThrew: 'erreur : {e}',
     chRunning: 'En cours…',
+    ch_insertion:
+      'Écris insertionSort(a) : elle renvoie les nombres de a dans l’ordre croissant, en insérant chaque valeur dans la partie triée à sa gauche.',
+    ch_merge: 'Écris mergeSorted(a, b) : a et b sont triés ; renvoie un seul tableau trié avec toutes leurs valeurs.',
+    ch_bfs:
+      'Écris fewestMoves(rows) : les lignes sont faites de . (libre) et # (mur). Renvoie le plus petit nombre de pas du coin haut gauche au coin bas droit, ou -1.',
+    ch_dijkstra:
+      'Écris cheapestPath(rows) : un chiffre est le coût pour entrer dans sa case, # est un mur, le départ est gratuit. Renvoie le coût minimal jusqu’au coin bas droit, ou -1.',
+    ch_edit: 'Écris editDistance(a, b) : le moins d’insertions, suppressions et remplacements de lettres qui changent a en b.',
+    ch_knapsack:
+      'Écris bestValue(items, capacity) : les objets sont des [poids, valeur], chacun utilisable une fois. Renvoie la meilleure valeur qui rentre.',
     ch_bubble: 'Écris bubbleSort(a) : elle renvoie les nombres de a dans l’ordre croissant.',
     ch_binary: 'Écris binarySearch(a, x) : a est trié sans doublon ; renvoie l’indice de x, ou -1 s’il n’y est pas.',
     ch_stack:
