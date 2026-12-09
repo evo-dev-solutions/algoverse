@@ -62,6 +62,7 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Bellman-Ford, Floyd-Warshall, A\*                                    | Intermédiaire | Not started                                           |
 | Tri topologique, Kruskal, Prim                                       | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find)  |
 | Codage de Huffman (glouton)                                          | Avancé        | Visualized, Tested (codes sans préfixe, coût minimal) |
+| Croissance du travail, grand O (fondamentaux)                        | Débutant      | Visualized, Tested (comptes réels des boucles)        |
 | Sélection d’activités (glouton)                                      | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)   |
 | Bellman-Ford (poids négatifs)                                        | Avancé        | Visualized, Tested (contre Floyd-Warshall)            |
 | Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                                           |

@@ -177,6 +177,12 @@ const EN = {
   tr_bf_done: 'Pass {r} changed nothing: the costs are final. {k} other nodes are reachable from A',
   tr_bf_cycle: 'Costs still dropped after every pass: a loop of negative total makes paths endlessly cheaper',
   tr_mst_done: 'Minimum spanning tree: {k} edges, total weight {t}',
+  tr_cx_start: 'Three loop shapes, run for n = {a} up to {b}. Each time n doubles, count how many times each loop body runs',
+  tr_cx_lin: 'n = {n}: one loop over n runs {c} times (it was {p} at half the size)',
+  tr_cx_quad: 'n = {n}: a loop inside a loop runs {c} times (it was {p})',
+  tr_cx_log: 'n = {n}: halving n until it reaches 1 takes {c} steps (it was {p})',
+  tr_cx_done:
+    'n grew ×{x}, from {a} to {b}: one loop did ×{lin} the work, the nested loops ×{quad}, the halving loop only +{log} steps',
   tr_as_start: '{n} activities want the same room. Keep as many as possible, with no two overlapping',
   tr_as_sort: 'List them by end time: the one that finishes first leaves the most room for the rest',
   tr_as_look: 'Next to finish: {a}, from {s} to {e}. The room is free from {t}',
@@ -370,6 +376,13 @@ const FR: Record<TraceKey, string> = {
   tr_bf_done: 'La passe {r} n’a rien changé : les coûts sont définitifs. {k} autres nœuds sont atteignables depuis A',
   tr_bf_cycle: 'Les coûts baissent encore après chaque passe : une boucle de total négatif rend les chemins toujours moins chers',
   tr_mst_done: 'Arbre couvrant minimal : {k} arêtes, poids total {t}',
+  tr_cx_start:
+    'Trois formes de boucle, lancées pour n = {a} jusqu’à {b}. À chaque fois que n double, on compte combien de fois chaque corps de boucle tourne',
+  tr_cx_lin: 'n = {n} : une boucle sur n tourne {c} fois (c’était {p} pour la moitié)',
+  tr_cx_quad: 'n = {n} : une boucle dans une boucle tourne {c} fois (c’était {p})',
+  tr_cx_log: 'n = {n} : diviser n par deux jusqu’à 1 prend {c} étapes (c’était {p})',
+  tr_cx_done:
+    'n a été multiplié par {x}, de {a} à {b} : une boucle a fait ×{lin} de travail, les boucles imbriquées ×{quad}, la boucle qui divise seulement +{log} étapes',
   tr_as_start: '{n} activités veulent la même salle. On en garde le plus possible, sans que deux se chevauchent',
   tr_as_sort: 'On les range par heure de fin : celle qui finit d’abord laisse le plus de place aux autres',
   tr_as_look: 'Prochaine à finir : {a}, de {s} à {e}. La salle est libre à partir de {t}',

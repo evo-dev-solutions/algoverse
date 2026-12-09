@@ -27,7 +27,8 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 6. **Fait** — arbre AVL avec rotations tracées (PR #4).
 7. **Fait** — trie (PR #4).
 8. **Fait** — Bellman-Ford, arbres AVL, trie, sélection d'activités ; quiz « prochaine décision » pour Kruskal, Bellman-Ford, ABR, AVL et activités.
-9. **Suivant** — quiz des tableaux de programmation dynamique, fondamentaux (complexité).
+9. **Fait** — codage de Huffman, quiz des tableaux, fondamentaux (croissance du travail, grand O).
+10. **Suivant** — parcours d’apprentissage guidés, quiz de Huffman et des recherches sur grille, récursivité dans les fondamentaux.
 
 ## Risques techniques
 

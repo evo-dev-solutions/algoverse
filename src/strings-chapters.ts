@@ -34,6 +34,21 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
 
     g_backtrack: 'Backtracking',
     g_greedy: 'Greedy algorithms',
+    g_basics: 'Fundamentals',
+    alg_growth: 'How work grows (Big O)',
+    d_growth:
+      'Before any algorithm: what makes code slow as data grows. Three loops are run for n = 2 to 64, and the chart counts how many times each body runs. Doubling n doubles one loop, quadruples a loop inside a loop, and adds a single step to a loop that halves n. Big O names that growth and ignores the constant details.',
+    use_growth:
+      'Choosing between two ways to do something on data that will grow: the slower-growing one wins once n is large, whatever the machine.',
+    avoid_growth: 'n stays tiny (a handful of items): constant costs dominate, and the simplest code is usually the best choice.',
+    note_growth:
+      'The counts are real: the page runs each loop and counts its body. O(n²) means the work grows like n × n, not that it is exactly n²; O(log n) is how many times n can be halved.',
+    cx_loop1: 'One loop',
+    cx_loop2: 'Loop in a loop',
+    cx_loophalf: 'Halving loop',
+    legend_cx_lin: 'One loop: n',
+    legend_cx_quad: 'Loop in a loop: n²',
+    legend_cx_log: 'Halving loop: log n',
     alg_activity: 'Activity selection',
     d_activity:
       'Fit as many activities as possible into one room, with no two overlapping. Sort them by end time, then go down the list and keep each one that starts once the last kept one is over. The vertical line marks when the room is free again.',
@@ -189,6 +204,22 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
 
     g_backtrack: 'Retour sur trace',
     g_greedy: 'Algorithmes gloutons',
+    g_basics: 'Fondamentaux',
+    alg_growth: 'Comment le travail grandit (grand O)',
+    d_growth:
+      'Avant tout algorithme : ce qui rend un code lent quand les données grandissent. Trois boucles sont lancées pour n = 2 à 64, et le graphique compte combien de fois chaque corps tourne. Doubler n double une boucle, quadruple une boucle dans une boucle, et ajoute une seule étape à une boucle qui divise n par deux. Le grand O nomme cette croissance et ignore les détails constants.',
+    use_growth:
+      'Choisir entre deux façons de faire sur des données qui vont grandir : celle qui croît le moins gagne dès que n est grand, quelle que soit la machine.',
+    avoid_growth:
+      'n reste minuscule (quelques éléments) : les coûts constants dominent, et le code le plus simple est souvent le meilleur choix.',
+    note_growth:
+      'Les comptes sont réels : la page exécute chaque boucle et compte son corps. O(n²) veut dire que le travail croît comme n × n, pas qu’il vaut exactement n² ; O(log n) est le nombre de fois qu’on peut diviser n par deux.',
+    cx_loop1: 'Une boucle',
+    cx_loop2: 'Boucle dans une boucle',
+    cx_loophalf: 'Boucle qui divise',
+    legend_cx_lin: 'Une boucle : n',
+    legend_cx_quad: 'Boucle dans une boucle : n²',
+    legend_cx_log: 'Boucle qui divise : log n',
     alg_activity: 'Sélection d’activités',
     d_activity:
       'Faire tenir le plus d’activités possible dans une salle, sans que deux se chevauchent. On les range par heure de fin, puis on parcourt la liste et on garde chacune qui commence une fois la dernière gardée terminée. Le trait vertical marque l’heure où la salle se libère.',

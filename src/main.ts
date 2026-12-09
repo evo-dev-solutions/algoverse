@@ -25,6 +25,7 @@ import {
   type DpTrace,
 } from './dp';
 import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } from './backtracking';
+import { growth, type GrowthStep, type GrowthTrace } from './growth';
 import {
   DAY,
   GREEDY_ALGOS,
@@ -82,6 +83,7 @@ let dpTrace: DpTrace = lcs(wordA, wordB);
 let queensN = 4;
 let queensTrace: QueensTrace = queens(queensN);
 let greedyTrace: GreedyTrace = GREEDY_ALGOS.activity(makeActivities(seed));
+let growthTrace: GrowthTrace = growth();
 let huffText = HUFF_TEXTS[0] ?? 'ABRACADABRA';
 let huffTrace: HuffTrace = huffman(huffText);
 let [kmpText, kmpPattern] = KMP_PAIRS[0] ?? ['ABABDABACDABABCABAB', 'ABABCABAB'];
@@ -107,6 +109,7 @@ const totalSteps = (): number => {
   if (kind() === 'backtrack') return queensTrace.steps.length;
   if (kind() === 'greedy') return greedyTrace.steps.length;
   if (kind() === 'forest') return huffTrace.steps.length;
+  if (kind() === 'basics') return growthTrace.steps.length;
   if (kind() === 'string') return kmpTrace.steps.length;
   if (kind() === 'network') return netTrace.steps.length;
   return arrayTrace.steps.length;
@@ -662,6 +665,79 @@ function crown(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, c
  * Draws one step of the N-Queens search: the board, the queens placed so far, the square being tried and, on a
  * conflict, a line from the queen that attacks it. A queen just taken back stays as a faint outline for one step.
  */
+/** The three loop counts against n, on a vertical scale that grows with the largest count shown. */
+function drawGrowth(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: GrowthStep,
+  trace: GrowthTrace,
+  c: ReturnType<typeof colors>,
+): void {
+  const left = 48;
+  const right = 64;
+  const top = 16;
+  const bottom = 30;
+  const maxN = trace.sizes.at(-1) ?? 1;
+  const values = step.points.flatMap((p) => [p.linear, p.quadratic, p.logarithmic]).filter((v): v is number => v !== null);
+  const maxY = Math.max(4, ...values);
+  const x = (n: number): number => left + (n / maxN) * (w - left - right);
+  const y = (v: number): number => h - bottom - (v / maxY) * (h - top - bottom);
+  ctx.font = `500 11px ${c.mono}`;
+  ctx.textBaseline = 'middle';
+  // Four horizontal guides with their counts, so the scale change as n grows is visible.
+  for (let g = 0; g <= 4; g++) {
+    const v = Math.round((maxY * g) / 4);
+    ctx.strokeStyle = c.line;
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(left, y(v));
+    ctx.lineTo(w - right, y(v));
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = c.muted;
+    ctx.textAlign = 'right';
+    ctx.fillText(String(v), left - 8, y(v));
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (const n of trace.sizes) {
+    ctx.fillStyle = c.muted;
+    ctx.fillText(String(n), x(n), h - bottom + 8);
+  }
+  const shapes = [
+    ['quadratic', c.bad],
+    ['linear', c.accent],
+    ['logarithmic', c.ok],
+  ] as const;
+  for (const [shape, color] of shapes) {
+    const pts = step.points.filter((p) => p[shape] !== null).map((p) => [x(p.n), y(p[shape] ?? 0)] as const);
+    if (pts.length === 0) continue;
+    const on = step.focus === shape;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = on ? 4 : 2.5;
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.stroke();
+    for (const [px, py] of pts) {
+      ctx.beginPath();
+      ctx.arc(px, py, on ? 5 : 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const last = step.points.filter((p) => p[shape] !== null).at(-1);
+    const end = pts.at(-1);
+    if (last && end) {
+      ctx.font = `700 12px ${c.mono}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(last[shape]), end[0] + 9, end[1] + (shape === 'logarithmic' ? 9 : shape === 'linear' ? -9 : 0));
+      ctx.font = `500 11px ${c.mono}`;
+    }
+  }
+}
+
 /** Huffman's waiting trees side by side, each as wide as its letters, with 0 and 1 on the branches. */
 function drawForest(ctx: CanvasRenderingContext2D, w: number, h: number, step: HuffStep, c: ReturnType<typeof colors>): void {
   const leaves = (n: HuffNode | null): number => (!n ? 0 : n.ch !== null ? 1 : leaves(n.left) + leaves(n.right));
@@ -1202,6 +1278,10 @@ function renderMeasures(): void {
     const step = kmpTrace.steps[index];
     add(t('m_compare'), String(step?.comparisons ?? 0));
     add(t('m_matches'), String(step?.found.length ?? 0));
+  } else if (kind() === 'basics') {
+    const last = growthTrace.steps[index]?.points.at(-1);
+    add('n', String(last?.n ?? '–'));
+    add(t('cx_loop2'), String(last?.quadratic ?? '–'));
   } else if (kind() === 'forest') {
     const step = huffTrace.steps[index];
     add(t('m_trees'), String(step?.forest.length ?? 0));
@@ -1277,6 +1357,9 @@ function render(): void {
     } else if (kind() === 'dp') {
       const step = dpTrace.steps[index];
       if (step) drawTable(ctx, w, h, step, dpTrace, c);
+    } else if (kind() === 'basics') {
+      const step = growthTrace.steps[index];
+      if (step) drawGrowth(ctx, w, h, step, growthTrace, c);
     } else if (kind() === 'forest') {
       const step = huffTrace.steps[index];
       if (step) drawForest(ctx, w, h, step, c);
@@ -1332,6 +1415,8 @@ function currentStep(): Lightable | undefined {
       return greedyTrace.steps[index];
     case 'forest':
       return huffTrace.steps[index];
+    case 'basics':
+      return growthTrace.steps[index];
     case 'string':
       return kmpTrace.steps[index];
     case 'network':
@@ -1349,6 +1434,7 @@ function captionText(): string {
     backtrack: () => queensTrace.steps[index]?.say,
     greedy: () => greedyTrace.steps[index]?.say,
     forest: () => huffTrace.steps[index]?.say,
+    basics: () => growthTrace.steps[index]?.say,
     string: () => kmpTrace.steps[index]?.say,
     network: () => netTrace.steps[index]?.say,
   };
@@ -1383,6 +1469,8 @@ function build(): void {
     arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(sorted, target);
   } else if (kind() === 'structure') {
     demoSteps = runDemo(algo as DemoKind, values, target);
+  } else if (kind() === 'basics') {
+    growthTrace = growth();
   } else if (kind() === 'forest') {
     huffTrace = huffman(huffText);
   } else if (kind() === 'greedy') {
@@ -1629,7 +1717,13 @@ function onKey(ev: KeyboardEvent): void {
 }
 
 function syncControls(): void {
-  const noSize = kind() === 'graph' || kind() === 'dp' || kind() === 'network' || kind() === 'greedy' || kind() === 'forest';
+  const noSize =
+    kind() === 'graph' ||
+    kind() === 'dp' ||
+    kind() === 'network' ||
+    kind() === 'greedy' ||
+    kind() === 'forest' ||
+    kind() === 'basics';
   const board = kind() === 'backtrack';
   $input('size').disabled = noSize;
   $('size-field').hidden = noSize;
@@ -1658,6 +1752,8 @@ function syncControls(): void {
     $input(field).maxLength = max;
     $(`${field}-label`).textContent = t(name);
   }
+  // The loop counts never change, so there is no new data to draw for them.
+  $('new').hidden = kind() === 'basics';
   const usesTarget = kind() === 'search' || kind() === 'structure';
   $input('target').disabled = !usesTarget;
   $('target-field').hidden = !usesTarget;
