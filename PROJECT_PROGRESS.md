@@ -39,7 +39,8 @@
 - PR #1 (`feat/curriculum-expansion`) fusionnée dans `main` le 2026-12-06 à 21:31 (commit de fusion `ccffe90`).
 - PR #2 (`feat/design-pass`) fusionnée dans `main` le 2026-12-06 à 21:45 (commit de fusion `137756f`).
 - PR #3 (`feat/dp-chapter`) fusionnée dans `main` le 2026-12-09 à 16:38 (commit de fusion `f42826f`) : programmation dynamique, N reines, KMP, graphes dessinés, carte de code des 33 sujets. Publication sur GitHub Pages juste après.
-- Branche en cours : `feat/learning-next` (PR suivante).
+- PR #4 (`feat/learning-next`) fusionnée dans `main` le 2026-12-09 à 17:03 (commit de fusion `e611867`) : arbre AVL, trie, Bellman-Ford. GitHub Pages republié et vérifié en ligne.
+- Branche en cours : `feat/learning-more` (PR suivante).
 
 | Commit    | Message                                                                      |
 | --------- | ---------------------------------------------------------------------------- |
@@ -106,7 +107,7 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 
 ## Next actions
 
-1. Vers minuit : fusionner la PR #3 (CI verte), ouvrir la suivante, relancer la publication GitHub Pages et vérifier la page en ligne.
+1. Au cycle suivant : fusionner la PR en cours (CI verte), ouvrir la suivante, relancer la publication GitHub Pages et vérifier la page en ligne.
 2. Fusionner la PR #11 du studio (passage à GitHub Pages) dès que sa CI est verte.
 3. Quiz des structures et des graphes.
 4. Chapitres suivants : Bellman-Ford, glouton (sélection d'activités, Huffman), fondamentaux (complexité).
