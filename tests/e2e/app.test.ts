@@ -379,7 +379,7 @@ test("a coding challenge runs the learner's code in a sandbox and checks it case
   assert.match(await page.inputValue('#ch-code'), /for \(;;\)/);
   await page.click('#ch-reset');
   assert.match(await page.inputValue('#ch-code'), /return -1;\n\}$/);
-  await choose(page, 'merge');
+  await choose(page, 'quick');
   assert.equal(await page.isHidden('#challenge'), true, 'topics without a challenge hide the card');
   assert.deepEqual(errors, []);
   await page.close();
