@@ -75,6 +75,7 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
     runs.push(['bellman', bellmanFord(makeNet(seed, true, true)).steps]);
     const values = Array.from({ length: 12 }, (_, i) => ((seed * 37 + i * 53) % 97) + 1);
     runs.push(['avl', runDemo('avl', values, values[3] ?? 1)]);
+    runs.push(['bst', runDemo('bst', values, seed % 2 ? (values[5] ?? 1) : 100)]);
   }
   const answers = new Map<string, Set<string>>();
   for (const [id, steps] of runs) {
@@ -87,7 +88,8 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
       const next = steps[q.at + 1];
       assert.ok(next);
       if (spec.on) assert.equal(steps[q.at]?.say.key, spec.on, `${id}: asked on the right kind of step`);
-      const real: string | undefined = spec.keys.includes(next.say.key) ? next.say.key : spec.other;
+      const key: string = spec.alias?.[next.say.key] ?? next.say.key;
+      const real: string | undefined = spec.keys.includes(key) ? key : spec.other;
       assert.equal(q.answer, real, `${id}: the answer is what really happens`);
       assert.ok(q.options.includes(q.answer));
       // The prompt's values name what the question is about: for an edge, the edge the next step looks at.
@@ -103,6 +105,7 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
   assert.deepEqual([...(answers.get('bellman') ?? [])].sort(), ['tr_bf_relax', 'tr_bf_same', 'tr_bf_unreached']);
   // The demo inserts keys in rising order, so its rotations all go left; a right rotation is still a fair guess.
   assert.deepEqual([...(answers.get('avl') ?? [])].sort(), ['none', 'tr_avl_rotl']);
+  assert.deepEqual([...(answers.get('bst') ?? [])].sort(), ['bst_down', 'bst_eq', 'tr_b_left', 'tr_b_miss', 'tr_b_right']);
 });
 
 test('every keyed prompt and choice is written in both languages, with all its values filled', () => {
