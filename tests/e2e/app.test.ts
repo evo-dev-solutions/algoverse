@@ -313,7 +313,6 @@ test('dynamic programming tables follow typed words and end on the rebuilt answe
   await choose(page, 'lcs');
   assert.equal(await page.isVisible('#word-a'), true, 'the string tables take two words');
   assert.equal(await page.isHidden('#size-field'), true, 'no array size for a table');
-  assert.equal(await page.isHidden('#quiz'), true, 'no quiz on tables yet');
   await page.fill('#word-a', 'abcbdab');
   await page.fill('#word-b', 'bd-caba');
   await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -321,6 +320,14 @@ test('dynamic programming tables follow typed words and end on the rebuilt answe
   await page.keyboard.press('End');
   assert.equal((await page.textContent('#explain'))?.trim(), 'Longest common subsequence: BCBA, 4 letter(s)');
   assert.match((await page.textContent('#measures')) ?? '', /Answer\s*4/);
+  // The table quiz names the next cell by its row and column letters, and the answer follows the rule.
+  await page.click('#quiz-start');
+  const prompt = (await page.textContent('#quiz-prompt')) ?? '';
+  const [, r, k] = prompt.match(/^Next cell: row letter (\w), column letter (\w)\./) ?? [];
+  assert.ok(r && k, `the prompt names both letters: ${prompt}`);
+  await page.click('.quiz-option >> nth=0');
+  const right = (await page.textContent('.quiz-option[data-state="right"]')) ?? '';
+  assert.match(right, r === k ? /They match/ : /No match/, 'the right answer is the rule for these two letters');
   await choose(page, 'edit');
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
