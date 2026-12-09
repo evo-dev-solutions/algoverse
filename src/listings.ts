@@ -1314,6 +1314,21 @@ function prim(n: number, edges: Edge[]): Edge[] {
   return tree; // @tr_mst_done
 }`,
   },
+  growth: {
+    fn: 'countLoops',
+    args: [8],
+    expected: { n: 8, linear: 8, quadratic: 64, logarithmic: 3 },
+    source: `/** How many times the body of three loop shapes runs for a given n. */
+function countLoops(n: number) {
+  let linear = 0;
+  for (let i = 0; i < n; i++) linear++; // one pass over n @tr_cx_lin
+  let quadratic = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) quadratic++; // n passes of n @tr_cx_quad
+  let logarithmic = 0;
+  for (let k = n; k > 1; k = Math.floor(k / 2)) logarithmic++; // halve until 1 @tr_cx_log
+  return { n, linear, quadratic, logarithmic }; // @tr_cx_done
+}`,
+  },
   activity: {
     fn: 'selectActivities',
     args: [

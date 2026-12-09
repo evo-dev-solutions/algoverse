@@ -17,6 +17,7 @@ import { WORD_PAIRS, editDistance, knapsack, lcs, randomItems, type DpStep, type
 import { queens, type QueensStep } from '../../src/backtracking';
 import { KMP_PAIRS, kmp, type KmpStep } from '../../src/text-search';
 import { NETWORK_ALGOS, makeNet, type NetStep } from '../../src/network';
+import { growth, type GrowthStep } from '../../src/growth';
 import { GREEDY_ALGOS, huffman, makeActivities, type GreedyStep, type HuffStep } from '../../src/greedy';
 import { mulberry32 } from '../../src/rng';
 import { TOPICS } from '../../src/catalog';
@@ -26,7 +27,7 @@ import { GRAPHS, makeGrid, type GraphStep, type Grid } from '../../src/graphs';
 // finds. Then every step of those traces must have a line to light, and every marker in a listing must be used by
 // some step, so the code shown and the animation stay the same algorithm.
 
-type AnyStep = ArrayStep | DpStep | QueensStep | KmpStep | NetStep | GraphStep | DemoStep | GreedyStep | HuffStep;
+type AnyStep = ArrayStep | DpStep | QueensStep | KmpStep | NetStep | GraphStep | DemoStep | GreedyStep | HuffStep | GrowthStep;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fn = (...args: any[]) => unknown;
 
@@ -459,6 +460,13 @@ for (const id of Object.keys(GREEDY_ALGOS) as (keyof typeof GREEDY_ALGOS)[]) {
     }
   });
 }
+
+test('listing growth counts what the traced growth counts, for every n', () => {
+  const run = load('growth');
+  const trace = growth([1, 2, 3, 5, 8, 13, 21, 34, 64, 100]);
+  for (const p of trace.steps.at(-1)?.points ?? []) assert.deepEqual(run(p.n), p, `n = ${p.n}`);
+  record('growth', trace.steps);
+});
 
 test('listing huffman gives the codes of the traced huffman', () => {
   const run = load('huffman');

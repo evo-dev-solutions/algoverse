@@ -3,7 +3,7 @@
 // that says what exists. Costs describe the code in this repository, not an idealised version; where the two
 // differ, a note says so.
 
-export type Category = 'search' | 'sort' | 'structure' | 'graph' | 'greedy' | 'dp' | 'backtrack' | 'string';
+export type Category = 'basics' | 'search' | 'sort' | 'structure' | 'graph' | 'greedy' | 'dp' | 'backtrack' | 'string';
 
 /** 1 beginner, 2 intermediate, 3 advanced. */
 export type Level = 1 | 2 | 3;
@@ -26,7 +26,17 @@ export interface Topic {
 }
 
 /** Categories in the order a learner meets them. */
-export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph', 'greedy', 'dp', 'backtrack', 'string'];
+export const CATEGORIES: readonly Category[] = [
+  'basics',
+  'search',
+  'sort',
+  'structure',
+  'graph',
+  'greedy',
+  'dp',
+  'backtrack',
+  'string',
+];
 
 const searchCost = (best: string, avg: string, worst: string): [string, string][] => [
   ['cx_best', best],
@@ -45,6 +55,19 @@ const sortCost = (best: string, avg: string, worst: string, space: string): [str
 const HASH_OP = 'O(1) avg · O(n) worst';
 
 export const TOPICS: readonly Topic[] = [
+  // Basics: what "fast" means, measured on loops before any algorithm.
+  {
+    id: 'growth',
+    category: 'basics',
+    level: 1,
+    cost: [
+      ['cx_loop1', 'O(n)'],
+      ['cx_loop2', 'O(n²)'],
+      ['cx_loophalf', 'O(log n)'],
+    ],
+    note: 'note_growth',
+  },
+
   // Searching: the gentlest start, one array and one question.
   { id: 'linear', category: 'search', level: 1, cost: searchCost('O(1)', 'O(n)', 'O(n)') },
   { id: 'binary', category: 'search', level: 1, cost: searchCost('O(1)', 'O(log n)', 'O(log n)') },

@@ -23,6 +23,7 @@ test('the catalog lists exactly the implemented algorithms and structures, each 
   implemented.set('kmp', 'string');
   for (const id of Object.keys(GREEDY_ALGOS)) implemented.set(id, 'greedy');
   implemented.set('huffman', 'greedy');
+  implemented.set('growth', 'basics');
   for (const id of Object.keys(NETWORK_ALGOS)) implemented.set(id, 'graph');
   const ids = TOPICS.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length, 'no duplicate ids');
