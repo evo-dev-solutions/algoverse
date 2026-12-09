@@ -24,6 +24,18 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     path_intermediate: 'Intermediate path',
     path_advanced: 'Advanced path',
     before: 'Study first:',
+    quizHint: 'Hint',
+    qh_sort:
+      'Read the lit line of the code card: it is the comparison. Follow its if to the line that runs when it is true or false.',
+    qh_search: 'Is the highlighted value the target, smaller or larger? The lit line of the code card shows what each case does.',
+    qh_kruskal: 'Compare the letters by {u} and {v}: the same letter means they are already in one group.',
+    qh_bellman: 'Add {w} to the cost by {u}, then compare with the cost by {v}. ∞ means not reached yet.',
+    qh_avl: 'A node is rotated when its balance reaches 2 or −2. A positive balance means its left side is taller.',
+    qh_bst: 'Is {v} smaller than, equal to or larger than {x}? If it differs, is that side of {x} empty?',
+    qh_activity: 'An activity fits if it starts at or after {t}, when the room is free.',
+    qh_lcs: 'Only one thing decides: are {r} and {k} the same letter?',
+    qh_edit: 'Only one thing decides: are {r} and {k} the same letter?',
+    qh_knapsack: 'Compare the item’s weight (w in “{r}”) with the room, {k}.',
     quizTitle: 'Predict the next step',
     quizIntro:
       'Guess what the code does right after a comparison. The answer comes from the recorded run, and the animation then shows it.',
@@ -190,6 +202,20 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     path_intermediate: 'Parcours intermédiaire',
     path_advanced: 'Parcours avancé',
     before: 'À voir d’abord :',
+    quizHint: 'Indice',
+    qh_sort:
+      'Lis la ligne éclairée de la carte de code : c’est la comparaison. Suis son if jusqu’à la ligne qui s’exécute quand elle est vraie ou fausse.',
+    qh_search:
+      'La valeur en surbrillance est-elle la cible, plus petite ou plus grande ? La ligne éclairée du code montre ce que fait chaque cas.',
+    qh_kruskal: 'Compare les lettres près de {u} et de {v} : la même lettre veut dire qu’ils sont déjà dans un même groupe.',
+    qh_bellman: 'Ajoute {w} au coût près de {u}, puis compare avec le coût près de {v}. ∞ veut dire pas encore atteint.',
+    qh_avl:
+      'Un nœud est tourné quand son équilibre atteint 2 ou −2. Un équilibre positif veut dire que son côté gauche est plus haut.',
+    qh_bst: '{v} est-il plus petit, égal ou plus grand que {x} ? S’il diffère, ce côté de {x} est-il vide ?',
+    qh_activity: 'Une activité rentre si elle commence à {t} ou après, quand la salle est libre.',
+    qh_lcs: 'Une seule chose décide : {r} et {k} sont-elles la même lettre ?',
+    qh_edit: 'Une seule chose décide : {r} et {k} sont-elles la même lettre ?',
+    qh_knapsack: 'Compare le poids de l’objet (w dans « {r} ») avec la place, {k}.',
     quizTitle: 'Prédis l’étape suivante',
     quizIntro:
       'Devine ce que fait le code juste après une comparaison. La réponse vient de l’exécution enregistrée, puis l’animation la montre.',
