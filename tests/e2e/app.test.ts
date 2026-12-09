@@ -360,8 +360,9 @@ test('the code card lights the line doing each step and hides for topics without
   assert.match((await page.textContent('#code-lines')) ?? '', /function kmp\(text: string, pattern: string\)/);
   await page.click('#forward');
   assert.match((await page.textContent('#code-lines .ln.now')) ?? '', /lps\[0\] is always 0/);
-  // The data structures have no listing yet: the card and the strip are hidden rather than empty.
-  await choose(page, 'stack');
+  // The hash tables, the heap and the search tree have no listing yet: the card and the strip are hidden rather
+  // than empty.
+  await choose(page, 'hash');
   assert.equal(await page.isVisible('#code-card'), false);
   assert.equal(await page.isVisible('#code-now'), false);
   assert.deepEqual(errors, []);
@@ -397,6 +398,13 @@ test('on a phone the topics open in a drawer that closes after a choice', async 
   assert.match((await page.textContent('#topic-title')) ?? '', /Stack/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(overflow <= 0, `no horizontal scroll (overflow ${overflow}px)`);
+  // The longest code listings wrap inside their box rather than widening the page.
+  for (const id of ['edit', 'dijkstra', 'open']) {
+    await page.goto(`${url}?alg=${id}`);
+    await ready(page);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(wide <= 0, `no horizontal scroll on ${id} (overflow ${wide}px)`);
+  }
   // The smallest common phone, with a wide fallback font as some systems have: still no sideways scroll.
   await page.setViewportSize({ width: 320, height: 640 });
   await page.addStyleTag({ content: '* { font-family: "DejaVu Serif", Georgia, serif !important; }' });

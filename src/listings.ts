@@ -9,9 +9,12 @@ export interface Listing {
   fn: string;
   /** TypeScript source with `@key` markers in trailing comments. */
   source: string;
-  /** Example arguments and the result the function returns for them. */
+  /** Example arguments and the result the function returns for them; for a class, its constructor arguments and
+   * the results of the calls below. */
   args: unknown[];
   expected: unknown;
+  /** For a class: the variable the example uses and the method calls it makes, in order. */
+  calls?: { name: string; steps: [string, ...unknown[]][] };
 }
 
 type E = { u: number; v: number; w: number };
@@ -370,6 +373,131 @@ function bucketSort(a: number[], buckets = 5): number[] {
     for (const v of bin) a[pos++] = v; // write the bucket back @write
   }
   return a; // @done
+}`,
+  },
+  stack: {
+    fn: 'Stack',
+    args: [3],
+    calls: {
+      name: 'stack',
+      steps: [['push', 4], ['push', 7], ['pop'], ['peek'], ['pop'], ['pop']],
+    },
+    expected: [true, true, 7, 4, 4, undefined],
+    source: `/** Last in, first out: values are added and removed at the top only. */
+class Stack {
+  private values: number[] = [];
+
+  constructor(private capacity: number) {}
+
+  push(v: number): boolean {
+    if (this.values.length >= this.capacity) return false; // full: overflow @tr_st_overflow
+    this.values.push(v); // the new value is the top @tr_st_push
+    return true;
+  }
+
+  pop(): number | undefined {
+    if (this.values.length === 0) return undefined; // empty: underflow @tr_st_underflow
+    return this.values.pop(); // the top value leaves first @tr_st_pop
+  }
+
+  peek(): number | undefined {
+    return this.values[this.values.length - 1]; // read the top without removing it @tr_st_peek
+  }
+}`,
+  },
+  queue: {
+    fn: 'CircularQueue',
+    args: [2],
+    calls: {
+      name: 'queue',
+      steps: [['enqueue', 4], ['enqueue', 7], ['enqueue', 9], ['dequeue'], ['enqueue', 9], ['dequeue']],
+    },
+    expected: [true, true, false, 4, true, 7],
+    source: `/** First in, first out, in a fixed ring of slots: freed slots are reused, so nothing ever shifts. */
+class CircularQueue {
+  private slots: (number | null)[];
+  private front = 0; // the slot of the next value out (FRONT)
+  private count = 0;
+
+  constructor(private capacity: number) {
+    this.slots = new Array<number | null>(capacity).fill(null);
+  }
+
+  enqueue(v: number): boolean {
+    if (this.count === this.capacity) return false; // every slot is taken: overflow @tr_q_overflow
+    this.slots[(this.front + this.count) % this.capacity] = v; // the slot after the last value, wrapping round @tr_q_enqueue
+    this.count++;
+    return true;
+  }
+
+  dequeue(): number | undefined {
+    if (this.count === 0) return undefined; // nothing to take: underflow @tr_q_underflow
+    const v = this.slots[this.front]!; // the value at FRONT leaves @tr_q_dequeue
+    this.slots[this.front] = null;
+    this.front = (this.front + 1) % this.capacity; // FRONT moves on, wrapping round
+    this.count--;
+    return v;
+  }
+}`,
+  },
+  list: {
+    fn: 'LinkedList',
+    args: [],
+    calls: {
+      name: 'list',
+      steps: [
+        ['insertTail', 4],
+        ['insertTail', 7],
+        ['insertHead', 2],
+        ['find', 7],
+        ['delete', 4],
+        ['find', 4],
+      ],
+    },
+    expected: [undefined, undefined, undefined, 2, true, -1],
+    source: `type ListNode = { value: number; next: ListNode | null };
+
+/** A singly linked list: each node points at the next one, and the list only knows its first node (HEAD). */
+class LinkedList {
+  private head: ListNode | null = null;
+
+  insertHead(v: number): void {
+    this.head = { value: v, next: this.head }; // the new node points at the old head @tr_l_head
+  }
+
+  insertTail(v: number): void {
+    const node: ListNode = { value: v, next: null };
+    let last = this.head;
+    while (last?.next) last = last.next; // walk to the last node, one link at a time @tr_l_walk
+    if (last) last.next = node; // the last node now points at the new one @tr_l_tail
+    else this.head = node; // an empty list: the new node is the head @tailEmpty
+  }
+
+  /** The position of the first node holding v, or -1. */
+  find(v: number): number {
+    let i = 0;
+    for (let node = this.head; node; node = node.next) {
+      if (node.value === v) return i; // @tr_l_compare @tr_l_found
+      i++;
+    }
+    return -1; // @findMiss
+  }
+
+  /** Removes the first node holding v. */
+  delete(v: number): boolean {
+    let prev: ListNode | null = null;
+    let node = this.head;
+    while (node) {
+      if (node.value === v) { // @tr_l_check
+        if (prev) prev.next = node.next; // unlink: the node before now skips it @tr_l_unlink
+        else this.head = node.next; // it was the head @unlinkHead
+        return true;
+      }
+      prev = node;
+      node = node.next;
+    }
+    return false; // no node holds v @tr_l_miss
+  }
 }`,
   },
   lcs: {
@@ -819,6 +947,21 @@ export function tokenize(line: string): { text: string; kind: TokenKind }[] {
     else out.push({ text: whole, kind: 'plain' });
   }
   return out;
+}
+
+/** The example as lines of code: one call and its result, or for a class, the calls made on one object. */
+export function exampleLines(listing: Listing): string[] {
+  const args = listing.args.map(show).join(', ');
+  if (!listing.calls) return [`${listing.fn}(${args});`, `// → ${show(listing.expected)}`];
+  const { name, steps } = listing.calls;
+  const results = Array.isArray(listing.expected) ? listing.expected : [];
+  return [
+    `const ${name} = new ${listing.fn}(${args});`,
+    ...steps.map(([method, ...rest], k) => {
+      const call = `${name}.${method}(${rest.map(show).join(', ')});`;
+      return results[k] === undefined ? call : `${call} // → ${show(results[k])}`;
+    }),
+  ];
 }
 
 /** Shows a value the way the example line prints it: arrays in brackets, objects with their fields, text quoted. */

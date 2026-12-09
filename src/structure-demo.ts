@@ -15,6 +15,8 @@ export interface DemoStep {
   message: string;
   /** The message as a caption key and values, so the page can show it in the learner's language. */
   say: Say;
+  /** Which line of the code listing did this step, when the caption alone is not enough. */
+  tag?: string;
   /** Slots or values in order (stack bottom to top, queue or open-addressing slots, list nodes, heap array). */
   items: (number | null)[];
   /** Indices touched by this step. */
@@ -123,6 +125,7 @@ export function runDemo(kind: DemoKind, values: readonly number[], target: numbe
         items: x.slots,
         dead: x.tombstones,
         active: x.slot >= 0 ? [x.slot] : [],
+        ...(x.tag ? { tag: x.tag } : {}),
       }),
     );
   }
@@ -132,13 +135,24 @@ export function runDemo(kind: DemoKind, values: readonly number[], target: numbe
     tree.has(target);
     tree.delete(at(values, 0, target)); // the root: usually the two-children case, replaced by its successor
     tree.inorder();
-    return tree.trace().map((x) => step({ action: x.action, message: x.message, say: x.say, tree: x.root, focus: x.node }));
+    return tree
+      .trace()
+      .map((x) =>
+        step({ action: x.action, message: x.message, say: x.say, tree: x.root, focus: x.node, ...(x.tag ? { tag: x.tag } : {}) }),
+      );
   }
   const h = new ChainedHashTable(4);
   for (let i = 0; i < 8; i++) h.set(at(values, i, target));
   h.has(target);
   h.delete(at(values, 1, target));
-  return h
-    .trace()
-    .steps.map((x) => step({ action: x.action, message: x.message, say: x.say, buckets: x.buckets, bucket: x.bucket }));
+  return h.trace().steps.map((x) =>
+    step({
+      action: x.action,
+      message: x.message,
+      say: x.say,
+      buckets: x.buckets,
+      bucket: x.bucket,
+      ...(x.tag ? { tag: x.tag } : {}),
+    }),
+  );
 }

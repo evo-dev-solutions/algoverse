@@ -2,7 +2,7 @@
 // lit, and a worked example. Topics without a listing yet hide the card.
 
 import { t } from './i18n';
-import { LISTINGS, lineFor, parseListing, show, stepKeys, tokenize, type Parsed } from './listings';
+import { LISTINGS, exampleLines, lineFor, parseListing, stepKeys, tokenize, type Parsed } from './listings';
 
 export type Lightable = { action: string; tag?: string; say?: { key: string } };
 
@@ -50,8 +50,7 @@ export function showListing(id: string): void {
   const parsed = parseListing(listing.source);
   const rows = parsed.lines.map((line) => lineNode(line, 'ln'));
   el('code-lines').replaceChildren(...rows);
-  const call = `${listing.fn}(${listing.args.map(show).join(', ')});`;
-  el('code-example').replaceChildren(lineNode(call, 'ex'), lineNode(`// → ${show(listing.expected)}`, 'ex'));
+  el('code-example').replaceChildren(...exampleLines(listing).map((line) => lineNode(line, 'ex')));
   el('code').scrollTop = 0;
   current = { id, parsed, rows };
   lit = -1;

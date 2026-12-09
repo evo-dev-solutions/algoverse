@@ -15,6 +15,8 @@ export interface HashStep {
   key: number | null;
   message: string;
   say: Say;
+  /** Which line of the code listing did this step, when the caption alone is not enough. */
+  tag?: string;
 }
 
 export interface HashTrace {
@@ -39,8 +41,8 @@ export class ChainedHashTable {
     return this.buckets.map((b) => [...b]);
   }
 
-  private record(action: HashAction, bucket: number, key: number | null, text: TraceKey, vars: Vars = {}): void {
-    this.steps.push({ action, buckets: this.copy(), bucket, key, ...caption(text, vars) });
+  private record(action: HashAction, bucket: number, key: number | null, text: TraceKey, vars: Vars = {}, tag?: string): void {
+    this.steps.push({ action, buckets: this.copy(), bucket, key, ...caption(text, vars), ...(tag ? { tag } : {}) });
   }
 
   private index(key: number): number {
@@ -89,7 +91,7 @@ export class ChainedHashTable {
   /** Removes a key. Returns whether it was present. */
   delete(key: number): boolean {
     const b = this.index(key);
-    this.record('hash', b, key, 'tr_h_look', { key, b });
+    this.record('hash', b, key, 'tr_h_look', { key, b }, 'delLook');
     const chain = this.buckets[b] ?? [];
     const at = chain.indexOf(key);
     if (at === -1) {

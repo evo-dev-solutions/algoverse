@@ -3,3 +3,5 @@ node_modules/
 
 tests/fixtures/
 package-lock.json
+# Local relay notes between agents (kept out of git by .git/info/exclude)
+HANDOFF.md
