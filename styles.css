@@ -51,6 +51,7 @@
   --line: #e1e4ee;
   --accent: #5a3ee6;
   --accent-soft: #eeeaff;
+  --on-accent: #fff;
   --ok: #0d7a3b;
   --warn: #a14a05;
   --bad: #b42318;
@@ -73,6 +74,7 @@
   --line: #262c3e;
   --accent: #9d86ff;
   --accent-soft: #221b45;
+  --on-accent: #0b0d16;
   --bar: #3d4562;
   --ok: #4ade80;
   --warn: #fbbf24;
@@ -91,8 +93,10 @@
     --fg: #e8eaf4;
     --muted: #9aa2b9;
     --line: #262c3e;
-    --accent: #8b6dff;
+    --accent: #9d86ff;
     --accent-soft: #221b45;
+    --on-accent: #0b0d16;
+    --bar: #3d4562;
     --ok: #4ade80;
     --warn: #fbbf24;
     --bad: #f87171;
@@ -229,7 +233,7 @@ button:disabled {
 button.primary {
   background: var(--accent);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
 }
 button.primary:hover:not(:disabled) {
@@ -867,7 +871,7 @@ h3.avoid svg {
   min-height: 3rem;
   justify-content: space-between;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border: 0;
   font-weight: 700;
   box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent);
