@@ -21,6 +21,9 @@ import {
   type PathId,
   type Topic,
 } from './catalog';
+import { forgetCode, loadCode, saveCode } from './prefs';
+import { challenge, check, type CaseResult } from './challenges';
+import { SANDBOX_DOC } from './sandbox-doc';
 import { loadExplored, loadPath, loadTheme, nextTheme, saveExplored, savePath, saveTheme, type Theme } from './prefs';
 import { KEYED_QUIZZES, nextKeyedQuestion, nextQuestion, record, type Score } from './quiz';
 import {
@@ -1530,6 +1533,7 @@ function renderLesson(): void {
   renderCost(tp);
   showListing(algo);
   renderPrereq();
+  renderChallenge();
   const next = nextTopic(algo, path || undefined);
   const btn = $<HTMLButtonElement>('next');
   btn.disabled = next === undefined;
@@ -1539,6 +1543,128 @@ function renderLesson(): void {
     // An entry names kinds of topic, or single topics (the trie's word mark).
     const kinds = (li.dataset['kinds'] ?? '').split(' ');
     li.hidden = !kinds.includes(kind()) && !kinds.includes(algo);
+  }
+}
+
+// The sandbox for learner code: a hidden iframe with an opaque origin, made on first use.
+let sandbox: HTMLIFrameElement | null = null;
+let sandboxReady: Promise<void> | null = null;
+let runId = 0;
+let showSolution = false;
+
+function openSandbox(): Promise<void> {
+  if (sandboxReady) return sandboxReady;
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', 'allow-scripts');
+  frame.title = 'sandbox';
+  frame.hidden = true;
+  frame.srcdoc = SANDBOX_DOC;
+  sandbox = frame;
+  sandboxReady = new Promise((resolve) => {
+    const ready = (e: MessageEvent): void => {
+      if (e.source === frame.contentWindow && (e.data as { ready?: boolean } | null)?.ready) {
+        removeEventListener('message', ready);
+        resolve();
+      }
+    };
+    addEventListener('message', ready);
+  });
+  document.body.append(frame);
+  return sandboxReady;
+}
+
+type SandboxReply = {
+  results?: { ok: boolean; value?: unknown; error?: string }[];
+  error?: string;
+  timeout?: boolean;
+  missing?: boolean;
+};
+
+/** Sends code to the sandbox and waits for its answer, or for 5 seconds if the sandbox itself never answers. */
+async function runInSandbox(code: string, fn: string, cases: unknown[][]): Promise<SandboxReply> {
+  await openSandbox();
+  const id = ++runId;
+  return new Promise((resolve) => {
+    const done = (reply: SandboxReply): void => {
+      removeEventListener('message', onReply);
+      clearTimeout(timer);
+      resolve(reply);
+    };
+    const onReply = (e: MessageEvent): void => {
+      const data = e.data as (SandboxReply & { id?: number }) | null;
+      if (e.source === sandbox?.contentWindow && data?.id === id) done(data);
+    };
+    const timer = setTimeout(() => done({ timeout: true }), 5000);
+    addEventListener('message', onReply);
+    sandbox?.contentWindow?.postMessage({ id, code, fn, cases }, '*');
+  });
+}
+
+const json = (v: unknown): string => JSON.stringify(v) ?? 'undefined';
+
+function renderChallenge(): void {
+  const c = challenge(algo);
+  const card = $('challenge');
+  card.hidden = !c;
+  if (!c) return;
+  $('ch-prompt').textContent = t('ch_' + c.id);
+  $<HTMLTextAreaElement>('ch-code').value = loadCode(c.id) ?? c.starter;
+  $('ch-status').textContent = '';
+  delete $('ch-status').dataset['state'];
+  $('ch-results').replaceChildren();
+  $('ch-score').textContent = '';
+  showSolution = false;
+  renderSolution();
+}
+
+function renderSolution(): void {
+  const c = challenge(algo);
+  const pre = $('ch-solution');
+  pre.hidden = !c || !showSolution;
+  const code = pre.querySelector('code');
+  if (code) code.textContent = c?.solution ?? '';
+  $('ch-show').textContent = t(showSolution ? 'chHide' : 'chSolution');
+}
+
+async function runChallenge(): Promise<void> {
+  const c = challenge(algo);
+  if (!c) return;
+  const code = $<HTMLTextAreaElement>('ch-code').value;
+  saveCode(c.id, code);
+  const status = $('ch-status');
+  const list = $('ch-results');
+  const button = $<HTMLButtonElement>('ch-run');
+  button.disabled = true;
+  status.textContent = t('chRunning');
+  delete status.dataset['state'];
+  list.replaceChildren();
+  const cases = c.cases(seed);
+  const reply = await runInSandbox(code, c.fn, cases);
+  button.disabled = false;
+  if (challenge(algo) !== c) return;
+  if (reply.timeout || reply.error || reply.missing || !reply.results) {
+    status.dataset['state'] = 'wrong';
+    status.textContent = reply.timeout
+      ? t('chTimeout')
+      : reply.missing
+        ? t('chMissing', { fn: c.fn })
+        : t('chError', { e: reply.error ?? '?' });
+    return;
+  }
+  const results: CaseResult[] = check(c, cases, reply.results);
+  const passed = results.filter((r) => r.pass).length;
+  status.dataset['state'] = passed === results.length ? 'right' : 'wrong';
+  status.textContent =
+    passed === results.length ? t('chAll', { total: results.length }) : t('chPassed', { n: passed, total: results.length });
+  $('ch-score').textContent = `${passed} / ${results.length}`;
+  for (const r of results) {
+    const li = document.createElement('li');
+    li.dataset['pass'] = String(r.pass);
+    const call = `${c.fn}(${r.args.map(json).join(', ')})`;
+    li.textContent = r.pass
+      ? `${call} → ${json(r.got)}`
+      : `${call}: ${r.error ? t('chThrew', { e: r.error }) : t('chExpected', { e: json(r.expected), g: json(r.got) })}`;
+    list.append(li);
   }
 }
 
@@ -2011,6 +2137,27 @@ function boot(): void {
   $input('scrub').addEventListener('input', (ev) => goTo(Number((ev.target as HTMLInputElement).value)));
   $('new').addEventListener('click', newData);
   $('quiz-start').addEventListener('click', askQuestion);
+  $('ch-run').addEventListener('click', () => void runChallenge());
+  $('ch-show').addEventListener('click', () => {
+    showSolution = !showSolution;
+    renderSolution();
+  });
+  $('ch-reset').addEventListener('click', () => {
+    const c = challenge(algo);
+    if (!c) return;
+    forgetCode(c.id);
+    renderChallenge();
+  });
+  $<HTMLTextAreaElement>('ch-code').addEventListener('keydown', (ev) => {
+    // Tab indents inside the editor; Escape leaves it, so keyboard users are never trapped.
+    if (ev.key === 'Tab' && !ev.shiftKey) {
+      ev.preventDefault();
+      const area = ev.target as HTMLTextAreaElement;
+      area.setRangeText('  ', area.selectionStart, area.selectionEnd, 'end');
+    } else if (ev.key === 'Escape') {
+      (ev.target as HTMLTextAreaElement).blur();
+    }
+  });
   $('quiz-hint').addEventListener('click', () => {
     hinted = true;
     renderQuiz();

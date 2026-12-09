@@ -346,6 +346,45 @@ test('a learning path lists its topics in order, counts its own progress and dri
   await page.close();
 });
 
+test("a coding challenge runs the learner's code in a sandbox and checks it case by case", async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'binary');
+  assert.equal(await page.isVisible('#challenge'), true, 'binary search has a challenge');
+  await page.click('#ch-run');
+  await page.waitForFunction(() => !document.getElementById('ch-status')?.textContent?.includes('…'));
+  assert.match((await page.textContent('#ch-status')) ?? '', /^\d of 9 tests pass/, 'the starter does not pass');
+  await page.click('#ch-show');
+  const solution = (await page.textContent('#ch-solution code')) ?? '';
+  await page.fill('#ch-code', solution);
+  await page.click('#ch-run');
+  await page.waitForFunction(() => !document.getElementById('ch-status')?.textContent?.includes('…'));
+  assert.equal((await page.textContent('#ch-status'))?.trim(), 'All 9 tests pass. Well done!');
+  // The sandbox has no storage, no page and no network, and stops code that never returns.
+  await page.fill(
+    '#ch-code',
+    'function binarySearch() { let s = typeof localStorage; try { s += parent.document.title } catch (e) { s += " no-page" } try { const q = new XMLHttpRequest(); q.open("GET", "https://example.com", false); q.send(); s += " net" } catch (e) { s += " no-net" } return s; }',
+  );
+  await page.click('#ch-run');
+  await page.waitForFunction(() => !document.getElementById('ch-status')?.textContent?.includes('…'));
+  assert.match((await page.textContent('#ch-results li')) ?? '', /got "undefined no-page no-net"/);
+  await page.fill('#ch-code', 'function binarySearch() { for (;;) {} }');
+  await page.click('#ch-run');
+  await page.waitForFunction(() => !document.getElementById('ch-status')?.textContent?.includes('…'), null, { timeout: 8000 });
+  assert.match((await page.textContent('#ch-status')) ?? '', /Stopped after 2 seconds/);
+  // The code is kept per topic, and Start again brings the starter back.
+  await choose(page, 'stack');
+  assert.match(await page.inputValue('#ch-code'), /function balanced\(s\)/);
+  await choose(page, 'binary');
+  assert.match(await page.inputValue('#ch-code'), /for \(;;\)/);
+  await page.click('#ch-reset');
+  assert.match(await page.inputValue('#ch-code'), /return -1;\n\}$/);
+  await choose(page, 'merge');
+  assert.equal(await page.isHidden('#challenge'), true, 'topics without a challenge hide the card');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('Huffman coding follows the typed text and ends on its bit count', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
