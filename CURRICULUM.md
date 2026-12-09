@@ -30,7 +30,8 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Arbres binaires de recherche (ABR)                                       | Intermédiaire | Visualized (lot 11 : traces, tests, dessinée en arbre, e2e tested) |
 | Arbre AVL                                                                | Avancé        | Visualized, Tested, Documented (`src/avl.ts`, code testé)          |
 | Arbre rouge-noir                                                         | Intermédiaire | Not started                                                        |
-| Tries, B-arbres, B+ arbres                                               | Avancé        | Not started                                                        |
+| Trie                                                                     | Intermédiaire | Visualized, Tested, Documented (`src/trie.ts`, code testé)         |
+| B-arbres, B+ arbres                                                      | Avancé        | Not started                                                        |
 | Union-Find                                                               | Avancé        | Implemented, Tested (dans Kruskal, avec compression des chemins)   |
 | Arbres de segments, Fenwick                                              | Avancé        | Not started                                                        |
 | Graphes (matrice et liste d'adjacence)                                   | Fondamental   | Partiel (grille, héritage 1.0.0)                                   |

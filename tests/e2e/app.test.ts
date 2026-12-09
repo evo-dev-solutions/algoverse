@@ -125,7 +125,7 @@ test('topic search filters the sidebar and Enter opens the first match', async (
   const visible = await page.$$eval('#topic-list li:not([hidden]) .topic-btn', (els) =>
     els.map((el) => (el as HTMLElement).dataset['topic']),
   );
-  assert.deepEqual(visible, ['bst', 'avl', 'kruskal', 'prim'], 'the tree topics, spanning trees included');
+  assert.deepEqual(visible, ['bst', 'avl', 'trie', 'kruskal', 'prim'], 'the tree topics, spanning trees included');
   await page.fill('#search', 'zzzz');
   assert.equal(await page.isVisible('#no-results'), true, 'an empty search says so');
   await page.fill('#search', 'dijkstra');
@@ -190,15 +190,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 34/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 35/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 34/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 35/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 34/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 35/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -437,7 +437,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 34);
+  assert.equal(ids.length, 35);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -446,7 +446,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^34 of 34/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^35 of 35/);
   assert.deepEqual(errors, []);
   await page.close();
 });

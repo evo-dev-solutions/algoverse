@@ -542,6 +542,10 @@ input[type='range'] {
 .sw-bad {
   background: var(--bad);
 }
+.sw-ring {
+  border: 2px solid var(--ok);
+  border-radius: 50%;
+}
 .sw-trail {
   background: color-mix(in srgb, var(--ok) 30%, transparent);
 }
