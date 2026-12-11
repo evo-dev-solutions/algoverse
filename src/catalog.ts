@@ -22,7 +22,7 @@ export interface Topic {
   /** Translation key of a note shown under the cost table, when the costs need a caveat. */
   note?: string;
   /** How the stage draws the topic, when it differs from its category: 'network' draws nodes and edges. */
-  view?: 'network' | 'forest' | 'sets' | 'calls';
+  view?: 'network' | 'forest' | 'sets' | 'calls' | 'fenwick' | 'segment' | 'bloom';
 }
 
 /** Categories in the order a learner meets them. */
@@ -93,6 +93,8 @@ export const TOPICS: readonly Topic[] = [
     note: 'note_interp',
   },
   { id: 'ternary', category: 'search', level: 2, cost: searchCost('O(1)', 'O(log n)', 'O(log n)'), note: 'note_ternary' },
+  { id: 'pair', category: 'search', level: 2, cost: searchCost('O(1)', 'O(n)', 'O(n)'), note: 'note_pair' },
+  { id: 'window', category: 'search', level: 2, cost: searchCost('O(n)', 'O(n)', 'O(n)'), note: 'note_window' },
 
   // Sorting: from the simple quadratic sorts to divide and conquer, then the non-comparison sorts.
   { id: 'bubble', category: 'sort', level: 1, cost: sortCost('O(n)', 'O(n²)', 'O(n²)', 'O(1)'), stable: true },
@@ -127,6 +129,22 @@ export const TOPICS: readonly Topic[] = [
     level: 2,
     cost: sortCost('O(n log n)', 'O(n log n)', 'O(n log n)', 'O(1)'),
     stable: false,
+  },
+  {
+    id: 'intro',
+    category: 'sort',
+    level: 3,
+    cost: sortCost('O(n log n)', 'O(n log n)', 'O(n log n)', 'O(log n)'),
+    stable: false,
+    note: 'note_intro',
+  },
+  {
+    id: 'tim',
+    category: 'sort',
+    level: 3,
+    cost: sortCost('O(n log n)', 'O(n log n)', 'O(n log n)', 'O(n)'),
+    stable: true,
+    note: 'note_tim',
   },
   {
     id: 'counting',
@@ -271,6 +289,40 @@ export const TOPICS: readonly Topic[] = [
     note: 'note_uf',
   },
   {
+    id: 'bloom',
+    category: 'structure',
+    view: 'bloom',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(k)'],
+      ['cx_space', 'O(m)'],
+    ],
+    note: 'note_bloom',
+  },
+  {
+    id: 'fenwick',
+    category: 'structure',
+    view: 'fenwick',
+    level: 3,
+    cost: [
+      ['add / prefix', 'O(log n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_fenwick',
+  },
+  {
+    id: 'segment',
+    category: 'structure',
+    view: 'segment',
+    level: 3,
+    cost: [
+      ['build', 'O(n)'],
+      ['min / set', 'O(log n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_segment',
+  },
+  {
     id: 'trie',
     category: 'structure',
     level: 2,
@@ -352,6 +404,29 @@ export const TOPICS: readonly Topic[] = [
     note: 'note_cycle',
   },
   {
+    id: 'scc',
+    category: 'graph',
+    view: 'network',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(V + E)'],
+      ['cx_here', 'O(V·E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_scc',
+  },
+  {
+    id: 'flow',
+    category: 'graph',
+    view: 'network',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(V·E²)'],
+      ['cx_space', 'O(V + E)'],
+    ],
+    note: 'note_flow',
+  },
+  {
     id: 'kruskal',
     category: 'graph',
     view: 'network',
@@ -430,6 +505,16 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(n)'],
     ],
     note: 'note_coins',
+  },
+  {
+    id: 'kadane',
+    category: 'dp',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(n)'],
+      ['cx_space', 'O(1)'],
+    ],
+    note: 'note_kadane',
   },
   {
     id: 'lis',
@@ -537,6 +622,8 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
     'fib',
   ],
   intermediate: [
+    'pair',
+    'window',
     'merge',
     'quick',
     'deque',
@@ -551,6 +638,7 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
     'dijkstra',
     'activity',
     'coins',
+    'kadane',
     'lis',
     'lcs',
     'edit',
@@ -562,14 +650,21 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
     'interpolation',
     'ternary',
     'shell',
+    'tim',
+    'intro',
     'radix',
     'bucket',
     'open',
     'avl',
     'uf',
+    'bloom',
+    'fenwick',
+    'segment',
     'kruskal',
     'prim',
     'bellman',
+    'scc',
+    'flow',
     'astar',
     'huffman',
     'knapsack',
@@ -587,9 +682,13 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   exponential: ['binary'],
   interpolation: ['binary'],
   ternary: ['binary'],
+  pair: ['binary'],
+  window: ['pair'],
   bubble: ['growth'],
   merge: ['bubble'],
   shell: ['insertion'],
+  tim: ['insertion', 'merge'],
+  intro: ['quick', 'heap'],
   quick: ['merge'],
   heap: ['pq'],
   counting: ['bubble'],
@@ -609,8 +708,13 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   dijkstra: ['bfs', 'pq'],
   topo: ['bfs'],
   cycle: ['dfs', 'topo'],
+  scc: ['cycle'],
+  flow: ['bfs', 'kruskal'],
   kruskal: ['bfs', 'uf'],
   uf: ['bst'],
+  bloom: ['hash'],
+  fenwick: ['heap', 'binary'],
+  segment: ['fenwick', 'merge'],
   prim: ['kruskal', 'pq'],
   bellman: ['dijkstra'],
   astar: ['dijkstra'],
@@ -619,6 +723,7 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   lcs: ['fib'],
   coins: ['fib', 'activity'],
   lis: ['fib'],
+  kadane: ['fib'],
   recursion: ['growth', 'stack'],
   fib: ['recursion'],
   floyd: ['bellman', 'lcs'],

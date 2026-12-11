@@ -5,17 +5,33 @@ import { DICTS } from '../../src/strings';
 import { SEARCHES, SORTS } from '../../src/sorting';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
+import { PAIR_SEARCHES } from '../../src/two-pointers';
 import { GRAPHS } from '../../src/graphs';
 import { DP_IDS } from '../../src/dp';
 import { NETWORK_ALGOS } from '../../src/network';
 import { GREEDY_ALGOS } from '../../src/greedy';
 
-const STRUCTURES = ['stack', 'queue', 'deque', 'list', 'hash', 'pq', 'open', 'bst', 'avl', 'trie', 'uf'];
+const STRUCTURES = [
+  'stack',
+  'queue',
+  'deque',
+  'list',
+  'hash',
+  'pq',
+  'open',
+  'bst',
+  'avl',
+  'trie',
+  'uf',
+  'bloom',
+  'fenwick',
+  'segment',
+];
 
 test('the catalog lists exactly the implemented algorithms and structures, each once', () => {
   const implemented = new Map<string, string>();
   for (const id of Object.keys({ ...SORTS, ...LINEAR_SORTS })) implemented.set(id, 'sort');
-  for (const id of Object.keys({ ...SEARCHES, ...ADVANCED_SEARCHES })) implemented.set(id, 'search');
+  for (const id of Object.keys({ ...SEARCHES, ...ADVANCED_SEARCHES, ...PAIR_SEARCHES })) implemented.set(id, 'search');
   for (const id of Object.keys(GRAPHS)) implemented.set(id, 'graph');
   for (const id of STRUCTURES) implemented.set(id, 'structure');
   for (const id of DP_IDS) implemented.set(id, 'dp');

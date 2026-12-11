@@ -131,6 +131,42 @@ function exponentialSearch(values: number[], target: number): number {
   return -1; // @miss
 }`,
   },
+  window: {
+    fn: 'bestWindow',
+    args: [[4, 2, 7, 1, 8, 3], 3],
+    expected: 2,
+    source: `/** The start of the k neighbouring values with the largest sum (the first on a tie), or -1. */
+function bestWindow(a: number[], k: number): number {
+  if (a.length === 0) return -1; // @tr_sw_empty
+  k = Math.max(1, Math.min(Math.floor(k), a.length));
+  let sum = 0;
+  for (let i = 0; i < k; i++) sum += a[i]; // the first window, value by value @grow
+  let best = sum;
+  let start = 0;
+  for (let i = k; i < a.length; i++) {
+    sum += a[i] - a[i - k]; // one value in, one out: two reads per slide @worse
+    if (sum > best) [best, start] = [sum, i - k + 1]; // @better
+  }
+  return start; // @found
+}`,
+  },
+  pair: {
+    fn: 'pairSum',
+    args: [[1, 3, 4, 6, 8, 11], 10],
+    expected: 2,
+    source: `/** values must be sorted. Returns the left index of a pair adding up to target, or -1. */
+function pairSum(values: number[], target: number): number {
+  let lo = 0;
+  let hi = values.length - 1;
+  while (lo < hi) {
+    const sum = values[lo] + values[hi];
+    if (sum === target) return lo; // the pair is values[lo] and values[hi] @found
+    if (sum < target) lo++; // too small, even with the largest partner left @less
+    else hi--; // too big, even with the smallest partner left @more
+  }
+  return -1; // the pointers met @miss
+}`,
+  },
   ternary: {
     fn: 'ternarySearch',
     args: [[1, 4, 7, 9, 12, 15, 18], 15],
@@ -245,6 +281,40 @@ function ternarySearch(values: number[], target: number): number {
   return a; // @done
 }`,
   },
+  tim: {
+    fn: 'timSort',
+    args: [[5, 2, 9, 1, 7, 3]],
+    expected: [1, 2, 3, 5, 7, 9],
+    source: `function timSort(a: number[], run = 4): number[] {
+  // 1. Sort each short run by insertion: short arrays are where insertion sort is fast.
+  for (let lo = 0; lo < a.length; lo += run) {
+    const hi = Math.min(lo + run, a.length);
+    for (let i = lo + 1; i < hi; i++) {
+      for (let j = i; j > lo && a[j] < a[j - 1]; j--) { // @run
+        [a[j - 1], a[j]] = [a[j], a[j - 1]]; // @runSwap
+      }
+    }
+  }
+  // 2. Merge sorted runs side by side, doubling their width each pass.
+  for (let width = run; width < a.length; width *= 2) {
+    for (let lo = 0; lo + width < a.length; lo += 2 * width) {
+      const mid = lo + width;
+      const left = a.slice(lo, mid);
+      const right = a.slice(mid, Math.min(lo + 2 * width, a.length));
+      let i = 0;
+      let j = 0;
+      let k = lo;
+      while (i < left.length && j < right.length) {
+        const takeRight = right[j] < left[i]; // ties take the left value: stable @compare
+        a[k++] = takeRight ? right[j++] : left[i++]; // @write
+      }
+      while (i < left.length) a[k++] = left[i++]; // @restLeft
+      while (j < right.length) a[k++] = right[j++]; // @restRight
+    }
+  }
+  return a; // @done
+}`,
+  },
   quick: {
     fn: 'quickSort',
     args: [[5, 2, 9, 1]],
@@ -288,6 +358,58 @@ function siftDown(a: number[], root: number, end: number): void {
     if (a[root] >= a[child]) return; // the parent is not smaller: done @parent
     [a[root], a[child]] = [a[child], a[root]]; // @swap
     root = child;
+  }
+}`,
+  },
+  intro: {
+    fn: 'introSort',
+    args: [[5, 2, 9, 1, 7, 3, 8, 6]],
+    expected: [1, 2, 3, 5, 6, 7, 8, 9],
+    source: `function introSort(a: number[]): number[] {
+  // Quicksort may split 2·⌊log2 n⌋ times; past that, heap sort finishes the range.
+  sortRange(a, 0, a.length - 1, 2 * Math.floor(Math.log2(Math.max(1, a.length))));
+  return a; // @done
+}
+
+function sortRange(a: number[], lo: number, hi: number, depth: number): void {
+  if (hi - lo < 4) {
+    // Four values or fewer: insertion sort beats more splitting.
+    for (let i = lo + 1; i <= hi; i++) {
+      for (let j = i; j > lo && a[j] < a[j - 1]; j--) { // @small
+        [a[j - 1], a[j]] = [a[j], a[j - 1]]; // @smallSwap
+      }
+    }
+    return;
+  }
+  if (depth === 0) return heapRange(a, lo, hi); // too deep: bad pivots, so switch to heap sort
+  const pivot = a[hi];
+  let i = lo;
+  for (let j = lo; j < hi; j++) {
+    if (a[j] < pivot) { // @compare
+      [a[i], a[j]] = [a[j], a[i]]; // @swap
+      i++;
+    }
+  }
+  [a[i], a[hi]] = [a[hi], a[i]]; // the pivot lands in its final place @pivot
+  sortRange(a, lo, i - 1, depth - 1);
+  sortRange(a, i + 1, hi, depth - 1);
+}
+
+function heapRange(a: number[], lo: number, hi: number): void {
+  const sift = (root: number, end: number): void => {
+    for (;;) {
+      let child = lo + 2 * (root - lo) + 1; // children counted from lo
+      if (child > end) return;
+      if (child + 1 <= end && a[child] < a[child + 1]) child++; // @heapChild
+      if (a[root] >= a[child]) return; // @heapParent
+      [a[root], a[child]] = [a[child], a[root]]; // @heapSwap
+      root = child;
+    }
+  };
+  for (let start = lo + Math.floor((hi - lo - 1) / 2); start >= lo; start--) sift(start, hi);
+  for (let end = hi; end > lo; end--) {
+    [a[lo], a[end]] = [a[end], a[lo]]; // the largest goes to the end of the range @extract
+    sift(lo, end - 1);
   }
 }`,
   },
@@ -971,6 +1093,147 @@ function fib(n: number, memo: Map<number, number> | null): number { // a new cal
   return v; // @tr_rc_return @tr_rc_done
 }`,
   },
+  bloom: {
+    fn: 'BloomFilter',
+    args: [16],
+    calls: {
+      name: 'filter',
+      steps: [
+        ['add', 12],
+        ['add', 40],
+        ['has', 12],
+        ['has', 5],
+      ],
+    },
+    expected: [undefined, undefined, true, false],
+    source: `/** A set in m bits that may say yes wrongly, but never no wrongly. */
+class BloomFilter {
+  private bits: boolean[];
+
+  constructor(private m: number) {
+    this.bits = new Array<boolean>(m).fill(false);
+  }
+
+  // k = 3 hash functions, (a·x + b) mod m, each with its own a and b.
+  private positions(x: number): number[] {
+    return [[7, 3], [11, 5], [13, 1]].map(([a, b]) => (((a * x + b) % this.m) + this.m) % this.m);
+  }
+
+  add(x: number): void {
+    for (const p of this.positions(x)) this.bits[p] = true; // @tr_bl_set @tr_bl_already
+  }
+
+  has(x: number): boolean {
+    for (const p of this.positions(x)) {
+      const on = this.bits[p]; // @tr_bl_on @tr_bl_off
+      if (!on) return false; // a bit still 0: x was never added @tr_bl_no
+    }
+    return true; // every bit is 1: added, or a false positive @tr_bl_member @tr_bl_false
+  }
+}`,
+  },
+  fenwick: {
+    fn: 'FenwickTree',
+    args: [8],
+    calls: {
+      name: 'tree',
+      steps: [
+        ['add', 1, 5],
+        ['add', 3, 2],
+        ['add', 6, 4],
+        ['prefix', 5],
+        ['rangeSum', 3, 6],
+      ],
+    },
+    expected: [undefined, undefined, undefined, 7, 6],
+    source: `/** Prefix sums over positions 1..n that stay O(log n) while the values change. */
+class FenwickTree {
+  private tree: number[];
+
+  constructor(private n: number) {
+    this.tree = new Array<number>(n + 1).fill(0); // cell i sums i - low(i) + 1 .. i
+  }
+
+  add(i: number, delta: number): void {
+    // Every cell whose block contains i: add the lowest set bit to move on.
+    for (let j = i; j <= this.n; j += j & -j) this.tree[j] += delta; // @tr_fw_add
+  }
+
+  prefix(i: number): number {
+    let s = 0;
+    // Blocks that tile 1..i: clear the lowest set bit to move on.
+    for (let j = i; j > 0; j -= j & -j) s += this.tree[j]; // @tr_fw_take
+    return s; // @tr_fw_prefix
+  }
+
+  rangeSum(l: number, r: number): number {
+    return this.prefix(r) - this.prefix(l - 1); // @tr_fw_range
+  }
+}`,
+  },
+  segment: {
+    fn: 'SegmentTree',
+    args: [[5, 2, 8, 6, 3, 7]],
+    calls: {
+      name: 'tree',
+      steps: [
+        ['min', 3, 6],
+        ['set', 5, 9],
+        ['min', 3, 6],
+        ['min', 1, 6],
+      ],
+    },
+    expected: [3, undefined, 6, 2],
+    source: `/** Range minimum over positions 1..n, O(log n) per query and per change. */
+class SegmentTree {
+  private tree: number[];
+  private n: number;
+
+  constructor(values: number[]) {
+    this.n = values.length;
+    this.tree = new Array<number>(4 * Math.max(1, this.n)).fill(Infinity);
+    if (this.n > 0) this.build(values, 1, 1, this.n);
+  }
+
+  // Node k covers lo..hi; its halves are nodes 2k and 2k + 1.
+  private build(values: number[], k: number, lo: number, hi: number): void {
+    if (lo === hi) {
+      this.tree[k] = values[lo - 1];
+      return;
+    }
+    const mid = Math.floor((lo + hi) / 2);
+    this.build(values, 2 * k, lo, mid);
+    this.build(values, 2 * k + 1, mid + 1, hi);
+    this.tree[k] = Math.min(this.tree[2 * k], this.tree[2 * k + 1]); // @tr_sg_build
+  }
+
+  min(l: number, r: number): number {
+    return this.n > 0 ? this.query(1, 1, this.n, l, r) : Infinity; // @tr_sg_answer
+  }
+
+  private query(k: number, lo: number, hi: number, l: number, r: number): number {
+    if (hi < l || lo > r) return Infinity; // outside: skip @tr_sg_out
+    if (l <= lo && hi <= r) return this.tree[k]; // inside: take it whole @tr_sg_in
+    const mid = Math.floor((lo + hi) / 2); // partly inside: open both halves @tr_sg_split
+    return Math.min(this.query(2 * k, lo, mid, l, r), this.query(2 * k + 1, mid + 1, hi, l, r));
+  }
+
+  set(i: number, v: number): void {
+    if (i >= 1 && i <= this.n) this.update(1, 1, this.n, i, v);
+  }
+
+  private update(k: number, lo: number, hi: number, i: number, v: number): void {
+    if (lo === hi) {
+      this.tree[k] = v; // @tr_sg_set
+      return;
+    }
+    const mid = Math.floor((lo + hi) / 2);
+    if (i <= mid) this.update(2 * k, lo, mid, i, v);
+    else this.update(2 * k + 1, mid + 1, hi, i, v);
+    this.tree[k] = Math.min(this.tree[2 * k], this.tree[2 * k + 1]); // @tr_sg_up
+  }
+}`,
+  },
   uf: {
     fn: 'UnionFind',
     args: [4],
@@ -1114,6 +1377,29 @@ function coinChange(coins: number[], amount: number): number[] {
   const used: number[] = [];
   for (let a = amount; a > 0; a -= last[a]) used.push(last[a]); // @tr_dp_cc_take
   return used; // @tr_dp_cc_done
+}`,
+  },
+  kadane: {
+    fn: 'maxSubarray',
+    args: [[2, -3, 4, -1, 2, 1, -5, 3]],
+    expected: [4, -1, 2, 1],
+    source: `/** The run of consecutive values with the largest sum (at least one value). */
+function maxSubarray(a: number[]): number[] {
+  const best = new Array<number>(a.length); // best[i]: the largest sum of a run ending at a[i]
+  const from = new Array<number>(a.length); // where that run starts
+  for (let i = 0; i < a.length; i++) {
+    if (i > 0 && best[i - 1] > 0) {
+      best[i] = best[i - 1] + a[i]; // the run before helps: extend it @tr_dp_ka_extend
+      from[i] = from[i - 1];
+    } else {
+      best[i] = a[i]; // nothing before, or it would drag a[i] down @tr_dp_ka_restart @tr_dp_ka_first
+      from[i] = i;
+    }
+  }
+  let end = 0;
+  for (let i = 1; i < a.length; i++) if (best[i] > best[end]) end = i;
+  const run = a.slice(from[end], end + 1); // @tr_dp_ka_take
+  return run; // @tr_dp_ka_done
 }`,
   },
   lis: {
@@ -1559,6 +1845,103 @@ function findCycle(n: number, edges: { u: number; v: number }[]): number[] {
     if (found) return found;
   }
   return []; // @tr_cy_none
+}`,
+  },
+  scc: {
+    fn: 'kosaraju',
+    args: [
+      4,
+      [
+        { u: 0, v: 1 },
+        { u: 1, v: 0 },
+        { u: 1, v: 2 },
+        { u: 2, v: 3 },
+        { u: 3, v: 2 },
+      ],
+    ],
+    expected: [0, 0, 1, 1],
+    source: `/** The strongly connected component of each node 0..n-1, numbered in the order they are found (Kosaraju). */
+function kosaraju(n: number, edges: { u: number; v: number }[]): number[] {
+  // Pass 1: depth-first along the arrows; a node goes on the list when it is finished.
+  const seen = new Array<boolean>(n).fill(false);
+  const finished: number[] = [];
+  const visit = (u: number): void => {
+    seen[u] = true; // @tr_scc_enter
+    for (const e of edges) {
+      if (e.u === u && !seen[e.v]) visit(e.v); // @tr_scc_go
+    }
+    finished.push(u); // @tr_scc_finish
+  };
+  for (let s = 0; s < n; s++) if (!seen[s]) visit(s);
+  // Pass 2: from the last finished, walk the arrows backwards; free nodes reached join the component.
+  const comp = new Array<number>(n).fill(-1);
+  const gather = (u: number, c: number): void => {
+    comp[u] = c;
+    for (const e of edges) {
+      if (e.v === u && comp[e.u] === -1) gather(e.u, c); // @tr_scc_back
+    }
+  };
+  let count = 0; // @tr_scc_pass2
+  for (const s of finished.reverse()) {
+    if (comp[s] !== -1) continue;
+    gather(s, count); // a new component starts here @tr_scc_root
+    count++; // @tr_scc_comp
+  }
+  return comp; // @tr_scc_done
+}`,
+  },
+  flow: {
+    fn: 'maxFlow',
+    args: [
+      4,
+      [
+        { u: 0, v: 1, w: 3 },
+        { u: 0, v: 2, w: 2 },
+        { u: 1, v: 2, w: 5 },
+        { u: 1, v: 3, w: 2 },
+        { u: 2, v: 3, w: 3 },
+      ],
+    ],
+    expected: 5,
+    source: `/** The most that can flow from node 0 to node n - 1, each edge carrying at most w (Edmonds-Karp). */
+function maxFlow(n: number, edges: { u: number; v: number; w: number }[]): number {
+  const flow = edges.map(() => 0);
+  let total = 0;
+  for (;;) {
+    // Breadth-first search for the shortest path with room: forwards where flow < w, backwards where flow > 0.
+    const via: [number, number][] = new Array(n).fill([-1, 1]);
+    const seen = new Array<boolean>(n).fill(false);
+    seen[0] = true;
+    const queue = [0];
+    while (queue.length) {
+      const x = queue.shift()!;
+      edges.forEach((e, k) => {
+        if (e.u === x && !seen[e.v] && flow[k] < e.w) {
+          seen[e.v] = true;
+          via[e.v] = [k, 1];
+          queue.push(e.v);
+        } else if (e.v === x && !seen[e.u] && flow[k] > 0) {
+          seen[e.u] = true;
+          via[e.u] = [k, -1];
+          queue.push(e.u);
+        }
+      });
+    }
+    if (!seen[n - 1]) return total; // no path has room: this is the maximum @tr_mf_done
+    // Walk back from the sink to find the tightest edge, then push that much along the path.
+    let b = Infinity; // @tr_mf_path @tr_mf_path_back
+    for (let x = n - 1; x !== 0; ) {
+      const [k, dir] = via[x];
+      b = Math.min(b, dir === 1 ? edges[k].w - flow[k] : flow[k]);
+      x = dir === 1 ? edges[k].u : edges[k].v;
+    }
+    for (let x = n - 1; x !== 0; ) {
+      const [k, dir] = via[x];
+      flow[k] += dir * b;
+      x = dir === 1 ? edges[k].u : edges[k].v;
+    }
+    total += b; // @tr_mf_push
+  }
 }`,
   },
   kruskal: {

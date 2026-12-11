@@ -1,6 +1,8 @@
 // Array algorithms as traces. Each step is a full snapshot of the array, so the interface can replay
 // forwards and backwards without running the algorithm again.
 
+import type { Say } from './trace-text';
+
 export type ArrayAction = 'start' | 'compare' | 'swap' | 'write' | 'found' | 'miss' | 'done';
 
 export interface ArrayStep {
@@ -14,6 +16,8 @@ export interface ArrayStep {
   tag?: string;
   comparisons: number;
   swaps: number;
+  /** A caption with this step's own values, for topics where the action alone says too little. */
+  say?: Say;
 }
 
 export interface Trace {
@@ -47,9 +51,9 @@ export class Recorder {
   }
 
   /** Compares two values held outside the array (used by merge sort), shown at their original positions. */
-  lessValues(x: number, xi: number, y: number, yi: number): boolean {
+  lessValues(x: number, xi: number, y: number, yi: number, tag?: string): boolean {
     this.comparisons++;
-    this.snap('compare', [xi, yi]);
+    this.snap('compare', [xi, yi], tag);
     return x < y;
   }
 
@@ -85,11 +89,17 @@ export class Recorder {
     return this.steps;
   }
 
-  end(action: 'found' | 'miss', active: number[], tag?: string): void {
-    this.snap(action, active, tag);
+  end(action: 'found' | 'miss', active: number[], tag?: string, say?: Say): void {
+    this.snap(action, active, tag, say);
   }
 
-  private snap(action: ArrayAction, active: number[], tag?: string): void {
+  /** Looks at several positions at once as one comparison (two pointers, say), with a caption. */
+  look(active: number[], tag: string, say: Say): void {
+    this.comparisons++;
+    this.snap('compare', active, tag, say);
+  }
+
+  private snap(action: ArrayAction, active: number[], tag?: string, say?: Say): void {
     this.steps.push({
       values: [...this.a],
       active,
@@ -98,6 +108,7 @@ export class Recorder {
       ...(tag ? { tag } : {}),
       comparisons: this.comparisons,
       swaps: this.swaps,
+      ...(say ? { say } : {}),
     });
   }
 }
@@ -180,6 +191,44 @@ export function mergeSort(input: readonly number[]): Trace {
   return sortTrace(r);
 }
 
+/** How many values each first run holds; real Timsort picks 32 to 64 and finds runs already in order. */
+export const TIM_RUN = 4;
+
+/**
+ * Timsort, simplified: insertion sort on short runs, then merges of runs side by side, doubling the width.
+ * Real Timsort also finds runs that are already sorted and gallops through long one-sided merges.
+ */
+export function timSort(input: readonly number[]): Trace {
+  const r = new Recorder(input);
+  const n = r.a.length;
+  for (let lo = 0; lo < n; lo += TIM_RUN) {
+    const hi = Math.min(lo + TIM_RUN, n);
+    for (let i = lo + 1; i < hi; i++) {
+      for (let j = i; j > lo && r.less(j, j - 1, 'run'); j--) r.swap(j - 1, j, 'runSwap');
+    }
+  }
+  for (let width = TIM_RUN; width < n; width *= 2) {
+    for (let lo = 0; lo + width < n; lo += 2 * width) {
+      const mid = lo + width;
+      const hi = Math.min(lo + 2 * width, n);
+      const left = r.a.slice(lo, mid);
+      const right = r.a.slice(mid, hi);
+      let i = 0;
+      let j = 0;
+      let k = lo;
+      while (i < left.length && j < right.length) {
+        const rv = right[j] ?? 0;
+        const lv = left[i] ?? 0;
+        if (r.lessValues(rv, mid + j, lv, lo + i)) r.write(k++, right[j++] ?? 0);
+        else r.write(k++, left[i++] ?? 0);
+      }
+      while (i < left.length) r.write(k++, left[i++] ?? 0, 'restLeft');
+      while (j < right.length) r.write(k++, right[j++] ?? 0, 'restRight');
+    }
+  }
+  return sortTrace(r);
+}
+
 function partition(r: Recorder, lo: number, hi: number): number {
   let i = lo;
   for (let j = lo; j < hi; j++) {
@@ -207,6 +256,60 @@ function quickRange(r: Recorder, lo: number, hi: number): void {
 export function quickSort(input: readonly number[]): Trace {
   const r = new Recorder(input);
   quickRange(r, 0, r.a.length - 1);
+  return sortTrace(r);
+}
+
+/** IntroSort sorts ranges of at most this many values by insertion. */
+export const INTRO_SMALL = 4;
+
+/** The depth budget: quicksort may split this many times before heap sort takes over, 2·⌊log2 n⌋ as in C++. */
+export const introBudget = (n: number): number => 2 * Math.floor(Math.log2(Math.max(1, n)));
+
+function introHeap(r: Recorder, lo: number, hi: number): void {
+  const sift = (start: number, end: number): void => {
+    let root = start;
+    for (;;) {
+      let child = lo + 2 * (root - lo) + 1;
+      if (child > end) return;
+      if (child + 1 <= end && r.less(child, child + 1, 'heapChild')) child++;
+      if (!r.less(root, child, 'heapParent')) return;
+      r.swap(root, child, 'heapSwap');
+      root = child;
+    }
+  };
+  for (let start = lo + Math.floor((hi - lo - 1) / 2); start >= lo; start--) sift(start, hi);
+  for (let end = hi; end > lo; end--) {
+    r.swap(lo, end, 'extract');
+    r.settle(end);
+    sift(lo, end - 1);
+  }
+  r.settle(lo);
+}
+
+function introRange(r: Recorder, lo: number, hi: number, depth: number): void {
+  if (hi - lo < INTRO_SMALL) {
+    for (let i = lo + 1; i <= hi; i++) {
+      for (let j = i; j > lo && r.less(j, j - 1, 'small'); j--) r.swap(j - 1, j, 'smallSwap');
+    }
+    for (let i = lo; i <= hi; i++) r.settle(i);
+    return;
+  }
+  if (depth === 0) {
+    introHeap(r, lo, hi);
+    return;
+  }
+  const p = partition(r, lo, hi);
+  introRange(r, lo, p - 1, depth - 1);
+  introRange(r, p + 1, hi, depth - 1);
+}
+
+/**
+ * IntroSort, as in C++'s std::sort: quicksort while the depth budget lasts, heap sort on a range once it runs
+ * out (so the worst case stays n log n), and insertion sort on short ranges.
+ */
+export function introSort(input: readonly number[]): Trace {
+  const r = new Recorder(input);
+  introRange(r, 0, r.a.length - 1, introBudget(r.a.length));
   return sortTrace(r);
 }
 
@@ -274,8 +377,10 @@ export const SORTS = {
   shell: shellSort,
   selection: selectionSort,
   merge: mergeSort,
+  tim: timSort,
   quick: quickSort,
   heap: heapSort,
+  intro: introSort,
 } as const;
 
 export const SEARCHES = {

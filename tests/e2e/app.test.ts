@@ -127,7 +127,7 @@ test('topic search filters the sidebar and Enter opens the first match', async (
   );
   assert.deepEqual(
     visible,
-    ['bst', 'avl', 'uf', 'trie', 'kruskal', 'prim', 'huffman'],
+    ['bst', 'avl', 'uf', 'fenwick', 'segment', 'trie', 'kruskal', 'prim', 'huffman'],
     'the tree topics, spanning and code trees included',
   );
   await page.fill('#search', 'zzzz');
@@ -146,7 +146,7 @@ test('the compare card ranks every sort on the same values and races a rival ste
   await choose(page, 'bubble');
   assert.equal(await page.isVisible('#compare'), true);
   const rows = page.locator('#cmp-rows tr');
-  assert.equal(await rows.count(), 10, 'seven comparison sorts and three linear ones');
+  assert.equal(await rows.count(), 12, 'nine comparison sorts and three linear ones');
   const steps = await page.$$eval('#cmp-rows td:nth-of-type(1)', (els) => els.map((el) => Number(el.textContent)));
   assert.deepEqual(
     steps,
@@ -165,6 +165,169 @@ test('the compare card ranks every sort on the same values and races a rival ste
   assert.match((await page.textContent('#rival-status')) ?? '', /^Merge sort finished in \d+ steps/);
   await choose(page, 'bfs');
   assert.equal(await page.isHidden('#compare'), true, 'only sorts have the card');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the recursion quiz asks what a fresh call does, and memoisation changes the count of calls', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'recursion');
+  await page.click('#quiz-start');
+  const prompt = (await page.textContent('#quiz-prompt')) ?? '';
+  const n = Number(prompt.match(/^fib\((\d)\) has just been called/)?.[1]);
+  assert.ok(Number.isInteger(n), prompt);
+  await page.click('.quiz-option >> nth=0');
+  const right = (await page.textContent('.quiz-option[data-state="right"]')) ?? '';
+  assert.match(right, n < 2 ? /base case/ : /Calls a smaller fib/);
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^fib\(5\) = 5, after 15 call\(s\)/);
+  await page.check('#memo');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^fib\(5\) = 5, after 9 call\(s\)/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the Prim quiz asks what follows a node joining the tree, and Timsort gets the sort quiz', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'prim');
+  await page.click('#quiz-start');
+  const prompt = (await page.textContent('#quiz-prompt')) ?? '';
+  assert.match(prompt, /^\w+ just joined the tree/, prompt);
+  assert.equal(await page.locator('.quiz-option').count(), 2);
+  await page.click('.quiz-option >> nth=0');
+  assert.equal(await page.locator('.quiz-option[data-state="right"]').count(), 1);
+  await choose(page, 'tim');
+  await page.click('#quiz-start');
+  assert.equal(await page.locator('.quiz-option').count(), 3, 'after a comparison: compare, swap or write');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('two pointers walk in from both ends to a pair adding up to the target, captioned with the sums', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await page.fill('#values-in', '1, 3, 4, 6, 8, 11');
+  await page.locator('#values-in').press('Enter');
+  await choose(page, 'pair');
+  // The default target is the second smallest plus the second largest value: 3 + 8.
+  assert.equal(await page.inputValue('#target'), '11');
+  assert.equal(await page.locator('.sw-target').isVisible(), false, 'no target line, so no legend for one');
+  await page.fill('#target', '10');
+  await page.locator('#target').press('Enter');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('ArrowRight');
+  assert.match((await page.textContent('#explain')) ?? '', /^1 \+ 11 = 12, more than 10/);
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^4 \+ 6 = 10: this is the pair/);
+  // The quiz asks which pointer moves, on the pair about to be looked at.
+  await page.keyboard.press('Home');
+  await page.click('#quiz-start');
+  assert.match((await page.textContent('#quiz-prompt')) ?? '', /^Next pair: 1 and 11, looking for 10/);
+  assert.equal(await page.locator('.quiz-option').count(), 3);
+  await page.click('.quiz-option:has-text("Too big")');
+  assert.match(
+    (await page.locator('.quiz-option[data-state="right"]').textContent()) ?? '',
+    /Too big: the right pointer moves left$/,
+  );
+  await choose(page, 'binary');
+  assert.equal(await page.inputValue('#target'), '6', 'a value search goes back to the median');
+  assert.equal(await page.locator('.sw-target').isVisible(), true);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('Kadane fills one cell per value, asks whether to extend or start again, and names the best run', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'kadane');
+  await page.click('#quiz-start');
+  const prompt = (await page.textContent('#quiz-prompt')) ?? '';
+  const m = prompt.match(/^Next value: (-?\d+)\. The best run ending just before it sums to (-?\d+)\./);
+  assert.ok(m, prompt);
+  await page.click('.quiz-option >> nth=0');
+  const right = (await page.textContent('.quiz-option[data-state="right"]')) ?? '';
+  assert.match(right, Number(m[2]) > 0 ? /Extend that run/ : /Start again/);
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^Largest sum: \d+, from -?\d/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the Bloom filter sets three bits per value, and says a sure no or a maybe', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'bloom');
+  assert.equal(await page.isHidden('#target-field'), true);
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('ArrowRight');
+  assert.match((await page.textContent('#explain')) ?? '', /^Add \d+: hash 1 gives \(7·\d+ \+ 3\) mod 16 = \d+/);
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^5 values added, \d+ of 16 bits at 1/);
+  assert.match((await page.textContent('#measures')) ?? '', /Values added\s*5/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the sliding window keeps the values in order, takes its width from the field and asks about each slide', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await page.fill('#values-in', '4, 2, 7, 1, 8, 3');
+  await page.locator('#values-in').press('Enter');
+  await choose(page, 'window');
+  assert.equal(await page.textContent('#target-label'), 'Window width');
+  assert.equal(await page.inputValue('#target'), '3');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^The best 3 neighbours sum to 16: 7 \+ 1 \+ 8/);
+  await page.fill('#target', '2');
+  await page.locator('#target').press('Enter');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^The best 2 neighbours sum to 11: 8 \+ 3/);
+  await page.click('#quiz-start');
+  assert.match((await page.textContent('#quiz-prompt')) ?? '', /^The window slides: \d+ comes in, \d+ goes out/);
+  await choose(page, 'pair');
+  assert.equal(await page.textContent('#target-label'), 'Sum to find');
+  await choose(page, 'linear');
+  assert.equal(await page.textContent('#target-label'), 'Value to find');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('typed values and preset shapes drive the sort, and bad input is refused with a message', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'insertion');
+  await page.fill('#values-in', '9, 4 7  1');
+  await page.press('#values-in', 'Enter');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  assert.equal(await page.inputValue('#values-in'), '9, 4, 7, 1', 'the field shows the values in use');
+  assert.match((await page.textContent('#cmp-rows')) ?? '', /Insertion sort/);
+  await page.fill('#values-in', '3, 200');
+  await page.press('#values-in', 'Enter');
+  assert.equal(await page.getAttribute('#values-in', 'aria-invalid'), 'true');
+  assert.match((await page.textContent('#values-help')) ?? '', /^Not used/);
+  // Sorted input: insertion sort only compares neighbours once each, so it ranks above quicksort.
+  await page.click('[data-preset="sorted"]');
+  const sorted = await page.inputValue('#values-in');
+  const nums = sorted.split(', ').map(Number);
+  assert.deepEqual(
+    nums,
+    [...nums].sort((a, b) => a - b),
+  );
+  const ranking = await page.$$eval('#cmp-rows th', (els) => els.map((el) => el.textContent ?? ''));
+  assert.ok(
+    ranking.findIndex((r) => r.startsWith('Insertion')) < ranking.findIndex((r) => r.startsWith('Quick')),
+    ranking.join(' | '),
+  );
+  await choose(page, 'bfs');
+  assert.equal(await page.isHidden('#values-block'), true, 'grids have no values to type');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -234,15 +397,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 49/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 59/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 49/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 59/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 49/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 59/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -331,8 +494,8 @@ test('graph and tree topics ask about the next decision, named in the question',
   await page.click('#quiz-start');
   assert.match((await page.textContent('#quiz-prompt')) ?? '', /^Compare \d+ with \d+/);
   assert.equal(await page.locator('.quiz-option').count(), 5);
-  await choose(page, 'prim');
-  assert.equal(await page.isHidden('#quiz'), true, 'Prim has no quiz yet');
+  await choose(page, 'huffman');
+  assert.equal(await page.isHidden('#quiz'), true, 'Huffman has no quiz yet');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -383,7 +546,7 @@ test('a learning path lists its topics in order, counts its own progress and dri
   await ready(page);
   assert.equal(await page.inputValue('#path'), 'beginner', 'the path is remembered');
   await page.selectOption('#path', '');
-  assert.equal(await page.locator('#topic-list .topic-btn').count(), 49);
+  assert.equal(await page.locator('#topic-list .topic-btn').count(), 59);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -672,7 +835,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 49);
+  assert.equal(ids.length, 59);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -681,7 +844,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^49 of 49/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^59 of 59/);
   assert.deepEqual(errors, []);
   await page.close();
 });

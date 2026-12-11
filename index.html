@@ -116,7 +116,9 @@
               <li data-kinds="structure"><i class="sw sw-active"></i><span data-i18n="legend_changed"></span></li>
               <li data-kinds="trie"><i class="sw sw-ring"></i><span data-i18n="legend_trie_word"></span></li>
               <li data-kinds="sort"><i class="sw sw-settled"></i><span data-i18n="legend_settled"></span></li>
-              <li data-kinds="search"><i class="sw sw-target"></i><span data-i18n="legend_target"></span></li>
+              <li data-kinds="search" data-except="pair window">
+                <i class="sw sw-target"></i><span data-i18n="legend_target"></span>
+              </li>
               <li data-kinds="graph"><i class="sw sw-frontier"></i><span data-i18n="legend_frontier"></span></li>
               <li data-kinds="sort search graph"><i class="sw sw-visited"></i><span data-i18n="legend_visited"></span></li>
               <li data-kinds="graph"><i class="sw sw-path"></i><span data-i18n="legend_path"></span></li>
@@ -135,6 +137,13 @@
               <li data-kinds="basics"><i class="sw sw-active"></i><span data-i18n="legend_cx_lin"></span></li>
               <li data-kinds="basics"><i class="sw sw-bad"></i><span data-i18n="legend_cx_quad"></span></li>
               <li data-kinds="basics"><i class="sw sw-settled"></i><span data-i18n="legend_cx_log"></span></li>
+              <li data-kinds="segment"><i class="sw sw-settled"></i><span data-i18n="legend_sg_in"></span></li>
+              <li data-kinds="segment"><i class="sw sw-active"></i><span data-i18n="legend_sg_split"></span></li>
+              <li data-kinds="segment"><i class="sw sw-visited"></i><span data-i18n="legend_sg_out"></span></li>
+              <li data-kinds="bloom"><i class="sw sw-active"></i><span data-i18n="legend_bl_bit"></span></li>
+              <li data-kinds="bloom"><i class="sw sw-frontier"></i><span data-i18n="legend_bl_hash"></span></li>
+              <li data-kinds="fenwick"><i class="sw sw-active"></i><span data-i18n="legend_fw_cell"></span></li>
+              <li data-kinds="fenwick"><i class="sw sw-frontier"></i><span data-i18n="legend_fw_span"></span></li>
               <li data-kinds="calls"><i class="sw sw-active"></i><span data-i18n="legend_rc_now"></span></li>
               <li data-kinds="calls"><i class="sw sw-line"></i><span data-i18n="legend_rc_stack"></span></li>
               <li data-kinds="calls"><i class="sw sw-settled"></i><span data-i18n="legend_rc_done"></span></li>
@@ -235,13 +244,35 @@
               <span><span id="size-label" data-i18n="size"></span> <output id="size-out"></output></span>
               <input id="size" type="range" min="5" max="40" step="1" value="12" />
             </label>
+            <div class="values-block" id="values-block">
+              <label class="field values-field">
+                <span data-i18n="valuesLabel"></span>
+                <input
+                  id="values-in"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-describedby="values-help"
+                />
+              </label>
+              <p id="values-help" class="values-help" data-i18n="valuesHelp"></p>
+              <div class="presets" role="group" aria-labelledby="presets-label">
+                <span id="presets-label" data-i18n="presetsLabel"></span>
+                <button type="button" class="small" data-preset="random" data-i18n="preset_random"></button>
+                <button type="button" class="small" data-preset="sorted" data-i18n="preset_sorted"></button>
+                <button type="button" class="small" data-preset="reversed" data-i18n="preset_reversed"></button>
+                <button type="button" class="small" data-preset="nearly" data-i18n="preset_nearly"></button>
+                <button type="button" class="small" data-preset="few" data-i18n="preset_few"></button>
+              </div>
+            </div>
             <label class="field check-field" id="memo-field" hidden>
               <input id="memo" type="checkbox" />
               <span data-i18n="memoLabel"></span>
             </label>
             <label class="field" id="target-field">
-              <span data-i18n="target"></span>
-              <input id="target" type="number" min="0" max="99" value="0" />
+              <span id="target-label" data-i18n="target"></span>
+              <input id="target" type="number" min="0" max="198" value="0" />
             </label>
             <label class="field word-field" id="word-a-field">
               <span id="word-a-label" data-i18n="wordA"></span>

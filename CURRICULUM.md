@@ -16,27 +16,29 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## B. Structures de données
 
-| Structure                                                                | Niveau        | Statut                                                             |
-| ------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------ |
-| Pile (stack)                                                             | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)         |
-| File (queue)                                                             | Fondamental   | Tested (lot 2, traces + tests)                                     |
-| File circulaire                                                          | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)         |
-| Liste chaînée simple                                                     | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)         |
-| Tableau, tableau dynamique, chaînes                                      | Fondamental   | Not started                                                        |
-| File à double entrée (deque, anneau)                                     | Intermédiaire | Visualized, Tested (opérations au hasard contre le code)           |
-| Liste doublement chaînée, circulaire                                     | Fondamental   | Not started                                                        |
-| File de priorité (tas min)                                               | Intermédiaire | Visualized (lot 9 : traces, tests, dessinée en arbre, e2e tested)  |
-| Tables de hachage (chaînage)                                             | Fondamental   | Visualized (lot 6 : traces + tests, dessinée dans l'interface)     |
-| Tables de hachage (adressage ouvert, sondage linéaire, pierres tombales) | Intermédiaire | Visualized (lot 10 : traces, tests, dessinée, e2e tested)          |
-| Ensembles, dictionnaires                                                 | Fondamental   | Not started                                                        |
-| Arbres binaires de recherche (ABR)                                       | Intermédiaire | Visualized (lot 11 : traces, tests, dessinée en arbre, e2e tested) |
-| Arbre AVL                                                                | Avancé        | Visualized, Tested, Documented (`src/avl.ts`, code testé)          |
-| Arbre rouge-noir                                                         | Intermédiaire | Not started                                                        |
-| Trie                                                                     | Intermédiaire | Visualized, Tested, Documented (`src/trie.ts`, code testé)         |
-| B-arbres, B+ arbres                                                      | Avancé        | Not started                                                        |
-| Union-Find (union par taille, compression de chemin)                     | Avancé        | Visualized, Tested (contre un réétiquetage naïf, hauteur ≤ log₂ n) |
-| Arbres de segments, Fenwick                                              | Avancé        | Not started                                                        |
-| Graphes (matrice et liste d'adjacence)                                   | Fondamental   | Partiel (grille, héritage 1.0.0)                                   |
+| Structure                                                                | Niveau        | Statut                                                                 |
+| ------------------------------------------------------------------------ | ------------- | ---------------------------------------------------------------------- |
+| Pile (stack)                                                             | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)             |
+| File (queue)                                                             | Fondamental   | Tested (lot 2, traces + tests)                                         |
+| File circulaire                                                          | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)             |
+| Liste chaînée simple                                                     | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)             |
+| Tableau, tableau dynamique, chaînes                                      | Fondamental   | Not started                                                            |
+| File à double entrée (deque, anneau)                                     | Intermédiaire | Visualized, Tested (opérations au hasard contre le code)               |
+| Liste doublement chaînée, circulaire                                     | Fondamental   | Not started                                                            |
+| File de priorité (tas min)                                               | Intermédiaire | Visualized (lot 9 : traces, tests, dessinée en arbre, e2e tested)      |
+| Tables de hachage (chaînage)                                             | Fondamental   | Visualized (lot 6 : traces + tests, dessinée dans l'interface)         |
+| Tables de hachage (adressage ouvert, sondage linéaire, pierres tombales) | Intermédiaire | Visualized (lot 10 : traces, tests, dessinée, e2e tested)              |
+| Ensembles, dictionnaires                                                 | Fondamental   | Not started                                                            |
+| Arbres binaires de recherche (ABR)                                       | Intermédiaire | Visualized (lot 11 : traces, tests, dessinée en arbre, e2e tested)     |
+| Arbre AVL                                                                | Avancé        | Visualized, Tested, Documented (`src/avl.ts`, code testé)              |
+| Arbre rouge-noir                                                         | Intermédiaire | Not started                                                            |
+| Trie                                                                     | Intermédiaire | Visualized, Tested, Documented (`src/trie.ts`, code testé)             |
+| B-arbres, B+ arbres                                                      | Avancé        | Not started                                                            |
+| Union-Find (union par taille, compression de chemin)                     | Avancé        | Visualized, Tested (contre un réétiquetage naïf, hauteur ≤ log₂ n)     |
+| Arbre de Fenwick (sommes de préfixes)                                    | Avancé        | Visualized, Tested (contre des sommes directes, log₂ n + 1 cases)      |
+| Filtre de Bloom (16 bits, 3 hachages)                                    | Avancé        | Visualized, Tested (jamais de faux non, faux oui exactement prédits)   |
+| Arbre de segments (minimum sur une plage)                                | Avancé        | Visualized, Tested (contre un parcours direct, O(log n) nœuds visités) |
+| Graphes (matrice et liste d'adjacence)                                   | Fondamental   | Partiel (grille, héritage 1.0.0)                                       |
 
 ## C. Tris
 
@@ -45,31 +47,37 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Bulles, sélection, insertion | Fondamental   | Visualized (héritage 1.0.0)                                  |
 | Fusion, rapide, tas          | Intermédiaire | Visualized (héritage 1.0.0)                                  |
 | Comptage, radix, seau        | Intermédiaire | Comptage, radix, seau : Visualized (lots 4 et 7, e2e tested) |
-| Shell, Timsort, IntroSort    | Avancé        | Not started                                                  |
+| Shell, Timsort, IntroSort    | Avancé        | Shell, Timsort simplifié, IntroSort : Visualized, Tested     |
 
 ## D. Recherches
 
-| Recherche                                    | Niveau        | Statut                                             |
-| -------------------------------------------- | ------------- | -------------------------------------------------- |
-| Linéaire, binaire                            | Fondamental   | Visualized (héritage 1.0.0)                        |
-| Saut, interpolation, exponentielle, ternaire | Intermédiaire | Visualized (lot 3, in the search menu, e2e tested) |
-| Recherche par hachage, recherche dans un ABR | Intermédiaire | Not started                                        |
+| Recherche                                    | Niveau        | Statut                                                             |
+| -------------------------------------------- | ------------- | ------------------------------------------------------------------ |
+| Linéaire, binaire                            | Fondamental   | Visualized (héritage 1.0.0)                                        |
+| Saut, interpolation, exponentielle, ternaire | Intermédiaire | Visualized (lot 3, in the search menu, e2e tested)                 |
+| Deux pointeurs (somme d’une paire)           | Intermédiaire | Visualized, Tested (contre toutes les paires, légendes chiffrées)  |
+| Fenêtre glissante (k voisins les meilleurs)  | Intermédiaire | Visualized, Tested (contre toutes les fenêtres, lectures comptées) |
+| Recherche par hachage, recherche dans un ABR | Intermédiaire | Not started                                                        |
 
 ## E. Graphes
 
-| Algorithme                                                           | Niveau        | Statut                                                        |
-| -------------------------------------------------------------------- | ------------- | ------------------------------------------------------------- |
-| Parcours en largeur, en profondeur                                   | Fondamental   | Visualized (héritage 1.0.0, sur grille)                       |
-| Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille)                       |
-| Floyd-Warshall (toutes les paires, tableau)                          | Avancé        | Visualized, Tested (contre Bellman-Ford de chaque nœud)       |
-| A\* (estimation de Manhattan)                                        | Avancé        | Visualized, Tested (même coût que Dijkstra, moins de visites) |
-| Tri topologique, Kruskal, Prim                                       | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find)          |
-| Codage de Huffman (glouton)                                          | Avancé        | Visualized, Tested (codes sans préfixe, coût minimal)         |
-| Croissance du travail, grand O (fondamentaux)                        | Débutant      | Visualized, Tested (comptes réels des boucles)                |
-| Tri de Shell                                                         | Intermédiaire | Visualized, Tested (comparaisons et échanges)                 |
-| Sélection d’activités (glouton)                                      | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)           |
-| Bellman-Ford (poids négatifs)                                        | Avancé        | Visualized, Tested (contre Floyd-Warshall)                    |
-| Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                                                   |
+| Algorithme                                    | Niveau        | Statut                                                         |
+| --------------------------------------------- | ------------- | -------------------------------------------------------------- |
+| Parcours en largeur, en profondeur            | Fondamental   | Visualized (héritage 1.0.0, sur grille)                        |
+| Dijkstra                                      | Intermédiaire | Visualized (héritage 1.0.0, sur grille)                        |
+| Floyd-Warshall (toutes les paires, tableau)   | Avancé        | Visualized, Tested (contre Bellman-Ford de chaque nœud)        |
+| A\* (estimation de Manhattan)                 | Avancé        | Visualized, Tested (même coût que Dijkstra, moins de visites)  |
+| Tri topologique, Kruskal, Prim                | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find)           |
+| Codage de Huffman (glouton)                   | Avancé        | Visualized, Tested (codes sans préfixe, coût minimal)          |
+| Croissance du travail, grand O (fondamentaux) | Débutant      | Visualized, Tested (comptes réels des boucles)                 |
+| Tri de Shell                                  | Intermédiaire | Visualized, Tested (comparaisons et échanges)                  |
+| Timsort simplifié (séries de 4, puis fusions) | Avancé        | Visualized, Tested (séries triées avant fusion, code exécuté)  |
+| IntroSort (rapide, puis tas si trop profond)  | Avancé        | Visualized, Tested (passage au tas sur entrée triée)           |
+| Sélection d’activités (glouton)               | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)            |
+| Bellman-Ford (poids négatifs)                 | Avancé        | Visualized, Tested (contre Floyd-Warshall)                     |
+| Composantes fortement connexes (Kosaraju)     | Avancé        | Visualized, Tested (contre l’accessibilité dans les deux sens) |
+| Flot maximum (Edmonds-Karp) et coupe minimum  | Avancé        | Visualized, Tested (conservation, flot = coupe)                |
+| Tarjan                                        | Avancé        | Not started                                                    |
 
 ## F. Programmation dynamique
 
@@ -81,6 +89,7 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Fibonacci (tabulation, appels de la récursion simple) | Fondamental   | Visualized, Tested (valeurs et nombre d’appels comptés)              |
 | Rendu de monnaie (le moins de pièces)                 | Intermédiaire | Visualized, Tested (contre la recherche exhaustive, glouton comparé) |
 | Plus longue sous-suite croissante                     | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)                  |
+| Sous-tableau de somme maximale (Kadane)               | Intermédiaire | Visualized, Tested (contre toutes les suites, quiz)                  |
 
 ## H. Retour arrière
 

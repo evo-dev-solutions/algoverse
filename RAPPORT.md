@@ -77,3 +77,24 @@ Voir `DECISIONS.md` (D1 à D8). Nouveau :
 - **En ligne** : GitHub Pages republié, Fibonacci et Floyd-Warshall vérifiés sur <https://evo-dev-solutions.github.io/algoverse/>.
 - **Suite** : branche `feat/curriculum-gaps` (A\*, union-find, détection de cycle, escaliers, deque).
 - **Toujours en attente** : la suppression du site Netlify reste à ta confirmation explicite.
+
+## 2026-12-11 (soir) — fusion de la PR #6
+
+- **Livré dans la PR #6** (fusionnée à 20:15, CI verte, commit de fusion `3ac558a`) : détection de cycle, rendu de monnaie, A\*, plus longue sous-suite croissante, deque, union-find (forêt de liens parents), récursion et pile d’appels (avec mémoïsation), carte de comparaison des tris (course contre un rival), graphe dessiné au-dessus du tableau de Floyd-Warshall. 49 sujets, 218 tests unitaires, 30 tests de bout en bout.
+- **En ligne** : GitHub Pages republié ; huit des nouveaux sujets ouverts et joués jusqu’au bout sur <https://evo-dev-solutions.github.io/algoverse/>, sans erreur.
+- **Retard** : la fusion prévue vers 17:45 a eu lieu à 20:15, la session ayant été coupée par la limite d’usage entre-temps.
+- **Suite** : branche `feat/learning-depth` (composantes fortement connexes, quiz de Huffman, diviser pour régner).
+- **Toujours en attente** : la suppression du site Netlify reste à ta confirmation explicite.
+
+## 2026-12-11 (nuit) — fusion de la PR #7
+
+- **Livré dans la PR #7** (branche `feat/learning-depth`) : 10 sujets de plus, 59 au total.
+  - Graphes : composantes fortement connexes (Kosaraju), flot maximum (Edmonds-Karp, jusqu’à la coupe minimale).
+  - Structures : arbre de Fenwick, arbre de segments, filtre de Bloom.
+  - Tris : Timsort simplifié, IntroSort.
+  - Techniques sur tableaux : deux pointeurs, fenêtre glissante.
+  - Programmation dynamique : sous-tableau de somme maximale (Kadane).
+- **Bac à sable** : tes propres valeurs, ou des formes prêtes (triées, inversées, presque triées, peu de valeurs distinctes) pour voir le meilleur et le pire cas de chaque tri.
+- **Quiz** : neuf de plus, chacun avec un indice : rendu de monnaie, sous-suite croissante, union-find, récursion, Prim, deux pointeurs, fenêtre glissante, Kadane et Timsort. Timsort reprend le quiz générique des tris.
+- **Choix notés dans DECISIONS (D13)** : Timsort et IntroSort sont des versions simplifiées, et la page le dit. La table des coûts donne le coût de la version montrée.
+- **Tests** : 248 unitaires, 37 de bout en bout (dont l’audit d’accessibilité).
