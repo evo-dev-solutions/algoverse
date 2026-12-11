@@ -21,6 +21,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ### Algorithms and structures
 
+- Longest increasing subsequence (intermediate path): one cell per value, each extending the longest run that ends on a smaller earlier value; the traceback lights the values kept. Tested against every subset on 120 random sequences.
 - A\* search on the grid (advanced path): Dijkstra ordered by cost so far plus the steps left ignoring walls, an estimate that never overestimates since every cell costs at least 1. The measures show Dijkstra's visit count on the same grid. Tests check the same cost as Dijkstra on 80 grids, never more visits, and fewer on most.
 - Coin change, fewest coins (intermediate path): a one-row table where each amount tries every coin as the last one; ∞ marks amounts no mix can make. The traceback follows the chosen coins, and the end compares with taking the largest coin first, which loses on systems such as 1, 3, 4. Tested against exhaustive search on six coin systems and amounts 1 to 16.
 - Cycle detection (intermediate path, after the topological sort): a depth-first walk marks nodes new, on the path (●) or finished (✓); an arrow back into the path closes a loop, which is then lit alone and named. Graphs for this topic turn one arrow around in about half the seeds, so both outcomes show. The quiz asks what the next arrow does. Tests check a loop is reported exactly when the topological sort cannot order every node, and that the listing returns the same loop.

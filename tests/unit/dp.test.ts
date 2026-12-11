@@ -11,6 +11,7 @@ import {
   greedyCoins,
   knapsack,
   lcs,
+  longestIncreasing,
   randomItems,
   type DpTrace,
   type Item,
@@ -280,4 +281,29 @@ test('coinChange finds the fewest coins, and the coins it lists add up to the am
   assert.ok(beaten > 10, `largest-first loses often enough to teach something (${beaten})`);
   assert.equal(greedyCoins([1, 3, 4], 6), 3);
   assert.equal(coinChange([1, 3, 4], 6).answer, 2);
+});
+
+/** The longest strictly increasing subsequence length, by trying every subset of positions. */
+function bruteIncreasing(a: readonly number[]): number {
+  let best = 0;
+  for (let mask = 0; mask < 1 << a.length; mask++) {
+    const kept = a.filter((_, i) => mask & (1 << i));
+    if (kept.every((x, i) => i === 0 || x > (kept[i - 1] ?? 0))) best = Math.max(best, kept.length);
+  }
+  return best;
+}
+
+test('longestIncreasing finds a longest strictly increasing subsequence', () => {
+  const rnd = mulberry32(77);
+  for (let k = 0; k < 120; k++) {
+    const a = Array.from({ length: 1 + Math.floor(rnd() * 11) }, () => 1 + Math.floor(rnd() * 12));
+    const trace = longestIncreasing(a);
+    assert.equal(trace.answer, bruteIncreasing(a), a.join(','));
+    const idx = (trace.steps.at(-1)?.picks ?? []).map(([, i]) => i).reverse();
+    assert.equal(idx.length, trace.answer);
+    idx.forEach((i, n) => {
+      if (n > 0) assert.ok(i > (idx[n - 1] ?? -1) && (a[i] ?? 0) > (a[idx[n - 1] ?? 0] ?? 0), a.join(','));
+    });
+    assert.equal(trace.cells, a.length);
+  }
 });

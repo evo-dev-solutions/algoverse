@@ -1000,6 +1000,29 @@ function coinChange(coins: number[], amount: number): number[] {
   return used; // @tr_dp_cc_done
 }`,
   },
+  lis: {
+    fn: 'longestIncreasing',
+    args: [[3, 10, 2, 1, 20, 4, 6, 25]],
+    expected: [3, 10, 20, 25],
+    source: `/** A longest strictly increasing subsequence of a (values kept in order, gaps allowed). */
+function longestIncreasing(a: number[]): number[] {
+  const len = new Array<number>(a.length).fill(1); // len[i]: the longest run ending with a[i]
+  const prev = new Array<number>(a.length).fill(-1); // the index that run extends
+  for (let i = 0; i < a.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (a[j] < a[i] && len[j] + 1 > len[i]) {
+        len[i] = len[j] + 1; // a[i] extends the run ending with a[j] @tr_dp_lis_fill @tr_dp_lis_alone
+        prev[i] = j;
+      }
+    }
+  }
+  let end = 0;
+  for (let i = 1; i < a.length; i++) if (len[i] > len[end]) end = i;
+  const out: number[] = [];
+  for (let i = end; i >= 0; i = prev[i]) out.unshift(a[i]); // @tr_dp_lis_take
+  return out; // @tr_dp_lis_done
+}`,
+  },
   lcs: {
     fn: 'lcs',
     args: ['KITTEN', 'SITTING'],
