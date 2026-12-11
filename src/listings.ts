@@ -131,6 +131,23 @@ function exponentialSearch(values: number[], target: number): number {
   return -1; // @miss
 }`,
   },
+  pair: {
+    fn: 'pairSum',
+    args: [[1, 3, 4, 6, 8, 11], 10],
+    expected: 2,
+    source: `/** values must be sorted. Returns the left index of a pair adding up to target, or -1. */
+function pairSum(values: number[], target: number): number {
+  let lo = 0;
+  let hi = values.length - 1;
+  while (lo < hi) {
+    const sum = values[lo] + values[hi];
+    if (sum === target) return lo; // the pair is values[lo] and values[hi] @found
+    if (sum < target) lo++; // too small, even with the largest partner left @less
+    else hi--; // too big, even with the smallest partner left @more
+  }
+  return -1; // the pointers met @miss
+}`,
+  },
   ternary: {
     fn: 'ternarySearch',
     args: [[1, 4, 7, 9, 12, 15, 18], 15],

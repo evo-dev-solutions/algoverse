@@ -5,6 +5,7 @@ import type { Vars } from './trace-text';
 import { LINEAR_SORTS } from './sorting-linear';
 import { compareSorts, movesAt } from './compare';
 import { ADVANCED_SEARCHES } from './search-advanced';
+import { PAIR_SEARCHES } from './two-pointers';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
 import { randomArray } from './rng';
 import { parseValues, presetValues, type Preset } from './values';
@@ -86,6 +87,7 @@ let rivalTrace: Trace | null = null;
 const SEARCH_ALGOS: Record<string, (input: readonly number[], target: number) => Trace> = {
   ...SEARCHES,
   ...ADVANCED_SEARCHES,
+  ...PAIR_SEARCHES,
 };
 
 const GRID_W = 12;
@@ -256,7 +258,8 @@ function drawBars(
       ctx.fillText(String(v), x + slot / 2, by - 6 < 12 ? by + 14 : by - 6);
     }
   });
-  if (kind() === 'search') {
+  // The two-pointer target is a sum of two values, not a value to find, so no line marks it.
+  if (kind() === 'search' && algo !== 'pair') {
     const y = h - (target / max) * (h - top);
     ctx.strokeStyle = c.fg;
     ctx.lineWidth = 1.5;
@@ -1857,6 +1860,8 @@ function captionText(): string {
     string: () => kmpTrace.steps[index]?.say,
     network: () => netTrace.steps[index]?.say,
   };
+  const own = kind() === 'sort' || kind() === 'search' ? arrayTrace.steps[index]?.say : undefined;
+  if (own) return t(own.key, own.vars);
   const read = recorded[kind()];
   if (!read) return t(explainKey());
   const said = read();
@@ -1961,9 +1966,10 @@ function renderLesson(): void {
   btn.textContent = next ? t('next', { name: t('alg_' + next.id) }) : t('lastTopic');
   btn.dataset['topic'] = next?.id ?? '';
   for (const li of $('legend').querySelectorAll<HTMLElement>('li')) {
-    // An entry names kinds of topic, or single topics (the trie's word mark).
+    // An entry names kinds of topic, or single topics (the trie's word mark), and may leave some topics out.
     const kinds = (li.dataset['kinds'] ?? '').split(' ');
-    li.hidden = !kinds.includes(kind()) && !kinds.includes(algo);
+    const except = (li.dataset['except'] ?? '').split(' ');
+    li.hidden = (!kinds.includes(kind()) && !kinds.includes(algo)) || except.includes(algo);
   }
 }
 
@@ -2325,6 +2331,11 @@ const narrow = (): boolean => matchMedia('(max-width: 880px)').matches;
 /** Switches to a topic: rebuilds its trace, updates the lesson and the address bar. */
 function selectTopic(id: string): void {
   if (!KIND[id]) return;
+  // Two pointers look for a sum, the other searches for a value: each gets its own kind of target.
+  if ((algo === 'pair') !== (id === 'pair')) {
+    algo = id;
+    target = defaultTarget();
+  }
   algo = id;
   const url = new URL(location.href);
   url.searchParams.set('alg', algo);
@@ -2460,6 +2471,13 @@ function syncControls(): void {
     kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : board ? `${queensN} × ${queensN}` : String(rec ? recN : size);
 }
 
+/** The median for a search; for two pointers, the sum of the second smallest and second largest values. */
+function defaultTarget(): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  if (algo === 'pair' && sorted.length >= 2) return (sorted[1] ?? 0) + (sorted.at(-2) ?? 0);
+  return sorted[Math.floor(sorted.length / 2)] ?? 1;
+}
+
 function newData(): void {
   seed++;
   [wordA, wordB] = WORD_PAIRS[(seed - 1) % WORD_PAIRS.length] ?? [wordA, wordB];
@@ -2467,7 +2485,7 @@ function newData(): void {
   huffText = HUFF_TEXTS[(seed - 1) % HUFF_TEXTS.length] ?? huffText;
   values = randomArray(size, seed);
   grid = makeGrid(GRID_W, GRID_H, seed);
-  target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? values[0] ?? 1;
+  target = defaultTarget();
   syncControls();
   build();
 }
@@ -2479,7 +2497,7 @@ function useValues(next: number[]): void {
   delete $('values-help').dataset['state'];
   values = next;
   size = next.length;
-  target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? values[0] ?? 1;
+  target = defaultTarget();
   syncControls();
   build();
 }
@@ -2619,7 +2637,7 @@ function boot(): void {
   setLang(detectLang());
   const want = new URLSearchParams(location.search).get('alg');
   if (want && KIND[want]) algo = want;
-  target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? 1;
+  target = defaultTarget();
   applyStatic();
   buildNav();
   applyTheme();
@@ -2656,7 +2674,7 @@ function boot(): void {
     }
     size = Number((ev.target as HTMLInputElement).value);
     values = randomArray(size, seed);
-    target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? 1;
+    target = defaultTarget();
     syncControls();
     build();
   });
