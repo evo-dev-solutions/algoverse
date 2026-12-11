@@ -47,9 +47,9 @@ export class Recorder {
   }
 
   /** Compares two values held outside the array (used by merge sort), shown at their original positions. */
-  lessValues(x: number, xi: number, y: number, yi: number): boolean {
+  lessValues(x: number, xi: number, y: number, yi: number, tag?: string): boolean {
     this.comparisons++;
-    this.snap('compare', [xi, yi]);
+    this.snap('compare', [xi, yi], tag);
     return x < y;
   }
 
@@ -180,6 +180,44 @@ export function mergeSort(input: readonly number[]): Trace {
   return sortTrace(r);
 }
 
+/** How many values each first run holds; real Timsort picks 32 to 64 and finds runs already in order. */
+export const TIM_RUN = 4;
+
+/**
+ * Timsort, simplified: insertion sort on short runs, then merges of runs side by side, doubling the width.
+ * Real Timsort also finds runs that are already sorted and gallops through long one-sided merges.
+ */
+export function timSort(input: readonly number[]): Trace {
+  const r = new Recorder(input);
+  const n = r.a.length;
+  for (let lo = 0; lo < n; lo += TIM_RUN) {
+    const hi = Math.min(lo + TIM_RUN, n);
+    for (let i = lo + 1; i < hi; i++) {
+      for (let j = i; j > lo && r.less(j, j - 1, 'run'); j--) r.swap(j - 1, j, 'runSwap');
+    }
+  }
+  for (let width = TIM_RUN; width < n; width *= 2) {
+    for (let lo = 0; lo + width < n; lo += 2 * width) {
+      const mid = lo + width;
+      const hi = Math.min(lo + 2 * width, n);
+      const left = r.a.slice(lo, mid);
+      const right = r.a.slice(mid, hi);
+      let i = 0;
+      let j = 0;
+      let k = lo;
+      while (i < left.length && j < right.length) {
+        const rv = right[j] ?? 0;
+        const lv = left[i] ?? 0;
+        if (r.lessValues(rv, mid + j, lv, lo + i)) r.write(k++, right[j++] ?? 0);
+        else r.write(k++, left[i++] ?? 0);
+      }
+      while (i < left.length) r.write(k++, left[i++] ?? 0, 'restLeft');
+      while (j < right.length) r.write(k++, right[j++] ?? 0, 'restRight');
+    }
+  }
+  return sortTrace(r);
+}
+
 function partition(r: Recorder, lo: number, hi: number): number {
   let i = lo;
   for (let j = lo; j < hi; j++) {
@@ -274,6 +312,7 @@ export const SORTS = {
   shell: shellSort,
   selection: selectionSort,
   merge: mergeSort,
+  tim: timSort,
   quick: quickSort,
   heap: heapSort,
 } as const;

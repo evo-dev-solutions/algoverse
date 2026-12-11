@@ -136,6 +136,9 @@ for (const id of Object.keys(SORTS) as (keyof typeof SORTS)[]) {
       assert.equal(w.counts.compares, count(trace.steps, 'compare'), `comparisons, ${what}`);
       // Merge sort writes values back one at a time; the others swap pairs (a swap of a value with itself is no step).
       if (id === 'merge') assert.equal(w.counts.writes, count(trace.steps, 'write'), `writes, ${what}`);
+      // Timsort does both: each swap writes two places, each merge write one.
+      else if (id === 'tim')
+        assert.equal(w.counts.writes, 2 * count(trace.steps, 'swap') + count(trace.steps, 'write'), `moves, ${what}`);
       else assert.equal(w.counts.changes / 2, count(trace.steps, 'swap'), `swaps, ${what}`);
       record(id, trace.steps);
     }

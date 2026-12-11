@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SEARCHES, SORTS, binarySearch, linearSearch } from '../../src/sorting';
+import { SEARCHES, SORTS, TIM_RUN, binarySearch, linearSearch, timSort } from '../../src/sorting';
 import { randomArray } from '../../src/rng';
 
 const sizes = [0, 1, 2, 3, 5, 8, 13, 20];
@@ -101,4 +101,29 @@ test('bubble sort stops after one pass on sorted input', async () => {
   assert.equal(last?.comparisons, 19, 'one pass of n - 1 comparisons');
   assert.equal(last?.swaps, 0);
   assert.equal(last?.settled.length, 20, 'every position is settled after the early exit');
+});
+
+test('Timsort first sorts every run by insertion, then only merges', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const input = randomArray(5 + (seed % 20), seed);
+    const steps = timSort(input).steps;
+    const lastSwap = steps.findLastIndex((s) => s.action === 'swap');
+    const firstWrite = steps.findIndex((s) => s.action === 'write');
+    if (lastSwap >= 0 && firstWrite >= 0) assert.ok(lastSwap < firstWrite, `seed ${seed}: a swap after the merges began`);
+    // When the merges start, each run of TIM_RUN values is already in order.
+    const before = (firstWrite >= 0 ? steps[firstWrite - 1] : steps.at(-1))?.values ?? [];
+    for (let lo = 0; lo < before.length; lo += TIM_RUN) {
+      const run = before.slice(lo, lo + TIM_RUN);
+      assert.deepEqual(
+        run,
+        [...run].sort((x, y) => x - y),
+        `seed ${seed}: run at ${lo}`,
+      );
+    }
+    // Swaps only ever happen inside one run.
+    for (const s of steps.filter((x) => x.action === 'swap')) {
+      const [i = 0, j = 0] = s.active;
+      assert.equal(Math.floor(i / TIM_RUN), Math.floor(j / TIM_RUN), `seed ${seed}: swap across runs`);
+    }
+  }
 });

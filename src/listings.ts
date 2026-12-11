@@ -245,6 +245,40 @@ function ternarySearch(values: number[], target: number): number {
   return a; // @done
 }`,
   },
+  tim: {
+    fn: 'timSort',
+    args: [[5, 2, 9, 1, 7, 3]],
+    expected: [1, 2, 3, 5, 7, 9],
+    source: `function timSort(a: number[], run = 4): number[] {
+  // 1. Sort each short run by insertion: short arrays are where insertion sort is fast.
+  for (let lo = 0; lo < a.length; lo += run) {
+    const hi = Math.min(lo + run, a.length);
+    for (let i = lo + 1; i < hi; i++) {
+      for (let j = i; j > lo && a[j] < a[j - 1]; j--) { // @run
+        [a[j - 1], a[j]] = [a[j], a[j - 1]]; // @runSwap
+      }
+    }
+  }
+  // 2. Merge sorted runs side by side, doubling their width each pass.
+  for (let width = run; width < a.length; width *= 2) {
+    for (let lo = 0; lo + width < a.length; lo += 2 * width) {
+      const mid = lo + width;
+      const left = a.slice(lo, mid);
+      const right = a.slice(mid, Math.min(lo + 2 * width, a.length));
+      let i = 0;
+      let j = 0;
+      let k = lo;
+      while (i < left.length && j < right.length) {
+        const takeRight = right[j] < left[i]; // ties take the left value: stable @compare
+        a[k++] = takeRight ? right[j++] : left[i++]; // @write
+      }
+      while (i < left.length) a[k++] = left[i++]; // @restLeft
+      while (j < right.length) a[k++] = right[j++]; // @restRight
+    }
+  }
+  return a; // @done
+}`,
+  },
   quick: {
     fn: 'quickSort',
     args: [[5, 2, 9, 1]],
