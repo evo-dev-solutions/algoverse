@@ -194,15 +194,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 40/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 42/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 40/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 42/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 40/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 42/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -328,8 +328,9 @@ test('a learning path lists its topics in order, counts its own progress and dri
     'list',
     'bfs',
     'dfs',
+    'fib',
   ]);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 11/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 12/);
   await choose(page, 'binary');
   assert.equal(await page.isVisible('#prereq'), true, 'binary search names what to study first');
   assert.match((await page.textContent('#prereq')) ?? '', /Linear search/);
@@ -341,7 +342,7 @@ test('a learning path lists its topics in order, counts its own progress and dri
   await ready(page);
   assert.equal(await page.inputValue('#path'), 'beginner', 'the path is remembered');
   await page.selectOption('#path', '');
-  assert.equal(await page.locator('#topic-list .topic-btn').count(), 40);
+  assert.equal(await page.locator('#topic-list .topic-btn').count(), 42);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -434,6 +435,21 @@ test('dynamic programming tables follow typed words and end on the rebuilt answe
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
   assert.match((await page.textContent('#explain')) ?? '', /^Best value \d+/);
+  // Fibonacci: one row, and the end compares the additions with the calls of plain recursion.
+  await choose(page, 'fib');
+  assert.equal(await page.isHidden('#word-a'), true, 'Fibonacci needs no words');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^F\(\d+\) = \d+ after \d+ additions\. Plain recursion.* \d+ calls/);
+  // Floyd-Warshall: every pair at once, and an unreachable pair reads as ∞, never "Infinity".
+  await choose(page, 'floyd');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match(
+    (await page.textContent('#explain')) ?? '',
+    /^Every pair is final\. For example, the cheapest cost from A to \w is (-?\d+|∞)/,
+  );
+  assert.doesNotMatch((await page.textContent('#measures')) ?? '', /Infinity/);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -601,7 +617,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 40);
+  assert.equal(ids.length, 42);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -610,7 +626,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^40 of 40/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^42 of 42/);
   assert.deepEqual(errors, []);
   await page.close();
 });

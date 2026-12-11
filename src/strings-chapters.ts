@@ -40,13 +40,15 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'The gentlest dynamic programming: F(n) = F(n−1) + F(n−2). Plain recursion computes the same values again and again; a table computes each one once, from the left, reading the two cells before it.',
     use_fib:
       'Learning the idea every table here uses: name the smaller answers, find the order that has them ready, store each once. The same shape counts ways to climb stairs or tile a strip.',
-    avoid_fib: 'You only need the last value: keep two numbers instead of a table, O(1) space. For huge n, matrix powers reach F(n) in O(log n) steps.',
+    avoid_fib:
+      'You only need the last value: keep two numbers instead of a table, O(1) space. For huge n, matrix powers reach F(n) in O(log n) steps.',
     note_fib: 'Plain recursion makes 2·F(n+1) − 1 calls, which grows like 1.618ⁿ; the table makes n − 1 additions.',
     alg_floyd: 'Floyd-Warshall (all pairs)',
     d_floyd:
       'The cheapest cost between every pair of nodes at once. The table starts with the direct edges; then, for each node k in turn, every pair may route through k when that is cheaper. After the last k, every path has had every possible stop. Negative weights are fine without a negative loop.',
     use_floyd: 'Small dense graphs where every pair matters: distance tables between cities, reachability, routing tables.',
-    avoid_floyd: 'Large graphs, or one start only: V³ grows fast. Run Dijkstra (no negative weights) or Bellman-Ford from the start you need.',
+    avoid_floyd:
+      'Large graphs, or one start only: V³ grows fast. Run Dijkstra (no negative weights) or Bellman-Ford from the start you need.',
     note_floyd:
       'Three nested loops over the nodes, k outermost: the order matters, because a path through k may itself use any node before k. The graph here is the same kind as Bellman-Ford’s: directed, some weights negative, no loop.',
     d_shell:
@@ -230,13 +232,16 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'La programmation dynamique la plus douce : F(n) = F(n−1) + F(n−2). La récursion simple recalcule les mêmes valeurs encore et encore ; un tableau calcule chacune une fois, de gauche à droite, en lisant les deux cases d’avant.',
     use_fib:
       'Apprendre l’idée de tous les tableaux d’ici : nommer les petites réponses, trouver l’ordre où elles sont prêtes, les ranger une fois. La même forme compte les façons de monter un escalier ou de paver une bande.',
-    avoid_fib: 'Seule la dernière valeur compte : garde deux nombres au lieu d’un tableau, en O(1). Pour un n énorme, les puissances de matrice atteignent F(n) en O(log n) étapes.',
+    avoid_fib:
+      'Seule la dernière valeur compte : garde deux nombres au lieu d’un tableau, en O(1). Pour un n énorme, les puissances de matrice atteignent F(n) en O(log n) étapes.',
     note_fib: 'La récursion simple fait 2·F(n+1) − 1 appels, qui croissent comme 1,618ⁿ ; le tableau fait n − 1 additions.',
     alg_floyd: 'Floyd-Warshall (toutes les paires)',
     d_floyd:
       'Le coût le plus bas entre chaque paire de nœuds, d’un coup. Le tableau part des arêtes directes ; puis, pour chaque nœud k à son tour, chaque paire peut passer par k si c’est moins cher. Après le dernier k, chaque chemin a pu faire toutes les étapes possibles. Les poids négatifs passent tant qu’aucune boucle n’est négative.',
-    use_floyd: 'Petits graphes denses où chaque paire compte : tables de distances entre villes, accessibilité, tables de routage.',
-    avoid_floyd: 'Grands graphes, ou un seul départ : V³ grandit vite. Lance Dijkstra (sans poids négatifs) ou Bellman-Ford depuis le départ voulu.',
+    use_floyd:
+      'Petits graphes denses où chaque paire compte : tables de distances entre villes, accessibilité, tables de routage.',
+    avoid_floyd:
+      'Grands graphes, ou un seul départ : V³ grandit vite. Lance Dijkstra (sans poids négatifs) ou Bellman-Ford depuis le départ voulu.',
     note_floyd:
       'Trois boucles imbriquées sur les nœuds, k à l’extérieur : l’ordre compte, car un chemin par k peut lui-même utiliser n’importe quel nœud avant k. Le graphe est du même genre que celui de Bellman-Ford : orienté, certains poids négatifs, sans boucle.',
     d_shell:

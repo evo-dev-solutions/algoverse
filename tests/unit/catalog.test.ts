@@ -110,7 +110,8 @@ test('path names have translations, and the next topic follows the chosen path',
     for (const p of PATH_IDS) assert.ok(DICTS[lang][`path_${p}`], `${lang} path_${p}`);
     assert.ok(DICTS[lang]['pathAll'] && DICTS[lang]['before'] && DICTS[lang]['pathLabel'], lang);
   }
-  assert.equal(nextTopic('dfs', 'beginner'), undefined, 'the beginner path ends with DFS');
+  assert.equal(nextTopic('dfs', 'beginner')?.id, 'fib', 'the beginner path goes from DFS to Fibonacci');
+  assert.equal(nextTopic('fib', 'beginner'), undefined, 'and ends with Fibonacci');
   assert.equal(nextTopic('dfs')?.id, 'dijkstra', 'without a path, the catalog order goes on');
   assert.equal(nextTopic('binary', 'beginner')?.id, 'bubble', 'the path skips the advanced searches');
   assert.equal(nextTopic('binary', 'advanced')?.id, 'jump', 'a topic outside the path follows the catalog');
