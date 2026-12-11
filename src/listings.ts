@@ -1010,6 +1010,69 @@ class FenwickTree {
   }
 }`,
   },
+  segment: {
+    fn: 'SegmentTree',
+    args: [[5, 2, 8, 6, 3, 7]],
+    calls: {
+      name: 'tree',
+      steps: [
+        ['min', 3, 6],
+        ['set', 5, 9],
+        ['min', 3, 6],
+        ['min', 1, 6],
+      ],
+    },
+    expected: [3, undefined, 6, 2],
+    source: `/** Range minimum over positions 1..n, O(log n) per query and per change. */
+class SegmentTree {
+  private tree: number[];
+  private n: number;
+
+  constructor(values: number[]) {
+    this.n = values.length;
+    this.tree = new Array<number>(4 * Math.max(1, this.n)).fill(Infinity);
+    if (this.n > 0) this.build(values, 1, 1, this.n);
+  }
+
+  // Node k covers lo..hi; its halves are nodes 2k and 2k + 1.
+  private build(values: number[], k: number, lo: number, hi: number): void {
+    if (lo === hi) {
+      this.tree[k] = values[lo - 1];
+      return;
+    }
+    const mid = Math.floor((lo + hi) / 2);
+    this.build(values, 2 * k, lo, mid);
+    this.build(values, 2 * k + 1, mid + 1, hi);
+    this.tree[k] = Math.min(this.tree[2 * k], this.tree[2 * k + 1]); // @tr_sg_build
+  }
+
+  min(l: number, r: number): number {
+    return this.n > 0 ? this.query(1, 1, this.n, l, r) : Infinity; // @tr_sg_answer
+  }
+
+  private query(k: number, lo: number, hi: number, l: number, r: number): number {
+    if (hi < l || lo > r) return Infinity; // outside: skip @tr_sg_out
+    if (l <= lo && hi <= r) return this.tree[k]; // inside: take it whole @tr_sg_in
+    const mid = Math.floor((lo + hi) / 2); // partly inside: open both halves @tr_sg_split
+    return Math.min(this.query(2 * k, lo, mid, l, r), this.query(2 * k + 1, mid + 1, hi, l, r));
+  }
+
+  set(i: number, v: number): void {
+    if (i >= 1 && i <= this.n) this.update(1, 1, this.n, i, v);
+  }
+
+  private update(k: number, lo: number, hi: number, i: number, v: number): void {
+    if (lo === hi) {
+      this.tree[k] = v; // @tr_sg_set
+      return;
+    }
+    const mid = Math.floor((lo + hi) / 2);
+    if (i <= mid) this.update(2 * k, lo, mid, i, v);
+    else this.update(2 * k + 1, mid + 1, hi, i, v);
+    this.tree[k] = Math.min(this.tree[2 * k], this.tree[2 * k + 1]); // @tr_sg_up
+  }
+}`,
+  },
   uf: {
     fn: 'UnionFind',
     args: [4],

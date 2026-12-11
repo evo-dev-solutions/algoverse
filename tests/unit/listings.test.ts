@@ -35,6 +35,7 @@ import { growth, type GrowthStep } from '../../src/growth';
 import { UnionFind, ufDemo, type UfStep } from '../../src/union-find';
 import { fibCalls, type RecStep } from '../../src/recursion';
 import { FenwickTree, fenwickDemo, type FwStep } from '../../src/fenwick';
+import { SegmentTree, segmentDemo, type SegStep } from '../../src/segment-tree';
 import { GREEDY_ALGOS, huffman, makeActivities, type GreedyStep, type HuffStep } from '../../src/greedy';
 import { mulberry32 } from '../../src/rng';
 import { TOPICS } from '../../src/catalog';
@@ -57,7 +58,8 @@ type AnyStep =
   | GrowthStep
   | UfStep
   | RecStep
-  | FwStep;
+  | FwStep
+  | SegStep;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fn = (...args: any[]) => unknown;
 
@@ -598,6 +600,30 @@ test('listing fenwick answers every operation as the traced Fenwick tree does, w
   for (let seed = 1; seed <= 10; seed++) record('fenwick', fenwickDemo(seed));
 });
 
+test('listing segment answers every operation as the traced segment tree does, with the same nodes', () => {
+  const Listing = loadClass('segment');
+  for (let run = 0; run < 40; run++) {
+    const values = Array.from({ length: int(1, 13) }, () => int(-5, 30));
+    const n = values.length;
+    const mine = new Listing([...values]);
+    const traced = new SegmentTree(values);
+    for (let k = 0; k < 20; k++) {
+      const i = int(1, n);
+      const j = int(i, n);
+      const [op, args] = rnd() < 0.4 ? ['set', [i, int(-5, 30)]] : ['min', [i, j]];
+      const theirs = (traced as unknown as Record<string, Fn>)[op as string]?.(...(args as number[]));
+      assert.deepEqual(mine[op as string]?.(...(args as number[])), theirs, `${op}(${(args as number[]).join(', ')})`);
+      assert.deepEqual(
+        (mine as unknown as Record<string, unknown>)['tree'],
+        (traced as unknown as Record<string, unknown>)['tree'],
+        `tree after ${op}`,
+      );
+    }
+    record('segment', traced.trace());
+  }
+  for (let seed = 1; seed <= 10; seed++) record('segment', segmentDemo(seed).steps);
+});
+
 test('listing uf answers every operation as the traced union-find does, with the same parent links', () => {
   const Listing = loadClass('uf');
   for (let run = 0; run < 40; run++) {
@@ -678,7 +704,10 @@ test('every traced step lights a line, and every marker is used by some step', (
         // A tag exists to point at one particular line, so it must not fall back to the general one.
         if ('tag' in step && step.tag) assert.ok(parsed.marks.has(step.tag), `${id}: no line marked @${step.tag}`);
         // The first step sets the scene and a structure's last step sums up the run: neither is a line of code.
-        if (step.action === 'start' || ((id in STRUCTURES || id === 'uf' || id === 'fenwick') && step.action === 'done'))
+        if (
+          step.action === 'start' ||
+          ((id in STRUCTURES || id === 'uf' || id === 'fenwick' || id === 'segment') && step.action === 'done')
+        )
           continue;
         assert.notEqual(lineFor(parsed, keys), null, `${id}: no line for ${keys.filter(Boolean).join(' / ')}`);
       }

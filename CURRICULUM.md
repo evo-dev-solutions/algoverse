@@ -16,28 +16,28 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## B. Structures de données
 
-| Structure                                                                | Niveau        | Statut                                                             |
-| ------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------ |
-| Pile (stack)                                                             | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)         |
-| File (queue)                                                             | Fondamental   | Tested (lot 2, traces + tests)                                     |
-| File circulaire                                                          | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)         |
-| Liste chaînée simple                                                     | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)         |
-| Tableau, tableau dynamique, chaînes                                      | Fondamental   | Not started                                                        |
-| File à double entrée (deque, anneau)                                     | Intermédiaire | Visualized, Tested (opérations au hasard contre le code)           |
-| Liste doublement chaînée, circulaire                                     | Fondamental   | Not started                                                        |
-| File de priorité (tas min)                                               | Intermédiaire | Visualized (lot 9 : traces, tests, dessinée en arbre, e2e tested)  |
-| Tables de hachage (chaînage)                                             | Fondamental   | Visualized (lot 6 : traces + tests, dessinée dans l'interface)     |
-| Tables de hachage (adressage ouvert, sondage linéaire, pierres tombales) | Intermédiaire | Visualized (lot 10 : traces, tests, dessinée, e2e tested)          |
-| Ensembles, dictionnaires                                                 | Fondamental   | Not started                                                        |
-| Arbres binaires de recherche (ABR)                                       | Intermédiaire | Visualized (lot 11 : traces, tests, dessinée en arbre, e2e tested) |
-| Arbre AVL                                                                | Avancé        | Visualized, Tested, Documented (`src/avl.ts`, code testé)          |
-| Arbre rouge-noir                                                         | Intermédiaire | Not started                                                        |
-| Trie                                                                     | Intermédiaire | Visualized, Tested, Documented (`src/trie.ts`, code testé)         |
-| B-arbres, B+ arbres                                                      | Avancé        | Not started                                                        |
-| Union-Find (union par taille, compression de chemin)                     | Avancé        | Visualized, Tested (contre un réétiquetage naïf, hauteur ≤ log₂ n) |
-| Arbre de Fenwick (sommes de préfixes)                                    | Avancé        | Visualized, Tested (contre des sommes directes, log₂ n + 1 cases)  |
-| Arbres de segments                                                       | Avancé        | Not started                                                        |
-| Graphes (matrice et liste d'adjacence)                                   | Fondamental   | Partiel (grille, héritage 1.0.0)                                   |
+| Structure                                                                | Niveau        | Statut                                                                 |
+| ------------------------------------------------------------------------ | ------------- | ---------------------------------------------------------------------- |
+| Pile (stack)                                                             | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)             |
+| File (queue)                                                             | Fondamental   | Tested (lot 2, traces + tests)                                         |
+| File circulaire                                                          | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)             |
+| Liste chaînée simple                                                     | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)             |
+| Tableau, tableau dynamique, chaînes                                      | Fondamental   | Not started                                                            |
+| File à double entrée (deque, anneau)                                     | Intermédiaire | Visualized, Tested (opérations au hasard contre le code)               |
+| Liste doublement chaînée, circulaire                                     | Fondamental   | Not started                                                            |
+| File de priorité (tas min)                                               | Intermédiaire | Visualized (lot 9 : traces, tests, dessinée en arbre, e2e tested)      |
+| Tables de hachage (chaînage)                                             | Fondamental   | Visualized (lot 6 : traces + tests, dessinée dans l'interface)         |
+| Tables de hachage (adressage ouvert, sondage linéaire, pierres tombales) | Intermédiaire | Visualized (lot 10 : traces, tests, dessinée, e2e tested)              |
+| Ensembles, dictionnaires                                                 | Fondamental   | Not started                                                            |
+| Arbres binaires de recherche (ABR)                                       | Intermédiaire | Visualized (lot 11 : traces, tests, dessinée en arbre, e2e tested)     |
+| Arbre AVL                                                                | Avancé        | Visualized, Tested, Documented (`src/avl.ts`, code testé)              |
+| Arbre rouge-noir                                                         | Intermédiaire | Not started                                                            |
+| Trie                                                                     | Intermédiaire | Visualized, Tested, Documented (`src/trie.ts`, code testé)             |
+| B-arbres, B+ arbres                                                      | Avancé        | Not started                                                            |
+| Union-Find (union par taille, compression de chemin)                     | Avancé        | Visualized, Tested (contre un réétiquetage naïf, hauteur ≤ log₂ n)     |
+| Arbre de Fenwick (sommes de préfixes)                                    | Avancé        | Visualized, Tested (contre des sommes directes, log₂ n + 1 cases)      |
+| Arbre de segments (minimum sur une plage)                                | Avancé        | Visualized, Tested (contre un parcours direct, O(log n) nœuds visités) |
+| Graphes (matrice et liste d'adjacence)                                   | Fondamental   | Partiel (grille, héritage 1.0.0)                                       |
 
 ## C. Tris
 

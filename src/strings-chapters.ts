@@ -235,6 +235,20 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_rc_now: 'Current call',
     legend_rc_stack: 'Waiting on the stack (ringed)',
     legend_rc_done: 'Returned (value below)',
+    alg_segment: 'Segment tree (range minimum)',
+    d_segment:
+      'The smallest value in any range, still quick after values change. Each bar holds the minimum of the positions it spans and is split into two halves below it. A query takes a bar whole when it lies inside the range, skips it when it lies outside, and opens its two halves otherwise.',
+    use_segment:
+      'Range questions on changing data: the lowest price in a window, the highest load over a time span, range sums or counts, and with lazy updates, adding to a whole range at once.',
+    avoid_segment:
+      'Only sums are needed: a Fenwick tree is shorter and lighter. Or the data never changes: a sparse table answers range minimum in O(1).',
+    note_segment:
+      'A query opens at most two bars per level that are partly inside, so it visits O(log n) bars. An update rewrites one leaf and its log₂ n ancestors. The tree has fewer than 2n bars.',
+    m_visited: 'Bars visited',
+    m_best: 'Best so far',
+    legend_sg_in: 'Taken whole',
+    legend_sg_split: 'Split into halves',
+    legend_sg_out: 'Outside, skipped',
     alg_fenwick: 'Fenwick tree (prefix sums)',
     d_fenwick:
       'Sums of the first i values that stay quick to read while the values change. Cell i holds the sum of a block ending at i, as long as the lowest set bit of i. A prefix sum adds a few blocks, clearing that bit each time; an update adds to a few blocks, adding that bit each time. Each bar below the values is one cell and the block it covers.',
@@ -519,6 +533,20 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_rc_now: 'Appel en cours',
     legend_rc_stack: 'En attente sur la pile (cerclé)',
     legend_rc_done: 'A répondu (valeur dessous)',
+    alg_segment: 'Arbre de segments (minimum sur une plage)',
+    d_segment:
+      'La plus petite valeur de n’importe quelle plage, toujours rapide après des changements. Chaque barre contient le minimum des positions qu’elle couvre et se coupe en deux moitiés en dessous. Une requête prend une barre entière quand elle est dans la plage, l’ignore quand elle est dehors, et ouvre ses deux moitiés sinon.',
+    use_segment:
+      'Questions sur des plages de données qui changent : le prix le plus bas d’une fenêtre, la charge la plus haute sur une période, sommes ou comptes sur une plage, et avec des mises à jour paresseuses, ajouter à toute une plage d’un coup.',
+    avoid_segment:
+      'Seules des sommes sont utiles : un arbre de Fenwick est plus court et plus léger. Ou les données ne changent jamais : une table creuse répond au minimum d’une plage en O(1).',
+    note_segment:
+      'Une requête ouvre au plus deux barres par niveau en partie dedans, elle visite donc O(log n) barres. Une mise à jour réécrit une feuille et ses log₂ n ancêtres. L’arbre a moins de 2n barres.',
+    m_visited: 'Barres visitées',
+    m_best: 'Meilleur pour l’instant',
+    legend_sg_in: 'Prise entière',
+    legend_sg_split: 'Coupée en deux',
+    legend_sg_out: 'Dehors, ignorée',
     alg_fenwick: 'Arbre de Fenwick (sommes de préfixes)',
     d_fenwick:
       'Des sommes des i premières valeurs qui restent rapides à lire pendant que les valeurs changent. La case i contient la somme d’un bloc qui finit en i, aussi long que le bit le plus bas de i. Une somme de préfixe additionne quelques blocs en effaçant ce bit à chaque fois ; une mise à jour ajoute à quelques blocs en ajoutant ce bit. Chaque barre sous les valeurs est une case et le bloc qu’elle couvre.',
