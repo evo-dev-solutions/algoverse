@@ -32,6 +32,7 @@ import { queens, type QueensStep } from '../../src/backtracking';
 import { KMP_PAIRS, kmp, type KmpStep } from '../../src/text-search';
 import { NETWORK_ALGOS, makeNet, name, type NetStep } from '../../src/network';
 import { growth, type GrowthStep } from '../../src/growth';
+import { UnionFind, ufDemo, type UfStep } from '../../src/union-find';
 import { GREEDY_ALGOS, huffman, makeActivities, type GreedyStep, type HuffStep } from '../../src/greedy';
 import { mulberry32 } from '../../src/rng';
 import { TOPICS } from '../../src/catalog';
@@ -41,7 +42,18 @@ import { GRAPHS, makeGrid, type GraphStep, type Grid } from '../../src/graphs';
 // finds. Then every step of those traces must have a line to light, and every marker in a listing must be used by
 // some step, so the code shown and the animation stay the same algorithm.
 
-type AnyStep = ArrayStep | DpStep | QueensStep | KmpStep | NetStep | GraphStep | DemoStep | GreedyStep | HuffStep | GrowthStep;
+type AnyStep =
+  | ArrayStep
+  | DpStep
+  | QueensStep
+  | KmpStep
+  | NetStep
+  | GraphStep
+  | DemoStep
+  | GreedyStep
+  | HuffStep
+  | GrowthStep
+  | UfStep;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fn = (...args: any[]) => unknown;
 
@@ -532,6 +544,33 @@ for (const id of Object.keys(GREEDY_ALGOS) as (keyof typeof GREEDY_ALGOS)[]) {
   });
 }
 
+test('listing uf answers every operation as the traced union-find does, with the same parent links', () => {
+  const Listing = loadClass('uf');
+  for (let run = 0; run < 40; run++) {
+    const n = int(2, 9);
+    const mine = new Listing(n);
+    const traced = new UnionFind(n);
+    for (let k = 0; k < 25; k++) {
+      const r = rnd();
+      const a = int(0, n - 1);
+      const b = int(0, n - 1);
+      const op = r < 0.5 ? 'union' : r < 0.8 ? 'connected' : 'find';
+      const args = op === 'find' ? [a] : [a, b];
+      const theirs = (traced as unknown as Record<string, Fn>)[op]?.(...args);
+      assert.deepEqual(mine[op]?.(...args), theirs, `${op}(${args.join(', ')})`);
+      for (const field of ['parent', 'size']) {
+        assert.deepEqual(
+          (mine as unknown as Record<string, unknown>)[field],
+          (traced as unknown as Record<string, unknown>)[field],
+          `${field} after ${op}`,
+        );
+      }
+    }
+    record('uf', traced.trace());
+  }
+  for (let seed = 1; seed <= 20; seed++) record('uf', ufDemo(seed));
+});
+
 test('listing growth counts what the traced growth counts, for every n', () => {
   const run = load('growth');
   const trace = growth([1, 2, 3, 5, 8, 13, 21, 34, 64, 100]);
@@ -585,7 +624,7 @@ test('every traced step lights a line, and every marker is used by some step', (
         // A tag exists to point at one particular line, so it must not fall back to the general one.
         if ('tag' in step && step.tag) assert.ok(parsed.marks.has(step.tag), `${id}: no line marked @${step.tag}`);
         // The first step sets the scene and a structure's last step sums up the run: neither is a line of code.
-        if (step.action === 'start' || (id in STRUCTURES && step.action === 'done')) continue;
+        if (step.action === 'start' || ((id in STRUCTURES || id === 'uf') && step.action === 'done')) continue;
         assert.notEqual(lineFor(parsed, keys), null, `${id}: no line for ${keys.filter(Boolean).join(' / ')}`);
       }
     }

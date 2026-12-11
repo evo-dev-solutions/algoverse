@@ -958,6 +958,57 @@ class AvlTree {
   }
 }`,
   },
+  uf: {
+    fn: 'UnionFind',
+    args: [4],
+    calls: {
+      name: 'sets',
+      steps: [
+        ['union', 0, 1],
+        ['union', 2, 3],
+        ['connected', 1, 2],
+        ['union', 1, 3],
+        ['connected', 0, 3],
+        ['find', 3],
+      ],
+    },
+    expected: [true, true, false, true, true, 0],
+    source: `/** Disjoint sets of the nodes 0..n-1, each a tree of parent links named by its root. */
+class UnionFind {
+  private parent: number[];
+  private size: number[];
+
+  constructor(n: number) {
+    this.parent = Array.from({ length: n }, (_, i) => i); // each node alone, its own root
+    this.size = new Array<number>(n).fill(1);
+  }
+
+  find(x: number): number {
+    let r = x;
+    while (this.parent[r] !== r) r = this.parent[r]; // climb to the root @tr_uf_find @tr_uf_root
+    while (this.parent[x] !== r) {
+      const next = this.parent[x];
+      this.parent[x] = r; // path compression: point straight at the root @tr_uf_compress
+      x = next;
+    }
+    return r;
+  }
+
+  union(a: number, b: number): boolean {
+    let ra = this.find(a);
+    let rb = this.find(b);
+    if (ra === rb) return false; // already one set @tr_uf_same
+    if (this.size[ra] < this.size[rb]) [ra, rb] = [rb, ra];
+    this.parent[rb] = ra; // the smaller tree hangs under the larger @tr_uf_union
+    this.size[ra] += this.size[rb];
+    return true;
+  }
+
+  connected(a: number, b: number): boolean {
+    return this.find(a) === this.find(b); // @tr_uf_yes @tr_uf_no
+  }
+}`,
+  },
   trie: {
     fn: 'Trie',
     args: [],

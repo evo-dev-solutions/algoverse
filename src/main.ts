@@ -47,6 +47,7 @@ import {
 } from './dp';
 import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } from './backtracking';
 import { growth, type GrowthStep, type GrowthTrace } from './growth';
+import { ufDemo, ufName, type UfStep } from './union-find';
 import {
   DAY,
   GREEDY_ALGOS,
@@ -66,7 +67,7 @@ import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } fr
 import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
 import { copyListing, lightStep, showListing, type Lightable } from './code-panel';
 
-type Kind = Category | 'network' | 'forest';
+type Kind = Category | 'network' | 'forest' | 'sets';
 
 /** Which kind of picture each topic draws, straight from the catalog. */
 const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.view ?? tp.category]));
@@ -113,6 +114,7 @@ let greedyTrace: GreedyTrace = GREEDY_ALGOS.activity(makeActivities(seed));
 let growthTrace: GrowthTrace = growth();
 let huffText = HUFF_TEXTS[0] ?? 'ABRACADABRA';
 let huffTrace: HuffTrace = huffman(huffText);
+let ufSteps: UfStep[] = ufDemo(1);
 let [kmpText, kmpPattern] = KMP_PAIRS[0] ?? ['ABABDABACDABABCABAB', 'ABABCABAB'];
 let kmpTrace: KmpTrace = kmp(kmpText, kmpPattern);
 let netTrace: NetTrace = NETWORK_ALGOS.kruskal.run(makeNet(seed, false));
@@ -140,6 +142,7 @@ const totalSteps = (): number => {
   if (kind() === 'backtrack') return queensTrace.steps.length;
   if (kind() === 'greedy') return greedyTrace.steps.length;
   if (kind() === 'forest') return huffTrace.steps.length;
+  if (kind() === 'sets') return ufSteps.length;
   if (kind() === 'basics') return growthTrace.steps.length;
   if (kind() === 'string') return kmpTrace.steps.length;
   if (kind() === 'network') return netTrace.steps.length;
@@ -774,6 +777,98 @@ function drawGrowth(
 }
 
 /** Huffman's waiting trees side by side, each as wide as its letters, with 0 and 1 on the branches. */
+/**
+ * Union-find: each set is a tree of parent links, roots on the top line with their set size, children below.
+ * The nodes this step is about are lit, and the path a find walked is tinted.
+ */
+function drawSets(ctx: CanvasRenderingContext2D, w: number, h: number, step: UfStep, c: ReturnType<typeof colors>): void {
+  const n = step.parent.length;
+  const kids: number[][] = Array.from({ length: n }, () => []);
+  const roots: number[] = [];
+  step.parent.forEach((p, i) => (p === i ? roots.push(i) : kids[p]?.push(i)));
+  const width = (v: number): number =>
+    Math.max(
+      1,
+      (kids[v] ?? []).reduce((s, k) => s + width(k), 0),
+    );
+  const depth = (v: number): number => 1 + Math.max(0, ...(kids[v] ?? []).map(depth));
+  const total = roots.reduce((s, r) => s + width(r), 0);
+  const levels = Math.max(1, ...roots.map(depth));
+  const pad = 30;
+  const slot = (w - pad * 2) / Math.max(1, total);
+  const gap = Math.min(80, (h - pad * 2 - 20) / Math.max(1, levels - 1 || 1));
+  const r = Math.max(11, Math.min(20, slot * 0.34, gap * 0.3));
+  const at = new Map<number, [number, number]>();
+  let left = 0;
+  const place = (v: number, d: number, x0: number): void => {
+    at.set(v, [pad + slot * (x0 + width(v) / 2), pad + 14 + d * gap]);
+    let x = x0;
+    for (const k of kids[v] ?? []) {
+      place(k, d + 1, x);
+      x += width(k);
+    }
+  };
+  for (const root of roots) {
+    place(root, 0, left);
+    left += width(root);
+  }
+  const focus = new Set(step.focus);
+  const path = new Set(step.path);
+  // Links point up, from a child to its parent.
+  ctx.lineWidth = 2;
+  for (let v = 0; v < n; v++) {
+    const p = step.parent[v] ?? v;
+    if (p === v) continue;
+    const [x1, y1] = at.get(v) ?? [0, 0];
+    const [x2, y2] = at.get(p) ?? [0, 0];
+    const d = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const ux = (x2 - x1) / d;
+    const uy = (y2 - y1) / d;
+    const on = path.has(v) && path.has(p);
+    ctx.strokeStyle = on ? c.accent : c.muted;
+    ctx.fillStyle = ctx.strokeStyle;
+    const tipX = x2 - ux * (r + 3);
+    const tipY = y2 - uy * (r + 3);
+    ctx.beginPath();
+    ctx.moveTo(x1 + ux * r, y1 + uy * r);
+    ctx.lineTo(tipX - ux * 6, tipY - uy * 6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(tipX - ux * 9 - uy * 5, tipY - uy * 9 + ux * 5);
+    ctx.lineTo(tipX - ux * 9 + uy * 5, tipY - uy * 9 - ux * 5);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let v = 0; v < n; v++) {
+    const [x, y] = at.get(v) ?? [0, 0];
+    const lit = focus.has(v);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = lit ? c.accent : c.card;
+    ctx.fill();
+    if (!lit && path.has(v)) {
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = c.accent;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.lineWidth = step.parent[v] === v ? 3 : 1.5;
+    ctx.strokeStyle = lit ? c.accent : step.parent[v] === v ? c.ok : c.line;
+    ctx.stroke();
+    ctx.fillStyle = lit ? c.bg : c.fg;
+    ctx.font = `700 ${Math.round(r * 0.8)}px ${c.font}`;
+    ctx.fillText(ufName(v), x, y + 1);
+    if (step.parent[v] === v) {
+      ctx.fillStyle = c.muted;
+      ctx.font = `600 11px ${c.mono}`;
+      ctx.fillText(String(step.size[v] ?? 1), x, y - r - 9);
+    }
+  }
+}
+
 function drawForest(ctx: CanvasRenderingContext2D, w: number, h: number, step: HuffStep, c: ReturnType<typeof colors>): void {
   const leaves = (n: HuffNode | null): number => (!n ? 0 : n.ch !== null ? 1 : leaves(n.left) + leaves(n.right));
   const depth = (n: HuffNode | null): number => (!n ? 0 : 1 + Math.max(depth(n.left), depth(n.right)));
@@ -1320,6 +1415,13 @@ function renderMeasures(): void {
     const last = growthTrace.steps[index]?.points.at(-1);
     add('n', String(last?.n ?? '–'));
     add(t('cx_loop2'), String(last?.quadratic ?? '–'));
+  } else if (kind() === 'sets') {
+    const step = ufSteps[index];
+    add(t('m_sets'), String(step ? step.parent.filter((p, i) => p === i).length : 0));
+    // Links climbed by every find so far: what path compression keeps small.
+    let links = 0;
+    for (let k = 0; k <= index; k++) if (ufSteps[k]?.action === 'find') links += (ufSteps[k]?.path.length ?? 1) - 1;
+    add(t('m_links'), String(links));
   } else if (kind() === 'forest') {
     const step = huffTrace.steps[index];
     add(t('m_trees'), String(step?.forest.length ?? 0));
@@ -1400,6 +1502,9 @@ function render(): void {
     } else if (kind() === 'basics') {
       const step = growthTrace.steps[index];
       if (step) drawGrowth(ctx, w, h, step, growthTrace, c);
+    } else if (kind() === 'sets') {
+      const step = ufSteps[index];
+      if (step) drawSets(ctx, w, h, step, c);
     } else if (kind() === 'forest') {
       const step = huffTrace.steps[index];
       if (step) drawForest(ctx, w, h, step, c);
@@ -1456,6 +1561,8 @@ function currentStep(): Lightable | undefined {
       return greedyTrace.steps[index];
     case 'forest':
       return huffTrace.steps[index];
+    case 'sets':
+      return ufSteps[index];
     case 'basics':
       return growthTrace.steps[index];
     case 'string':
@@ -1475,6 +1582,7 @@ function captionText(): string {
     backtrack: () => queensTrace.steps[index]?.say,
     greedy: () => greedyTrace.steps[index]?.say,
     forest: () => huffTrace.steps[index]?.say,
+    sets: () => ufSteps[index]?.say,
     basics: () => growthTrace.steps[index]?.say,
     string: () => kmpTrace.steps[index]?.say,
     network: () => netTrace.steps[index]?.say,
@@ -1512,6 +1620,8 @@ function build(): void {
     demoSteps = runDemo(algo as DemoKind, values, target);
   } else if (kind() === 'basics') {
     growthTrace = growth();
+  } else if (kind() === 'sets') {
+    ufSteps = ufDemo(seed);
   } else if (kind() === 'forest') {
     huffTrace = huffman(huffText);
   } else if (kind() === 'greedy') {
@@ -2023,6 +2133,7 @@ function syncControls(): void {
     kind() === 'network' ||
     kind() === 'greedy' ||
     kind() === 'forest' ||
+    kind() === 'sets' ||
     kind() === 'basics';
   const board = kind() === 'backtrack';
   $input('size').disabled = noSize;
