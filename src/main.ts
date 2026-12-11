@@ -504,7 +504,8 @@ function drawStructure(
     return;
   }
 
-  if (which === 'queue') {
+  if (which === 'queue' || which === 'deque') {
+    const back = which === 'deque' ? 'BACK' : 'REAR';
     const n = items.length;
     const sw = Math.min(90, (w - 20) / Math.max(1, n));
     const x0 = w / 2 - (sw * n) / 2;
@@ -514,7 +515,7 @@ function drawStructure(
       box(x, y, sw - 4, 40, v === null ? '' : String(v), step.active.includes(i));
       tag(x + (sw - 4) / 2, y - 14, String(i));
       if (step.pointers.FRONT === i) tag(x + (sw - 4) / 2, y + 60, 'FRONT ↑');
-      if (step.pointers.REAR === i) tag(x + (sw - 4) / 2, y + 76, 'REAR ↑');
+      if (step.pointers[back] === i) tag(x + (sw - 4) / 2, y + 76, `${back} ↑`);
     });
     return;
   }

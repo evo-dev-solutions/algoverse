@@ -165,6 +165,17 @@ export const TOPICS: readonly Topic[] = [
     note: 'note_queue',
   },
   {
+    id: 'deque',
+    category: 'structure',
+    level: 2,
+    cost: [
+      ['pushFront / pushBack', 'O(1)'],
+      ['popFront / popBack', 'O(1)'],
+      ['cx_space', 'O(capacity)'],
+    ],
+    note: 'note_deque',
+  },
+  {
     id: 'list',
     category: 'structure',
     level: 1,
@@ -491,6 +502,7 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
   intermediate: [
     'merge',
     'quick',
+    'deque',
     'hash',
     'pq',
     'heap',
@@ -546,6 +558,7 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   radix: ['counting'],
   bucket: ['insertion', 'counting'],
   queue: ['stack'],
+  deque: ['queue'],
   list: ['stack'],
   hash: ['list'],
   open: ['hash'],

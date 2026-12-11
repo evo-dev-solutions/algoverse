@@ -7,10 +7,10 @@ import { BinarySearchTree, type BstNode } from './bst';
 import { ChainedHashTable } from './hashtable';
 import { OpenHashTable } from './hashtable-open';
 import { MinHeap } from './priority-queue';
-import { CircularQueue, LinkedList, Stack } from './structures';
+import { CircularQueue, Deque, LinkedList, Stack } from './structures';
 import type { Say } from './trace-text';
 
-export type DemoKind = 'stack' | 'queue' | 'list' | 'hash' | 'pq' | 'open' | 'bst' | 'avl' | 'trie';
+export type DemoKind = 'stack' | 'queue' | 'deque' | 'list' | 'hash' | 'pq' | 'open' | 'bst' | 'avl' | 'trie';
 
 export interface DemoStep {
   action: string;
@@ -98,6 +98,21 @@ export function runDemo(kind: DemoKind, values: readonly number[], target: numbe
     q.enqueue(at(values, 4, target)); // reuses a freed slot, REAR wraps around
     q.enqueue(at(values, 5, target));
     return q.trace().steps.map((x) => step(x));
+  }
+  if (kind === 'deque') {
+    // Both ends in turn: FRONT wraps backwards round the ring on the first push in front.
+    const d = new Deque(5);
+    d.pushBack(at(values, 0, target));
+    d.pushBack(at(values, 1, target));
+    d.pushFront(at(values, 2, target));
+    d.pushFront(at(values, 3, target));
+    d.popBack();
+    d.pushBack(at(values, 4, target));
+    d.pushFront(target);
+    d.pushBack(at(values, 5, target)); // rejected: all five slots are taken
+    d.popFront();
+    d.popFront();
+    return d.trace().steps.map((x) => step(x));
   }
   if (kind === 'list') {
     const l = new LinkedList();

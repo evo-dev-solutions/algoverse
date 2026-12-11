@@ -18,6 +18,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     g_struct: 'Data structures',
     alg_stack: 'Stack',
     alg_queue: 'Circular queue',
+    alg_deque: 'Deque (double-ended queue)',
     alg_list: 'Linked list',
     alg_hash: 'Hash table',
     alg_pq: 'Priority queue (min-heap)',
@@ -28,6 +29,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'Last in, first out. Push puts a value on top, pop takes the top value off. TOP always points at the newest value, and an empty stack has nothing to pop.',
     d_queue:
       'First in, first out in a fixed ring of slots. When the last slot is used, REAR wraps back to the start, and the slots freed by dequeue are reused.',
+    d_deque:
+      'A queue open at both ends, in a ring of slots. Adding in front moves FRONT back one slot, wrapping round to the end of the ring; adding at the back fills the slot after BACK. Either end can also give its value up, so it works as a stack and as a queue at once.',
     d_list:
       'A chain of nodes, each pointing to the next. Inserting at the head is one step; finding or deleting walks from HEAD node by node.',
     d_hash:
@@ -156,6 +159,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     g_struct: 'Structures de données',
     alg_stack: 'Pile',
     alg_queue: 'File circulaire',
+    alg_deque: 'File à double entrée (deque)',
     alg_list: 'Liste chaînée',
     alg_hash: 'Table de hachage',
     alg_pq: 'File de priorité (tas min)',
@@ -166,6 +170,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'Dernier entré, premier sorti. Push pose une valeur au sommet, pop retire la valeur du sommet. TOP pointe toujours la valeur la plus récente ; une pile vide n’a rien à retirer.',
     d_queue:
       'Premier entré, premier sorti, dans un anneau de cases fixe. Quand la dernière case est utilisée, REAR revient au début, et les cases libérées par dequeue sont réutilisées.',
+    d_deque:
+      'Une file ouverte aux deux bouts, dans un anneau de cases. Ajouter devant fait reculer FRONT d’une case, en revenant à la fin de l’anneau ; ajouter derrière remplit la case après BACK. Chaque bout peut aussi rendre sa valeur : c’est à la fois une pile et une file.',
     d_list:
       'Une chaîne de nœuds, chacun pointant vers le suivant. Insérer en tête prend une étape ; chercher ou supprimer parcourt les nœuds un par un depuis HEAD.',
     d_hash:

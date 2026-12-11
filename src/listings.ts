@@ -456,6 +456,58 @@ class CircularQueue {
   }
 }`,
   },
+  deque: {
+    fn: 'Deque',
+    args: [3],
+    calls: {
+      name: 'deque',
+      steps: [['pushBack', 4], ['pushFront', 7], ['pushBack', 9], ['pushFront', 1], ['popBack'], ['popFront'], ['popFront']],
+    },
+    expected: [true, true, true, false, 9, 7, 4],
+    source: `/** A queue open at both ends, in a fixed ring of slots. */
+class Deque {
+  private slots: (number | null)[];
+  private front = 0; // the slot of the first value (FRONT)
+  private count = 0;
+
+  constructor(private capacity: number) {
+    this.slots = new Array<number | null>(capacity).fill(null);
+  }
+
+  pushFront(v: number): boolean {
+    if (this.count === this.capacity) return false; // no free slot @tr_dq_full
+    this.front = (this.front - 1 + this.capacity) % this.capacity; // FRONT steps back, wrapping round
+    this.slots[this.front] = v; // @tr_dq_push_front
+    this.count++;
+    return true;
+  }
+
+  pushBack(v: number): boolean {
+    if (this.count === this.capacity) return false; // no free slot @tr_dq_full
+    this.slots[(this.front + this.count) % this.capacity] = v; // the slot after BACK @tr_dq_push_back
+    this.count++;
+    return true;
+  }
+
+  popFront(): number | undefined {
+    if (this.count === 0) return undefined; // nothing to take @tr_dq_empty
+    const v = this.slots[this.front]!; // @tr_dq_pop_front
+    this.slots[this.front] = null;
+    this.front = (this.front + 1) % this.capacity; // FRONT moves forward
+    this.count--;
+    return v;
+  }
+
+  popBack(): number | undefined {
+    if (this.count === 0) return undefined; // nothing to take @tr_dq_empty
+    const back = (this.front + this.count - 1) % this.capacity; // BACK: the last value
+    const v = this.slots[back]!; // @tr_dq_pop_back
+    this.slots[back] = null;
+    this.count--;
+    return v;
+  }
+}`,
+  },
   list: {
     fn: 'LinkedList',
     args: [],

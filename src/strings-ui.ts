@@ -155,6 +155,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_counting: 'k is the size of the value range: largest minus smallest, plus one.',
     note_radix: 'd is the number of digits in the largest value. This version works in base 10.',
     note_bucket: 'k is the number of buckets. The average case assumes the values spread evenly over the range.',
+    note_deque:
+      'Every operation moves one pointer by one slot, so all four are O(1). Growing a full ring means copying it into a larger one, which averages out to O(1) per push.',
     note_queue: 'The ring has a fixed number of slots. When it is full, enqueue is refused instead of growing.',
     note_list: 'This list keeps no pointer to its last node, so inserting at the tail walks the whole list.',
     note_hash:
@@ -202,6 +204,9 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_bucket: 'The values cluster: most land in one bucket, and the sort slows to that bucket’s sort.',
     use_stack: 'You need the most recent item first: undo history, matching brackets, function calls.',
     avoid_stack: 'You need the oldest item first, or items from the middle.',
+    use_deque:
+      'Both ends matter: undo history with a size limit, the sliding-window maximum, work stealing between threads, breadth-first search with 0/1 weights.',
+    avoid_deque: 'Only one end is ever used: a stack or a queue says what the code does more plainly.',
     use_queue: 'You buffer items in arrival order with a fixed limit: keyboard input, network packets.',
     avoid_queue: 'You cannot bound the number of items, unless the ring grows when full.',
     use_list: 'You insert and delete at the front often, or splice chains together.',
@@ -380,6 +385,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_counting: 'k est la taille de l’intervalle des valeurs : la plus grande moins la plus petite, plus un.',
     note_radix: 'd est le nombre de chiffres de la plus grande valeur. Cette version travaille en base 10.',
     note_bucket: 'k est le nombre de seaux. Le cas moyen suppose des valeurs réparties régulièrement sur l’intervalle.',
+    note_deque:
+      'Chaque opération déplace un pointeur d’une case : les quatre sont en O(1). Agrandir un anneau plein demande de le recopier dans un plus grand, ce qui fait O(1) en moyenne par ajout.',
     note_queue: 'L’anneau a un nombre fixe de cases. Quand il est plein, l’ajout est refusé au lieu d’agrandir.',
     note_list: 'Cette liste ne garde pas de pointeur vers son dernier nœud : insérer en queue parcourt toute la liste.',
     note_hash:
@@ -434,6 +441,9 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     use_stack:
       'Il te faut d’abord l’élément le plus récent : historique d’annulation, parenthèses à apparier, appels de fonctions.',
     avoid_stack: 'Il te faut d’abord le plus ancien, ou des éléments du milieu.',
+    use_deque:
+      'Les deux bouts comptent : historique d’annulation limité, maximum sur une fenêtre glissante, vol de tâches entre threads, parcours en largeur avec des poids 0/1.',
+    avoid_deque: 'Un seul bout sert : une pile ou une file dit plus clairement ce que fait le code.',
     use_queue: 'Tu gardes des éléments dans l’ordre d’arrivée avec une limite fixe : saisie clavier, paquets réseau.',
     avoid_queue: 'Tu ne peux pas borner le nombre d’éléments, sauf si l’anneau s’agrandit quand il est plein.',
     use_list: 'Tu insères et supprimes souvent en tête, ou tu raccordes des chaînes entre elles.',
