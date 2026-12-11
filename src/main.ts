@@ -2534,7 +2534,9 @@ function askQuestion(): void {
               ? ufSteps
               : kind() === 'calls'
                 ? recTrace.steps
-                : demoSteps;
+                : kind() === 'search'
+                  ? arrayTrace.steps
+                  : demoSteps;
       question = nextKeyedQuestion(spec, steps, from);
     }
   } else {

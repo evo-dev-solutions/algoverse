@@ -224,6 +224,16 @@ test('two pointers walk in from both ends to a pair adding up to the target, cap
   assert.match((await page.textContent('#explain')) ?? '', /^1 \+ 11 = 12, more than 10/);
   await page.keyboard.press('End');
   assert.match((await page.textContent('#explain')) ?? '', /^4 \+ 6 = 10: this is the pair/);
+  // The quiz asks which pointer moves, on the pair about to be looked at.
+  await page.keyboard.press('Home');
+  await page.click('#quiz-start');
+  assert.match((await page.textContent('#quiz-prompt')) ?? '', /^Next pair: 1 and 11, looking for 10/);
+  assert.equal(await page.locator('.quiz-option').count(), 3);
+  await page.click('.quiz-option:has-text("Too big")');
+  assert.match(
+    (await page.locator('.quiz-option[data-state="right"]').textContent()) ?? '',
+    /Too big: the right pointer moves left$/,
+  );
   await choose(page, 'binary');
   assert.equal(await page.inputValue('#target'), '6', 'a value search goes back to the median');
   assert.equal(await page.locator('.sw-target').isVisible(), true);
