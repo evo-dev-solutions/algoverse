@@ -83,6 +83,7 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qh_bellman: 'Add {w} to the cost by {u}, then compare with the cost by {v}. ∞ means not reached yet.',
     qh_avl: 'A node is rotated when its balance reaches 2 or −2. A positive balance means its left side is taller.',
     qh_bst: 'Is {v} smaller than, equal to or larger than {x}? If it differs, is that side of {x} empty?',
+    qh_lower: 'Compare {v} with {t}. At least {t} means {v} could be the first one, so it must stay in the range.',
     qh_window: 'The sum changes by {into} − {out}. Add that to the current sum and compare with {b}.',
     qh_pair:
       'Add {x} and {y}, then compare with {t}. Moving the left pointer makes the sum bigger, moving the right one makes it smaller.',
@@ -148,6 +149,9 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qp_knapsack: 'Next cell: item {r} (weight, value), room {k}. What goes in it?',
     qo_tr_dp_ks_nofit: 'It does not fit: copy the value above',
     qo_tr_dp_ks_best: 'It fits: the better of leaving it and taking it',
+    qp_lower: 'Next probe: position {i} holds {v}. Looking for the first value at least {t}. Which half stays?',
+    qo_tr_lb_left: 'The left half, {i} included: {v} may be the answer',
+    qo_tr_lb_right: 'The right half: {v} and everything before it are too small',
     qp_window: 'The window slides: {into} comes in, {out} goes out. The best sum so far is {b}. Is the new window better?',
     qo_tr_sw_better: 'Yes: it becomes the best window',
     qo_tr_sw_worse: 'No: the best window stays where it was',
@@ -231,6 +235,11 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_binary: 'The data is unsorted, or reaching the middle is slow, as in a linked list.',
     use_jump: 'The data is sorted and jumping backwards is costly, as with sequential storage.',
     avoid_jump: 'You have a normal array: binary search needs fewer looks.',
+    use_lower:
+      'Values repeat and you want the first one, you insert into a sorted list, or you count the values in a range (upper bound minus lower bound).',
+    avoid_lower: 'The values are not sorted, or you only need to know if a value is there: a hash set answers in O(1).',
+    note_lower:
+      'Its twin, the upper bound, looks for the first value strictly above the target: change ≥ to >. The values here are drawn at random, so some repeat; type your own values with repeats to see it land on the first.',
     use_exponential: 'The sorted list is very long or has no known end, or the value is probably near the start.',
     avoid_exponential: 'The array is small: plain binary search is simpler.',
     use_interpolation: 'A large sorted array has evenly spread values, such as identifiers handed out in order.',
@@ -372,6 +381,7 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qh_avl:
       'Un nœud est tourné quand son équilibre atteint 2 ou −2. Un équilibre positif veut dire que son côté gauche est plus haut.',
     qh_bst: '{v} est-il plus petit, égal ou plus grand que {x} ? S’il diffère, ce côté de {x} est-il vide ?',
+    qh_lower: 'Compare {v} à {t}. Au moins {t} veut dire que {v} pourrait être le premier : il doit rester dans la plage.',
     qh_window: 'La somme change de {into} − {out}. Ajoute-le à la somme courante et compare à {b}.',
     qh_pair:
       'Additionne {x} et {y}, puis compare à {t}. Avancer le pointeur de gauche agrandit la somme, reculer celui de droite la diminue.',
@@ -439,6 +449,10 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qp_knapsack: 'Case suivante : objet {r} (poids, valeur), place {k}. Qu’y met-on ?',
     qo_tr_dp_ks_nofit: 'Il ne rentre pas : on recopie la valeur du dessus',
     qo_tr_dp_ks_best: 'Il rentre : le meilleur entre le laisser et le prendre',
+    qp_lower:
+      'Prochain essai : la position {i} contient {v}. On cherche la première valeur au moins égale à {t}. Quelle moitié reste ?',
+    qo_tr_lb_left: 'La moitié gauche, {i} compris : {v} peut être la réponse',
+    qo_tr_lb_right: 'La moitié droite : {v} et tout ce qui le précède sont trop petits',
     qp_window:
       'La fenêtre glisse : {into} entre, {out} sort. La meilleure somme jusqu’ici est {b}. La nouvelle fenêtre est-elle meilleure ?',
     qo_tr_sw_better: 'Oui : elle devient la meilleure fenêtre',
@@ -525,6 +539,12 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_binary: 'Les données ne sont pas triées, ou atteindre le milieu est lent, comme dans une liste chaînée.',
     use_jump: 'Les données sont triées et revenir en arrière coûte cher, comme sur un support séquentiel.',
     avoid_jump: 'Tu as un tableau ordinaire : la recherche dichotomique regarde moins de cases.',
+    use_lower:
+      'Des valeurs se répètent et tu veux la première, tu insères dans une liste triée, ou tu comptes les valeurs d’un intervalle (borne supérieure moins borne inférieure).',
+    avoid_lower:
+      'Les valeurs ne sont pas triées, ou il suffit de savoir si une valeur est là : un ensemble haché répond en O(1).',
+    note_lower:
+      'Sa jumelle, la borne supérieure, cherche la première valeur strictement au-dessus de la cible : remplace ≥ par >. Les valeurs sont tirées au hasard, certaines se répètent ; tape tes propres valeurs avec des doublons pour la voir tomber sur la première.',
     use_exponential: 'La liste triée est très longue ou sans fin connue, ou la valeur est probablement près du début.',
     avoid_exponential: 'Le tableau est petit : une recherche dichotomique simple suffit.',
     use_interpolation: 'Un grand tableau trié a des valeurs bien réparties, comme des identifiants attribués dans l’ordre.',

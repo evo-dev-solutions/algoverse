@@ -22,7 +22,7 @@ import { DICTS } from '../../src/strings';
 import { format, type Say } from '../../src/trace-text';
 import { SEARCHES, SORTS } from '../../src/sorting';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
-import { ADVANCED_SEARCHES } from '../../src/search-advanced';
+import { ADVANCED_SEARCHES, lowerBound } from '../../src/search-advanced';
 import { bestWindow, pairSum } from '../../src/two-pointers';
 import { randomArray } from '../../src/rng';
 
@@ -94,6 +94,7 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
       const v = randomArray(10, seed).sort((a, b) => a - b);
       runs.push(['pair', pairSum(v, (v[2] ?? 0) + (v[6] ?? 0)).steps]);
       runs.push(['window', bestWindow(randomArray(10, seed), 3).steps]);
+      runs.push(['lower', lowerBound(v, v[seed % 10] ?? 0).steps]);
     }
     runs.push(['bellman', bellmanFord(makeNet(seed, true, true)).steps]);
     const values = Array.from({ length: 12 }, (_, i) => ((seed * 37 + i * 53) % 97) + 1);
@@ -153,6 +154,7 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
   assert.deepEqual([...(answers.get('prim') ?? [])].sort(), ['prim_on', 'tr_pr_update']);
   assert.deepEqual([...(answers.get('pair') ?? [])].sort(), ['tr_tp_found', 'tr_tp_less', 'tr_tp_more']);
   assert.deepEqual([...(answers.get('window') ?? [])].sort(), ['tr_sw_better', 'tr_sw_worse']);
+  assert.deepEqual([...(answers.get('lower') ?? [])].sort(), ['tr_lb_left', 'tr_lb_right']);
   assert.deepEqual([...(answers.get('recursion') ?? [])].sort(), ['tr_rc_base', 'tr_rc_call']);
   assert.deepEqual([...(answers.get('bst') ?? [])].sort(), ['bst_down', 'bst_eq', 'tr_b_left', 'tr_b_miss', 'tr_b_right']);
 });

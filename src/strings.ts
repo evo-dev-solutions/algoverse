@@ -100,6 +100,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     alg_jump: 'Jump search',
     alg_interpolation: 'Interpolation search',
     alg_exponential: 'Exponential search',
+    alg_lower: 'Lower bound (first value ≥ target)',
     alg_ternary: 'Ternary search',
     alg_pair: 'Two pointers (pair sum)',
     alg_window: 'Sliding window (best k in a row)',
@@ -132,6 +133,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'On sorted data, check block boundaries (about the square root of n), then scan the one block that may hold the value. Fewer looks than linear search, and it never moves backwards.',
     d_interpolation:
       'On sorted data, guess the position from the value itself, as you would in a phone book. Very fast when values are spread evenly; slow in the worst case.',
+    d_lower:
+      'The binary search that libraries actually ship (C++ lower_bound, Python bisect_left). It does not stop at a match: it keeps the range [lo, hi) holding the answer, the first position whose value is at least the target, and halves it until it is empty. With repeated values it finds the first one; with an absent target it finds where to insert it. Each step compares once, never twice.',
     d_exponential:
       'On sorted data, double an index until it passes the value, then binary search that range. Useful when the value is near the start of a long or unbounded list.',
     d_window:
@@ -260,6 +263,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     alg_jump: 'Recherche par saut',
     alg_interpolation: 'Recherche par interpolation',
     alg_exponential: 'Recherche exponentielle',
+    alg_lower: 'Borne inférieure (première valeur ≥ cible)',
     alg_ternary: 'Recherche ternaire',
     alg_pair: 'Deux pointeurs (somme d’une paire)',
     alg_window: 'Fenêtre glissante (k voisins les meilleurs)',
@@ -292,6 +296,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'Sur des données triées, regarde les bornes de blocs (environ la racine de n), puis parcourt le seul bloc qui peut contenir la valeur. Moins de regards que la recherche linéaire, et jamais de retour en arrière.',
     d_interpolation:
       'Sur des données triées, devine la position à partir de la valeur elle-même, comme dans un annuaire. Très rapide si les valeurs sont réparties régulièrement ; lente au pire cas.',
+    d_lower:
+      'La recherche dichotomique que les bibliothèques fournissent vraiment (lower_bound en C++, bisect_left en Python). Elle ne s’arrête pas sur une égalité : elle garde la plage [lo, hi) qui contient la réponse, la première position dont la valeur est au moins la cible, et la coupe en deux jusqu’à ce qu’elle soit vide. Avec des valeurs répétées, elle trouve la première ; avec une cible absente, elle trouve où l’insérer. Chaque étape compare une seule fois.',
     d_exponential:
       'Sur des données triées, double un indice jusqu’à dépasser la valeur, puis cherche par dichotomie dans cet intervalle. Utile quand la valeur est près du début d’une liste longue ou illimitée.',
     d_window:
