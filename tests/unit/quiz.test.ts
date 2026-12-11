@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KEYED_QUIZZES, followers, nextKeyedQuestion, nextQuestion, record } from '../../src/quiz';
-import { bellmanFord, findCycle, kruskal, makeNet } from '../../src/network';
+import { bellmanFord, findCycle, kruskal, makeNet, prim } from '../../src/network';
 import { ufDemo } from '../../src/union-find';
 import { fibCalls } from '../../src/recursion';
 import { runDemo } from '../../src/structure-demo';
@@ -85,6 +85,7 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
   const runs: [string, { say: Say }[]][] = [];
   for (let seed = 1; seed <= 20; seed++) {
     runs.push(['kruskal', kruskal(makeNet(seed, false)).steps]);
+    runs.push(['prim', prim(makeNet(seed, false)).steps]);
     runs.push(['bellman', bellmanFord(makeNet(seed, true, true)).steps]);
     const values = Array.from({ length: 12 }, (_, i) => ((seed * 37 + i * 53) % 97) + 1);
     runs.push(['avl', runDemo('avl', values, values[3] ?? 1)]);
@@ -138,6 +139,7 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
   assert.deepEqual([...(answers.get('coins') ?? [])].sort(), ['tr_dp_cc_fill', 'tr_dp_cc_none']);
   assert.deepEqual([...(answers.get('lis') ?? [])].sort(), ['tr_dp_lis_alone', 'tr_dp_lis_fill']);
   assert.deepEqual([...(answers.get('uf') ?? [])].sort(), ['tr_uf_same', 'tr_uf_union']);
+  assert.deepEqual([...(answers.get('prim') ?? [])].sort(), ['prim_on', 'tr_pr_update']);
   assert.deepEqual([...(answers.get('recursion') ?? [])].sort(), ['tr_rc_base', 'tr_rc_call']);
   assert.deepEqual([...(answers.get('bst') ?? [])].sort(), ['bst_down', 'bst_eq', 'tr_b_left', 'tr_b_miss', 'tr_b_right']);
 });

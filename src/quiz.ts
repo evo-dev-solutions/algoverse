@@ -90,6 +90,7 @@ export const KEYED_QUIZZES: Readonly<Record<string, KeyedSpec>> = {
   coins: { keys: ['tr_dp_cc_fill', 'tr_dp_cc_none'], vars: 'next' },
   lis: { keys: ['tr_dp_lis_fill', 'tr_dp_lis_alone'], vars: 'next' },
   uf: { keys: ['tr_uf_union', 'tr_uf_same'], vars: 'next' },
+  prim: { keys: ['tr_pr_update'], on: 'tr_pr_take', other: 'prim_on', vars: 'here' },
   recursion: { keys: ['tr_rc_call', 'tr_rc_base'], on: 'tr_rc_call', vars: 'here' },
   activity: { keys: ['tr_as_keep', 'tr_as_skip'], on: 'tr_as_look', vars: 'here' },
   bst: {

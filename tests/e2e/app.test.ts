@@ -191,6 +191,23 @@ test('the recursion quiz asks what a fresh call does, and memoisation changes th
   await page.close();
 });
 
+test('the Prim quiz asks what follows a node joining the tree, and Timsort gets the sort quiz', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'prim');
+  await page.click('#quiz-start');
+  const prompt = (await page.textContent('#quiz-prompt')) ?? '';
+  assert.match(prompt, /^\w+ just joined the tree/, prompt);
+  assert.equal(await page.locator('.quiz-option').count(), 2);
+  await page.click('.quiz-option >> nth=0');
+  assert.equal(await page.locator('.quiz-option[data-state="right"]').count(), 1);
+  await choose(page, 'tim');
+  await page.click('#quiz-start');
+  assert.equal(await page.locator('.quiz-option').count(), 3, 'after a comparison: compare, swap or write');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('typed values and preset shapes drive the sort, and bad input is refused with a message', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
@@ -385,8 +402,8 @@ test('graph and tree topics ask about the next decision, named in the question',
   await page.click('#quiz-start');
   assert.match((await page.textContent('#quiz-prompt')) ?? '', /^Compare \d+ with \d+/);
   assert.equal(await page.locator('.quiz-option').count(), 5);
-  await choose(page, 'prim');
-  assert.equal(await page.isHidden('#quiz'), true, 'Prim has no quiz yet');
+  await choose(page, 'huffman');
+  assert.equal(await page.isHidden('#quiz'), true, 'Huffman has no quiz yet');
   assert.deepEqual(errors, []);
   await page.close();
 });
