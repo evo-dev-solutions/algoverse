@@ -7,6 +7,7 @@ import { compareSorts, movesAt } from './compare';
 import { ADVANCED_SEARCHES } from './search-advanced';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
 import { randomArray } from './rng';
+import { parseValues, presetValues, type Preset } from './values';
 import { demoCount, runDemo, type DemoKind, type DemoStep } from './structure-demo';
 import type { TrieView } from './trie';
 import type { BstNode } from './bst';
@@ -2421,6 +2422,11 @@ function syncControls(): void {
   $input('size').max = String(board ? MAX_QUEENS : rec ? 7 : 40);
   $('size-label').textContent = t(board ? 'boardSize' : rec ? 'recN' : 'size');
   $('memo-field').hidden = !rec;
+  // Typed values and presets: for the topics drawn as bars.
+  const arrays = kind() === 'sort' || kind() === 'search';
+  $('values-block').hidden = !arrays;
+  const valuesIn = $input('values-in');
+  if (document.activeElement !== valuesIn && valuesIn.getAttribute('aria-invalid') !== 'true') valuesIn.value = values.join(', ');
   $input('memo').checked = recMemo;
   // The two text fields hold two words for the string tables, or a text and a pattern for KMP.
   const text = algo === 'kmp';
@@ -2461,6 +2467,18 @@ function newData(): void {
   huffText = HUFF_TEXTS[(seed - 1) % HUFF_TEXTS.length] ?? huffText;
   values = randomArray(size, seed);
   grid = makeGrid(GRID_W, GRID_H, seed);
+  target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? values[0] ?? 1;
+  syncControls();
+  build();
+}
+
+/** Uses these values for the array topics: the size follows them, and the search target is their median. */
+function useValues(next: number[]): void {
+  $input('values-in').setAttribute('aria-invalid', 'false');
+  $('values-help').textContent = t('valuesHelp');
+  delete $('values-help').dataset['state'];
+  values = next;
+  size = next.length;
   target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? values[0] ?? 1;
   syncControls();
   build();
@@ -2642,6 +2660,26 @@ function boot(): void {
     syncControls();
     build();
   });
+  const valuesIn = $input('values-in');
+  valuesIn.addEventListener('change', () => {
+    const parsed = parseValues(valuesIn.value);
+    const help = $('values-help');
+    valuesIn.setAttribute('aria-invalid', String(parsed === null));
+    help.textContent = t(parsed === null ? 'valuesBad' : 'valuesHelp');
+    if (parsed === null) help.dataset['state'] = 'bad';
+    else delete help.dataset['state'];
+    if (parsed) useValues(parsed);
+  });
+  // Once the learner leaves the field, it shows the values in use, tidied.
+  valuesIn.addEventListener('blur', () => {
+    if (valuesIn.getAttribute('aria-invalid') !== 'true') valuesIn.value = values.join(', ');
+  });
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+    button.addEventListener('click', () => {
+      if (button.dataset['preset'] === 'random') seed++;
+      useValues(presetValues((button.dataset['preset'] ?? 'random') as Preset, Math.max(5, size), seed));
+    });
+  }
   $input('memo').addEventListener('change', (ev) => {
     recMemo = (ev.target as HTMLInputElement).checked;
     build();

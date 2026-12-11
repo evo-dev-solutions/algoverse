@@ -240,6 +240,28 @@
               <span><span id="size-label" data-i18n="size"></span> <output id="size-out"></output></span>
               <input id="size" type="range" min="5" max="40" step="1" value="12" />
             </label>
+            <div class="values-block" id="values-block">
+              <label class="field values-field">
+                <span data-i18n="valuesLabel"></span>
+                <input
+                  id="values-in"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-describedby="values-help"
+                />
+              </label>
+              <p id="values-help" class="values-help" data-i18n="valuesHelp"></p>
+              <div class="presets" role="group" aria-labelledby="presets-label">
+                <span id="presets-label" data-i18n="presetsLabel"></span>
+                <button type="button" class="small" data-preset="random" data-i18n="preset_random"></button>
+                <button type="button" class="small" data-preset="sorted" data-i18n="preset_sorted"></button>
+                <button type="button" class="small" data-preset="reversed" data-i18n="preset_reversed"></button>
+                <button type="button" class="small" data-preset="nearly" data-i18n="preset_nearly"></button>
+                <button type="button" class="small" data-preset="few" data-i18n="preset_few"></button>
+              </div>
+            </div>
             <label class="field check-field" id="memo-field" hidden>
               <input id="memo" type="checkbox" />
               <span data-i18n="memoLabel"></span>

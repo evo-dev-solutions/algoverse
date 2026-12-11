@@ -191,6 +191,38 @@ test('the recursion quiz asks what a fresh call does, and memoisation changes th
   await page.close();
 });
 
+test('typed values and preset shapes drive the sort, and bad input is refused with a message', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'insertion');
+  await page.fill('#values-in', '9, 4 7  1');
+  await page.press('#values-in', 'Enter');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  assert.equal(await page.inputValue('#values-in'), '9, 4, 7, 1', 'the field shows the values in use');
+  assert.match((await page.textContent('#cmp-rows')) ?? '', /Insertion sort/);
+  await page.fill('#values-in', '3, 200');
+  await page.press('#values-in', 'Enter');
+  assert.equal(await page.getAttribute('#values-in', 'aria-invalid'), 'true');
+  assert.match((await page.textContent('#values-help')) ?? '', /^Not used/);
+  // Sorted input: insertion sort only compares neighbours once each, so it ranks above quicksort.
+  await page.click('[data-preset="sorted"]');
+  const sorted = await page.inputValue('#values-in');
+  const nums = sorted.split(', ').map(Number);
+  assert.deepEqual(
+    nums,
+    [...nums].sort((a, b) => a - b),
+  );
+  const ranking = await page.$$eval('#cmp-rows th', (els) => els.map((el) => el.textContent ?? ''));
+  assert.ok(
+    ranking.findIndex((r) => r.startsWith('Insertion')) < ranking.findIndex((r) => r.startsWith('Quick')),
+    ranking.join(' | '),
+  );
+  await choose(page, 'bfs');
+  assert.equal(await page.isHidden('#values-block'), true, 'grids have no values to type');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('graph search shows the path cost once the goal is reached', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
