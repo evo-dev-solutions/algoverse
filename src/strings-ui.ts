@@ -25,6 +25,18 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     path_advanced: 'Advanced path',
     before: 'Study first:',
     chTitle: 'Your turn: write it',
+    cmpTitle: 'Compare on the same data',
+    cmpNote:
+      'Every sort below ran on the values above. The rival plays one recorded step each time the main view does, so the faster one finishes first.',
+    cmpRival: 'Race against',
+    cmpCaption: 'Sorts ranked by the steps they took on these values',
+    cmpSort: 'Sort',
+    cmpSteps: 'Steps',
+    cmpCompares: 'Comparisons',
+    cmpMoves: 'Swaps or writes',
+    cmpThis: '{name} (this one)',
+    cmpStatus: '{name}: step {i} of {n}, {c} comparisons, {m} swaps or writes',
+    cmpDone: '{name} finished in {n} steps, {c} comparisons, {m} swaps or writes',
     chNote:
       'Plain JavaScript. It runs in a sandbox in your browser, cut off from this page and from the network, and is stopped after 2 seconds.',
     chRun: 'Run the tests',
@@ -63,6 +75,7 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Read the lit line of the code card: it is the comparison. Follow its if to the line that runs when it is true or false.',
     qh_search: 'Is the highlighted value the target, smaller or larger? The lit line of the code card shows what each case does.',
     qh_kruskal: 'Compare the letters by {u} and {v}: the same letter means they are already in one group.',
+    qh_cycle: 'Look at the mark by {v}: none means new, ● means on the path, ✓ means finished.',
     qh_bellman: 'Add {w} to the cost by {u}, then compare with the cost by {v}. ∞ means not reached yet.',
     qh_avl: 'A node is rotated when its balance reaches 2 or −2. A positive balance means its left side is taller.',
     qh_bst: 'Is {v} smaller than, equal to or larger than {x}? If it differs, is that side of {x} empty?',
@@ -85,6 +98,10 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qp_kruskal: 'Next edge: {u}–{v} ({w}). The letters name each node’s group. What does Kruskal do with it?',
     qo_tr_kr_keep: 'Keep it: it joins two groups',
     qo_tr_kr_skip: 'Skip it: it would close a loop',
+    qp_cycle: 'Next arrow: {u} → {v}. ● is on the current path, ✓ is finished. What happens?',
+    qo_tr_cy_tree: '{v} is new: go deeper',
+    qo_tr_cy_finished: '{v} is finished: skip it',
+    qo_tr_cy_found: 'It closes a cycle',
     qp_bellman: 'Next edge: {u} → {v} ({w}). The numbers are the costs known so far. What happens?',
     qo_tr_bf_relax: 'It gives {v} a cheaper cost',
     qo_tr_bf_same: 'Nothing: it is no cheaper than {v}’s cost',
@@ -150,6 +167,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_counting: 'k is the size of the value range: largest minus smallest, plus one.',
     note_radix: 'd is the number of digits in the largest value. This version works in base 10.',
     note_bucket: 'k is the number of buckets. The average case assumes the values spread evenly over the range.',
+    note_deque:
+      'Every operation moves one pointer by one slot, so all four are O(1). Growing a full ring means copying it into a larger one, which averages out to O(1) per push.',
     note_queue: 'The ring has a fixed number of slots. When it is full, enqueue is refused instead of growing.',
     note_list: 'This list keeps no pointer to its last node, so inserting at the tail walks the whole list.',
     note_hash:
@@ -159,6 +178,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_bst: 'h is the height of the tree: about log n when it is balanced, but n when the keys arrive in sorted order.',
     note_graph:
       'V is the number of cells and E the number of moves between them. This page keeps the waiting list in a plain array so it can be drawn, and removing from it costs O(V).',
+    note_astar:
+      'The worst case is Dijkstra’s, when the estimate helps nothing. A sharper estimate that never overestimates visits fewer cells; one that overestimates is faster still but may miss the cheapest path.',
     note_dijkstra: 'This page finds the closest waiting cell by scanning the whole list. A binary heap makes each step O(log V).',
 
     use_linear: 'The data is unsorted or tiny, or you only search once.',
@@ -195,6 +216,9 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_bucket: 'The values cluster: most land in one bucket, and the sort slows to that bucket’s sort.',
     use_stack: 'You need the most recent item first: undo history, matching brackets, function calls.',
     avoid_stack: 'You need the oldest item first, or items from the middle.',
+    use_deque:
+      'Both ends matter: undo history with a size limit, the sliding-window maximum, work stealing between threads, breadth-first search with 0/1 weights.',
+    avoid_deque: 'Only one end is ever used: a stack or a queue says what the code does more plainly.',
     use_queue: 'You buffer items in arrival order with a fixed limit: keyboard input, network packets.',
     avoid_queue: 'You cannot bound the number of items, unless the ring grows when full.',
     use_list: 'You insert and delete at the front often, or splice chains together.',
@@ -211,6 +235,9 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_bfs: 'Moves have different costs: the fewest steps is not the cheapest route. Use Dijkstra.',
     use_dfs: 'You explore every path: detecting cycles, ordering tasks, generating mazes.',
     avoid_dfs: 'You want the shortest route: the first path it finds can be very long.',
+    use_astar:
+      'Route finding toward one known goal with a good estimate of the distance left: maps, games, robot paths, puzzles.',
+    avoid_astar: 'No useful estimate exists, or you need the cost to every cell: then Dijkstra does the same work more simply.',
     use_dijkstra: 'You want the cheapest route and no cost is negative: maps, network routing.',
     avoid_dijkstra: 'Some costs are negative: use Bellman-Ford instead.',
   },
@@ -237,6 +264,18 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     path_advanced: 'Parcours avancé',
     before: 'À voir d’abord :',
     chTitle: 'À toi : écris-le',
+    cmpTitle: 'Comparer sur les mêmes données',
+    cmpNote:
+      'Chaque tri ci-dessous a tourné sur les valeurs ci-dessus. Le rival joue une étape enregistrée chaque fois que la vue principale en joue une : le plus rapide finit le premier.',
+    cmpRival: 'Faire la course contre',
+    cmpCaption: 'Tris classés par le nombre d’étapes sur ces valeurs',
+    cmpSort: 'Tri',
+    cmpSteps: 'Étapes',
+    cmpCompares: 'Comparaisons',
+    cmpMoves: 'Échanges ou écritures',
+    cmpThis: '{name} (celui-ci)',
+    cmpStatus: '{name} : étape {i} sur {n}, {c} comparaisons, {m} échanges ou écritures',
+    cmpDone: '{name} a fini en {n} étapes, {c} comparaisons, {m} échanges ou écritures',
     chNote:
       'Du JavaScript simple. Il tourne dans un bac à sable de ton navigateur, coupé de cette page et du réseau, et il est arrêté au bout de 2 secondes.',
     chRun: 'Lancer les tests',
@@ -277,6 +316,7 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qh_search:
       'La valeur en surbrillance est-elle la cible, plus petite ou plus grande ? La ligne éclairée du code montre ce que fait chaque cas.',
     qh_kruskal: 'Compare les lettres près de {u} et de {v} : la même lettre veut dire qu’ils sont déjà dans un même groupe.',
+    qh_cycle: 'Regarde la marque près de {v} : aucune veut dire nouveau, ● sur le chemin, ✓ terminé.',
     qh_bellman: 'Ajoute {w} au coût près de {u}, puis compare avec le coût près de {v}. ∞ veut dire pas encore atteint.',
     qh_avl:
       'Un nœud est tourné quand son équilibre atteint 2 ou −2. Un équilibre positif veut dire que son côté gauche est plus haut.',
@@ -300,6 +340,10 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qp_kruskal: 'Arête suivante : {u}–{v} ({w}). Les lettres nomment le groupe de chaque nœud. Que fait Kruskal ?',
     qo_tr_kr_keep: 'Il la garde : elle relie deux groupes',
     qo_tr_kr_skip: 'Il l’ignore : elle fermerait une boucle',
+    qp_cycle: 'Flèche suivante : {u} → {v}. ● est sur le chemin en cours, ✓ est terminé. Que se passe-t-il ?',
+    qo_tr_cy_tree: '{v} est nouveau : on descend',
+    qo_tr_cy_finished: '{v} est terminé : on passe',
+    qo_tr_cy_found: 'Elle ferme un cycle',
     qp_bellman: 'Arête suivante : {u} → {v} ({w}). Les nombres sont les coûts connus. Que se passe-t-il ?',
     qo_tr_bf_relax: 'Elle donne à {v} un coût plus bas',
     qo_tr_bf_same: 'Rien : pas moins cher que le coût de {v}',
@@ -365,6 +409,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_counting: 'k est la taille de l’intervalle des valeurs : la plus grande moins la plus petite, plus un.',
     note_radix: 'd est le nombre de chiffres de la plus grande valeur. Cette version travaille en base 10.',
     note_bucket: 'k est le nombre de seaux. Le cas moyen suppose des valeurs réparties régulièrement sur l’intervalle.',
+    note_deque:
+      'Chaque opération déplace un pointeur d’une case : les quatre sont en O(1). Agrandir un anneau plein demande de le recopier dans un plus grand, ce qui fait O(1) en moyenne par ajout.',
     note_queue: 'L’anneau a un nombre fixe de cases. Quand il est plein, l’ajout est refusé au lieu d’agrandir.',
     note_list: 'Cette liste ne garde pas de pointeur vers son dernier nœud : insérer en queue parcourt toute la liste.',
     note_hash:
@@ -374,6 +420,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_bst: 'h est la hauteur de l’arbre : environ log n s’il est équilibré, mais n si les clés arrivent triées.',
     note_graph:
       'V est le nombre de cases et E le nombre de déplacements entre elles. Cette page garde la liste d’attente dans un simple tableau pour pouvoir la dessiner, et en retirer une case coûte O(V).',
+    note_astar:
+      'Le pire cas est celui de Dijkstra, quand l’estimation n’aide pas. Une estimation plus fine qui ne surestime jamais visite moins de cases ; une qui surestime va plus vite mais peut manquer le chemin le moins cher.',
     note_dijkstra:
       'Cette page trouve la case en attente la plus proche en parcourant toute la liste. Un tas binaire ramène chaque étape à O(log V).',
 
@@ -417,6 +465,9 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     use_stack:
       'Il te faut d’abord l’élément le plus récent : historique d’annulation, parenthèses à apparier, appels de fonctions.',
     avoid_stack: 'Il te faut d’abord le plus ancien, ou des éléments du milieu.',
+    use_deque:
+      'Les deux bouts comptent : historique d’annulation limité, maximum sur une fenêtre glissante, vol de tâches entre threads, parcours en largeur avec des poids 0/1.',
+    avoid_deque: 'Un seul bout sert : une pile ou une file dit plus clairement ce que fait le code.',
     use_queue: 'Tu gardes des éléments dans l’ordre d’arrivée avec une limite fixe : saisie clavier, paquets réseau.',
     avoid_queue: 'Tu ne peux pas borner le nombre d’éléments, sauf si l’anneau s’agrandit quand il est plein.',
     use_list: 'Tu insères et supprimes souvent en tête, ou tu raccordes des chaînes entre elles.',
@@ -434,6 +485,10 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Les déplacements ont des coûts différents : le moins d’étapes n’est pas le trajet le moins cher. Utilise Dijkstra.',
     use_dfs: 'Tu explores tous les chemins : détecter des cycles, ordonner des tâches, générer des labyrinthes.',
     avoid_dfs: 'Tu veux le trajet le plus court : le premier chemin trouvé peut être très long.',
+    use_astar:
+      'Chercher un trajet vers un but connu avec une bonne estimation de la distance restante : cartes, jeux, robots, casse-têtes.',
+    avoid_astar:
+      'Aucune estimation utile n’existe, ou il faut le coût de toutes les cases : Dijkstra fait alors le même travail plus simplement.',
     use_dijkstra: 'Tu veux le trajet le moins cher et aucun coût n’est négatif : cartes, routage réseau.',
     avoid_dijkstra: 'Certains coûts sont négatifs : utilise plutôt Bellman-Ford.',
   },

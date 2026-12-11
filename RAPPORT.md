@@ -69,3 +69,11 @@ Voir `DECISIONS.md` (D1 à D8). Nouveau :
 - **Dessin** : les poids s’affichent maintenant sur les graphes orientés quand ils comptent.
 - **Fusion** : PR #4 fusionnée dans `main` à 17:03 (CI verte), branche `feat/learning-more` ouverte, GitHub Pages republié et vérifié en ligne.
 - **En attente de ta réponse** : supprimer le site Netlify `evo-dev-solutions` (studio + `/algoverse/`) est irréversible et efface aussi le studio ; rien n’a été supprimé.
+
+## 2026-12-11 — Fibonacci, Floyd-Warshall, fusion de la PR #5
+
+- **Livré dans la PR #5** (fusionnée à 15:45, CI verte, commit de fusion `43f3149`) : parcours d’apprentissage, prérequis, indices de quiz, 12 défis de code dans un bac à sable isolé, audit d’accessibilité axe-core (clair et sombre), croissance du travail (grand O), sélection d’activités, Huffman, tri de Shell, Fibonacci et Floyd-Warshall. 42 sujets, 201 tests unitaires, 29 tests de bout en bout.
+- **CI** : l’échec venait du logo ajouté sur `main` par une autre session (`index.html` mal formaté une fois fusionné). Branche resynchronisée avec `main`, fichier formaté ; la CI affiche maintenant le diff Prettier quand ce contrôle échoue.
+- **En ligne** : GitHub Pages republié, Fibonacci et Floyd-Warshall vérifiés sur <https://evo-dev-solutions.github.io/algoverse/>.
+- **Suite** : branche `feat/curriculum-gaps` (A\*, union-find, détection de cycle, escaliers, deque).
+- **Toujours en attente** : la suppression du site Netlify reste à ta confirmation explicite.

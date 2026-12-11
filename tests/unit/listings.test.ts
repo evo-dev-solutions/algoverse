@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { transformSync } from 'esbuild';
 import { LISTINGS, exampleLines, lineFor, parseListing, show, stepKeys, tokenize } from '../../src/listings';
-import { CircularQueue, LinkedList, Stack } from '../../src/structures';
+import { CircularQueue, Deque, LinkedList, Stack } from '../../src/structures';
 import { ChainedHashTable } from '../../src/hashtable';
 import { OpenHashTable } from '../../src/hashtable-open';
 import { MinHeap } from '../../src/priority-queue';
@@ -15,12 +15,16 @@ import { ADVANCED_SEARCHES } from '../../src/search-advanced';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
 import {
   WORD_PAIRS,
+  coinChange,
   editDistance,
   fibonacci,
   floydWarshall,
   knapsack,
   lcs,
+  longestIncreasing,
+  randomCoins,
   randomItems,
+  randomSequence,
   type DpStep,
   type Item,
 } from '../../src/dp';
@@ -28,6 +32,8 @@ import { queens, type QueensStep } from '../../src/backtracking';
 import { KMP_PAIRS, kmp, type KmpStep } from '../../src/text-search';
 import { NETWORK_ALGOS, makeNet, name, type NetStep } from '../../src/network';
 import { growth, type GrowthStep } from '../../src/growth';
+import { UnionFind, ufDemo, type UfStep } from '../../src/union-find';
+import { fibCalls, type RecStep } from '../../src/recursion';
 import { GREEDY_ALGOS, huffman, makeActivities, type GreedyStep, type HuffStep } from '../../src/greedy';
 import { mulberry32 } from '../../src/rng';
 import { TOPICS } from '../../src/catalog';
@@ -37,7 +43,19 @@ import { GRAPHS, makeGrid, type GraphStep, type Grid } from '../../src/graphs';
 // finds. Then every step of those traces must have a line to light, and every marker in a listing must be used by
 // some step, so the code shown and the animation stay the same algorithm.
 
-type AnyStep = ArrayStep | DpStep | QueensStep | KmpStep | NetStep | GraphStep | DemoStep | GreedyStep | HuffStep | GrowthStep;
+type AnyStep =
+  | ArrayStep
+  | DpStep
+  | QueensStep
+  | KmpStep
+  | NetStep
+  | GraphStep
+  | DemoStep
+  | GreedyStep
+  | HuffStep
+  | GrowthStep
+  | UfStep
+  | RecStep;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fn = (...args: any[]) => unknown;
 
@@ -218,6 +236,34 @@ test('listing knapsack takes the items the traced table walks back to', () => {
   }
 });
 
+test('listing coins returns the coins the traced table walks back through', () => {
+  const run = load('coins');
+  const cases = [
+    ...Array.from({ length: 60 }, (_, seed) => randomCoins(seed + 1)),
+    { coins: [2, 5], amount: 3 },
+    { coins: [4], amount: 9 },
+  ];
+  for (const { coins, amount } of cases) {
+    const trace = coinChange(coins, amount);
+    const cols = (trace.steps.at(-1)?.picks ?? []).map(([, a]) => a);
+    const used = cols.map((a, i) => a - (cols[i + 1] ?? 0));
+    assert.deepEqual(run(coins, amount), used, `${coins.join(',')} / ${amount}`);
+    record('coins', trace.steps);
+  }
+});
+
+test('listing lis returns the values the traced table walks back through', () => {
+  const run = load('lis');
+  const cases = [...Array.from({ length: 60 }, (_, seed) => randomSequence(seed + 1)), [5], [4, 3, 2, 1], [2, 2, 2], [1, 2, 3]];
+  for (const a of cases) {
+    const trace = longestIncreasing(a);
+    const picked = (trace.steps.at(-1)?.picks ?? []).map(([, i]) => a[i]).reverse();
+    assert.deepEqual(run([...a]), picked, a.join(','));
+    assert.equal(picked.length, trace.answer);
+    record('lis', trace.steps);
+  }
+});
+
 test('listing fib returns the last cell of the traced table', () => {
   const run = load('fib');
   for (let n = 2; n <= 30; n++) {
@@ -311,7 +357,7 @@ for (const id of Object.keys(GRAPHS) as (keyof typeof GRAPHS)[]) {
         const x = v % g.w;
         const inside = [x > 0, x < g.w - 1, v >= g.w, v + g.w < g.w * g.h].filter(Boolean).length;
         expected += inside;
-        if (id === 'dijkstra') {
+        if (id === 'dijkstra' || id === 'astar') {
           const near = [x > 0 ? v - 1 : -1, x < g.w - 1 ? v + 1 : -1, v - g.w, v + g.w];
           expected += near.filter((u) => u >= 0 && u < g.w * g.h && !g.wall[u] && !st.visited.includes(u)).length;
         }
@@ -336,6 +382,14 @@ const STRUCTURES = {
     make: () => new CircularQueue(4),
     args: [4],
     ops: (): [string, ...unknown[]] => (rnd() < 0.55 ? ['enqueue', int(1, 9)] : ['dequeue']),
+  },
+  deque: {
+    make: () => new Deque(4),
+    args: [4],
+    ops: (): [string, ...unknown[]] => {
+      const r = rnd();
+      return r < 0.3 ? ['pushFront', int(1, 9)] : r < 0.6 ? ['pushBack', int(1, 9)] : r < 0.8 ? ['popFront'] : ['popBack'];
+    },
   },
   list: {
     make: () => new LinkedList(),
@@ -413,6 +467,7 @@ const SCRIPTS: Partial<Record<keyof typeof STRUCTURES, [string, ...unknown[]][][
 const SAME_STATE: Partial<Record<keyof typeof STRUCTURES, readonly string[]>> = {
   stack: ['values'],
   queue: ['slots', 'front', 'count'],
+  deque: ['slots', 'front', 'count'],
   hash: ['buckets', 'size'],
   open: ['slots', 'dead', 'count'],
   pq: ['heap'],
@@ -456,11 +511,11 @@ for (const id of Object.keys(NETWORK_ALGOS) as (keyof typeof NETWORK_ALGOS)[]) {
     const run = load(id);
     const which = NETWORK_ALGOS[id];
     for (let seed = 1; seed <= 40; seed++) {
-      const net = makeNet(seed, which.directed, 'signed' in which && which.signed);
+      const net = makeNet(seed, which.directed, 'signed' in which && which.signed, 'cyclic' in which && which.cyclic);
       const trace = which.run(net);
       const last = trace.steps.at(-1);
       const expected =
-        id === 'topo'
+        id === 'topo' || id === 'cycle'
           ? last?.order
           : id === 'bellman'
             ? last?.labels.map((l) => (l === '∞' ? Infinity : Number(l)))
@@ -490,6 +545,57 @@ for (const id of Object.keys(GREEDY_ALGOS) as (keyof typeof GREEDY_ALGOS)[]) {
     }
   });
 }
+
+test('listing recursion makes the calls the traced call tree shows, with and without memo', () => {
+  const run = load('recursion');
+  for (let n = 0; n <= 7; n++) {
+    for (const memo of [false, true]) {
+      const trace = fibCalls(n, memo);
+      // Count the listing's calls by wrapping the Map it is given: every call checks it first.
+      let checks = 0;
+      const map = new Map<number, number>();
+      const counted = memo
+        ? new Proxy(map, {
+            get(t, k) {
+              if (k === 'has') checks++;
+              const v = Reflect.get(t, k, t) as unknown;
+              return typeof v === 'function' ? v.bind(t) : v;
+            },
+          })
+        : null;
+      assert.equal(run(n, counted), trace.value, `fib(${n}), memo ${memo}`);
+      if (memo) assert.equal(checks, trace.calls, `calls, fib(${n})`);
+      record('recursion', trace.steps);
+    }
+  }
+});
+
+test('listing uf answers every operation as the traced union-find does, with the same parent links', () => {
+  const Listing = loadClass('uf');
+  for (let run = 0; run < 40; run++) {
+    const n = int(2, 9);
+    const mine = new Listing(n);
+    const traced = new UnionFind(n);
+    for (let k = 0; k < 25; k++) {
+      const r = rnd();
+      const a = int(0, n - 1);
+      const b = int(0, n - 1);
+      const op = r < 0.5 ? 'union' : r < 0.8 ? 'connected' : 'find';
+      const args = op === 'find' ? [a] : [a, b];
+      const theirs = (traced as unknown as Record<string, Fn>)[op]?.(...args);
+      assert.deepEqual(mine[op]?.(...args), theirs, `${op}(${args.join(', ')})`);
+      for (const field of ['parent', 'size']) {
+        assert.deepEqual(
+          (mine as unknown as Record<string, unknown>)[field],
+          (traced as unknown as Record<string, unknown>)[field],
+          `${field} after ${op}`,
+        );
+      }
+    }
+    record('uf', traced.trace());
+  }
+  for (let seed = 1; seed <= 20; seed++) record('uf', ufDemo(seed));
+});
 
 test('listing growth counts what the traced growth counts, for every n', () => {
   const run = load('growth');
@@ -544,7 +650,7 @@ test('every traced step lights a line, and every marker is used by some step', (
         // A tag exists to point at one particular line, so it must not fall back to the general one.
         if ('tag' in step && step.tag) assert.ok(parsed.marks.has(step.tag), `${id}: no line marked @${step.tag}`);
         // The first step sets the scene and a structure's last step sums up the run: neither is a line of code.
-        if (step.action === 'start' || (id in STRUCTURES && step.action === 'done')) continue;
+        if (step.action === 'start' || ((id in STRUCTURES || id === 'uf') && step.action === 'done')) continue;
         assert.notEqual(lineFor(parsed, keys), null, `${id}: no line for ${keys.filter(Boolean).join(' / ')}`);
       }
     }

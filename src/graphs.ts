@@ -58,7 +58,12 @@ export interface GraphTrace {
   visits: number;
 }
 
-export type GraphMode = 'bfs' | 'dfs' | 'dijkstra';
+export type GraphMode = 'bfs' | 'dfs' | 'dijkstra' | 'astar';
+
+/** A*'s estimate of the cost left: steps to the goal ignoring walls, each costing at least 1, so never too high. */
+export function estimate(g: Grid, v: number): number {
+  return Math.abs((v % g.w) - (g.goal % g.w)) + Math.abs(Math.floor(v / g.w) - Math.floor(g.goal / g.w));
+}
 
 function pathTo(parent: number[], start: number, goal: number): number[] {
   const path: number[] = [];
@@ -89,9 +94,11 @@ export function search(g: Grid, mode: GraphMode): GraphTrace {
   while (frontier.length > 0) {
     let idx = 0;
     if (mode === 'dfs') idx = frontier.length - 1;
-    if (mode === 'dijkstra') {
+    if (mode === 'dijkstra' || mode === 'astar') {
+      // Dijkstra takes the smallest cost so far; A* adds the estimate of what is left.
+      const key = (c: number): number => (dist[c] ?? Infinity) + (mode === 'astar' ? estimate(g, c) : 0);
       for (let i = 1; i < frontier.length; i++) {
-        if ((dist[frontier[i] ?? 0] ?? Infinity) < (dist[frontier[idx] ?? 0] ?? Infinity)) idx = i;
+        if (key(frontier[i] ?? 0) < key(frontier[idx] ?? 0)) idx = i;
       }
     }
     const v = frontier.splice(idx, 1)[0] ?? -1;
@@ -106,10 +113,11 @@ export function search(g: Grid, mode: GraphMode): GraphTrace {
     snap(v, 'visit');
     for (const u of neighbours(g, v)) {
       if (seen[u]) continue;
-      const step = mode === 'dijkstra' ? (g.cost[u] ?? 1) : 1;
+      const weighted = mode === 'dijkstra' || mode === 'astar';
+      const step = weighted ? (g.cost[u] ?? 1) : 1;
       const candidate = (dist[v] ?? 0) + step;
       const known = dist[u] ?? null;
-      if (known === null || (mode === 'dijkstra' && candidate < known)) {
+      if (known === null || (weighted && candidate < known)) {
         dist[u] = candidate;
         parent[u] = v;
         if (!frontier.includes(u)) frontier.push(u);
@@ -129,4 +137,6 @@ export const bfs = (g: Grid): GraphTrace => search(g, 'bfs');
 export const dfs = (g: Grid): GraphTrace => search(g, 'dfs');
 export const dijkstra = (g: Grid): GraphTrace => search(g, 'dijkstra');
 
-export const GRAPHS = { bfs, dfs, dijkstra } as const;
+export const astar = (g: Grid): GraphTrace => search(g, 'astar');
+
+export const GRAPHS = { bfs, dfs, dijkstra, astar } as const;

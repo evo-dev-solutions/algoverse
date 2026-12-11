@@ -10,6 +10,10 @@ export type StructureAction =
   | 'peek'
   | 'enqueue'
   | 'dequeue'
+  | 'pushFront'
+  | 'pushBack'
+  | 'popFront'
+  | 'popBack'
   | 'insert'
   | 'delete'
   | 'find'
@@ -188,6 +192,94 @@ export class CircularQueue {
   }
 
   /** Values in queue order, from FRONT to REAR. */
+  toArray(): number[] {
+    const out: number[] = [];
+    for (let k = 0; k < this.count; k++) out.push(this.slots[(this.front + k) % this.capacity] as number);
+    return out;
+  }
+
+  trace(): StructureTrace {
+    const final = [...this.slots];
+    this.recorder.push('done', final, [], this.pointers(), 'tr_done');
+    return { steps: this.recorder.steps, final, ok: this.recorder.ok };
+  }
+}
+
+/**
+ * A double-ended queue in a fixed ring of slots: values go in and out at both ends. FRONT moves back one slot
+ * (wrapping round) to add in front, and forward to remove from the front; BACK is the slot after the last value.
+ */
+export class Deque {
+  private readonly slots: (number | null)[];
+  private front = 0;
+  private count = 0;
+  readonly recorder = new Recorder();
+
+  constructor(readonly capacity: number) {
+    if (!Number.isInteger(capacity) || capacity < 1) throw new RangeError('capacity must be a positive integer');
+    this.slots = new Array<number | null>(capacity).fill(null);
+    this.recorder.push('start', this.slots, [], this.pointers(), 'tr_dq_created', { n: capacity });
+  }
+
+  private pointers(): Record<string, number> {
+    const empty = this.count === 0;
+    return { FRONT: empty ? -1 : this.front, BACK: empty ? -1 : (this.front + this.count - 1) % this.capacity };
+  }
+
+  private full(v: number): boolean {
+    if (this.count < this.capacity) return false;
+    this.recorder.ok = false;
+    this.recorder.push('error', this.slots, [], this.pointers(), 'tr_dq_full', { v });
+    return true;
+  }
+
+  private empty(): boolean {
+    if (this.count > 0) return false;
+    this.recorder.ok = false;
+    this.recorder.push('error', this.slots, [], this.pointers(), 'tr_dq_empty');
+    return true;
+  }
+
+  pushFront(v: number): boolean {
+    if (this.full(v)) return false;
+    this.front = (this.front - 1 + this.capacity) % this.capacity;
+    this.slots[this.front] = v;
+    this.count++;
+    this.recorder.push('pushFront', this.slots, [this.front], this.pointers(), 'tr_dq_push_front', { v, i: this.front });
+    return true;
+  }
+
+  pushBack(v: number): boolean {
+    if (this.full(v)) return false;
+    const idx = (this.front + this.count) % this.capacity;
+    this.slots[idx] = v;
+    this.count++;
+    this.recorder.push('pushBack', this.slots, [idx], this.pointers(), 'tr_dq_push_back', { v, i: idx });
+    return true;
+  }
+
+  popFront(): number | undefined {
+    if (this.empty()) return undefined;
+    const idx = this.front;
+    const v = this.slots[idx] as number;
+    this.slots[idx] = null;
+    this.front = (this.front + 1) % this.capacity;
+    this.count--;
+    this.recorder.push('popFront', this.slots, [idx], this.pointers(), 'tr_dq_pop_front', { v, i: idx });
+    return v;
+  }
+
+  popBack(): number | undefined {
+    if (this.empty()) return undefined;
+    const idx = (this.front + this.count - 1) % this.capacity;
+    const v = this.slots[idx] as number;
+    this.slots[idx] = null;
+    this.count--;
+    this.recorder.push('popBack', this.slots, [idx], this.pointers(), 'tr_dq_pop_back', { v, i: idx });
+    return v;
+  }
+
+  /** Values from FRONT to BACK. */
   toArray(): number[] {
     const out: number[] = [];
     for (let k = 0; k < this.count; k++) out.push(this.slots[(this.front + k) % this.capacity] as number);

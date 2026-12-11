@@ -91,3 +91,19 @@ test('each trace ends on the found step with the path, and starts with the start
     }
   }
 });
+
+test('A* finds a path as cheap as Dijkstra while visiting no more cells', () => {
+  let fewer = 0;
+  for (let seed = 1; seed <= 80; seed++) {
+    const g = makeGrid(12, 8, seed, seed % 4 === 0 ? 0.35 : 0.22);
+    const a = GRAPHS.astar(g);
+    const d = GRAPHS.dijkstra(g);
+    assert.equal(a.cost, d.cost, `seed ${seed}`);
+    if (a.path.length > 0) assertValidPath(g, a.path);
+    if (d.cost !== null) {
+      assert.ok(a.visits <= d.visits, `seed ${seed}: ${a.visits} > ${d.visits}`);
+      if (a.visits < d.visits) fewer++;
+    }
+  }
+  assert.ok(fewer > 30, `the estimate saves visits on most grids (${fewer})`);
+});

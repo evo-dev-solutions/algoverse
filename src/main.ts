@@ -3,6 +3,7 @@ import { applyStatic, detectLang, lang, onLang, setLang, t } from './i18n';
 import { SEARCHES, SORTS, type ArrayStep, type Trace } from './sorting';
 import type { Vars } from './trace-text';
 import { LINEAR_SORTS } from './sorting-linear';
+import { compareSorts, movesAt } from './compare';
 import { ADVANCED_SEARCHES } from './search-advanced';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
 import { randomArray } from './rng';
@@ -31,17 +32,23 @@ import {
   WORD_PAIRS,
   cleanWord,
   editDistance,
+  coinChange,
   fibonacci,
   floydWarshall,
   knapsack,
   lcs,
+  longestIncreasing,
+  randomCoins,
   randomItems,
+  randomSequence,
   type Cell,
   type DpStep,
   type DpTrace,
 } from './dp';
 import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } from './backtracking';
 import { growth, type GrowthStep, type GrowthTrace } from './growth';
+import { ufDemo, ufName, type UfStep } from './union-find';
+import { fibCalls, type RecStep, type RecTrace } from './recursion';
 import {
   DAY,
   GREEDY_ALGOS,
@@ -61,12 +68,18 @@ import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } fr
 import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
 import { copyListing, lightStep, showListing, type Lightable } from './code-panel';
 
-type Kind = Category | 'network' | 'forest';
+type Kind = Category | 'network' | 'forest' | 'sets' | 'calls';
 
 /** Which kind of picture each topic draws, straight from the catalog. */
 const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.view ?? tp.category]));
 
 const SORT_ALGOS: Record<string, (input: readonly number[]) => Trace> = { ...SORTS, ...LINEAR_SORTS };
+
+/** The sort racing beside the main view on the compare card, and its trace on the current values. */
+/** Floyd-Warshall's graph, drawn beside its table. */
+let floydNet: Net | null = null;
+let rivalId = '';
+let rivalTrace: Trace | null = null;
 const SEARCH_ALGOS: Record<string, (input: readonly number[], target: number) => Trace> = {
   ...SEARCHES,
   ...ADVANCED_SEARCHES,
@@ -102,6 +115,11 @@ let greedyTrace: GreedyTrace = GREEDY_ALGOS.activity(makeActivities(seed));
 let growthTrace: GrowthTrace = growth();
 let huffText = HUFF_TEXTS[0] ?? 'ABRACADABRA';
 let huffTrace: HuffTrace = huffman(huffText);
+let ufSteps: UfStep[] = ufDemo(1);
+/** The recursion topic: n, whether results are remembered, and the call tree it builds. */
+let recN = 5;
+let recMemo = false;
+let recTrace: RecTrace = fibCalls(recN, recMemo);
 let [kmpText, kmpPattern] = KMP_PAIRS[0] ?? ['ABABDABACDABABCABAB', 'ABABCABAB'];
 let kmpTrace: KmpTrace = kmp(kmpText, kmpPattern);
 let netTrace: NetTrace = NETWORK_ALGOS.kruskal.run(makeNet(seed, false));
@@ -129,18 +147,24 @@ const totalSteps = (): number => {
   if (kind() === 'backtrack') return queensTrace.steps.length;
   if (kind() === 'greedy') return greedyTrace.steps.length;
   if (kind() === 'forest') return huffTrace.steps.length;
+  if (kind() === 'sets') return ufSteps.length;
+  if (kind() === 'calls') return recTrace.steps.length;
   if (kind() === 'basics') return growthTrace.steps.length;
   if (kind() === 'string') return kmpTrace.steps.length;
   if (kind() === 'network') return netTrace.steps.length;
   return arrayTrace.steps.length;
 };
 
-function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'bad' | 'line' | 'card' | 'bg' | 'bar' | 'font' | 'mono', string> {
+function colors(): Record<
+  'fg' | 'muted' | 'accent' | 'ok' | 'bad' | 'line' | 'card' | 'bg' | 'bar' | 'stage' | 'font' | 'mono',
+  string
+> {
   const css = getComputedStyle(document.documentElement);
   const v = (n: string): string => css.getPropertyValue(n).trim();
   return {
     fg: v('--fg'),
     muted: v('--muted'),
+    stage: v('--stage'),
     accent: v('--accent'),
     ok: v('--ok'),
     bad: v('--bad'),
@@ -500,7 +524,8 @@ function drawStructure(
     return;
   }
 
-  if (which === 'queue') {
+  if (which === 'queue' || which === 'deque') {
+    const back = which === 'deque' ? 'BACK' : 'REAR';
     const n = items.length;
     const sw = Math.min(90, (w - 20) / Math.max(1, n));
     const x0 = w / 2 - (sw * n) / 2;
@@ -510,7 +535,7 @@ function drawStructure(
       box(x, y, sw - 4, 40, v === null ? '' : String(v), step.active.includes(i));
       tag(x + (sw - 4) / 2, y - 14, String(i));
       if (step.pointers.FRONT === i) tag(x + (sw - 4) / 2, y + 60, 'FRONT ↑');
-      if (step.pointers.REAR === i) tag(x + (sw - 4) / 2, y + 76, 'REAR ↑');
+      if (step.pointers[back] === i) tag(x + (sw - 4) / 2, y + 76, `${back} ↑`);
     });
     return;
   }
@@ -762,6 +787,186 @@ function drawGrowth(
 }
 
 /** Huffman's waiting trees side by side, each as wide as its letters, with 0 and 1 on the branches. */
+/**
+ * Union-find: each set is a tree of parent links, roots on the top line with their set size, children below.
+ * The nodes this step is about are lit, and the path a find walked is tinted.
+ */
+/**
+ * The call tree: each call below the one that made it, left call first. Calls on the stack are ringed, the
+ * current one is filled, finished calls show their value under them and reused results are dashed.
+ */
+function drawCalls(ctx: CanvasRenderingContext2D, w: number, h: number, step: RecStep, c: ReturnType<typeof colors>): void {
+  const calls = step.calls;
+  if (calls.length === 0) {
+    ctx.fillStyle = c.muted;
+    ctx.font = `600 14px ${c.font}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('fib(…)', w / 2, h / 2);
+    return;
+  }
+  // Room for the whole finished tree from the start, so nodes never move as calls are added.
+  const full = recTrace.steps.at(-1)?.calls ?? calls;
+  const fullKids: number[][] = full.map(() => []);
+  for (const call of full) if (call.parent >= 0) fullKids[call.parent]?.push(call.id);
+  const fullLeaves = (v: number): number =>
+    Math.max(
+      1,
+      (fullKids[v] ?? []).reduce((s, k) => s + fullLeaves(k), 0),
+    );
+  const fullDepth = (v: number): number => 1 + Math.max(0, ...(fullKids[v] ?? []).map(fullDepth));
+  const pad = 24;
+  const slot = (w - pad * 2) / fullLeaves(0);
+  const gap = Math.min(72, (h - pad * 2 - 24) / Math.max(1, fullDepth(0) - 1));
+  const rw = Math.max(18, Math.min(34, slot * 0.46));
+  const rh = Math.max(12, Math.min(16, gap * 0.3));
+  const at = new Map<number, [number, number]>();
+  const place = (v: number, d: number, x0: number): void => {
+    at.set(v, [pad + slot * (x0 + fullLeaves(v) / 2), pad + rh + d * gap]);
+    let x = x0;
+    for (const k of fullKids[v] ?? []) {
+      place(k, d + 1, x);
+      x += fullLeaves(k);
+    }
+  };
+  place(0, 0, 0);
+  const onStack = new Set(step.stack);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = c.muted;
+  for (const call of calls) {
+    if (call.parent < 0) continue;
+    const [x1, y1] = at.get(call.parent) ?? [0, 0];
+    const [x2, y2] = at.get(call.id) ?? [0, 0];
+    ctx.beginPath();
+    ctx.moveTo(x1, y1 + rh);
+    ctx.lineTo(x2, y2 - rh);
+    ctx.stroke();
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const font = Math.round(Math.max(10, Math.min(13, rw * 0.42)));
+  for (const call of calls) {
+    const [x, y] = at.get(call.id) ?? [0, 0];
+    const current = call.id === step.current;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(x - rw, y - rh, rw * 2, rh * 2, rh);
+    else ctx.rect(x - rw, y - rh, rw * 2, rh * 2);
+    ctx.fillStyle = current ? c.accent : c.card;
+    ctx.fill();
+    if (!current && call.state === 'done') {
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = c.ok;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.setLineDash(call.state === 'memo' ? [4, 3] : []);
+    ctx.lineWidth = onStack.has(call.id) ? 2.5 : 1.5;
+    ctx.strokeStyle = onStack.has(call.id) || current ? c.accent : call.state === 'memo' ? c.muted : c.ok;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = current ? c.bg : c.fg;
+    ctx.font = `600 ${font}px ${c.mono}`;
+    ctx.fillText(`f(${call.n})`, x, y + 1);
+    if (call.value !== null) {
+      // A backing the colour of the stage keeps the links below from running through the value.
+      const label = `= ${call.value}`;
+      ctx.font = `600 ${Math.max(10, font - 1)}px ${c.mono}`;
+      const lw = ctx.measureText(label).width + 6;
+      ctx.fillStyle = c.stage;
+      ctx.fillRect(x - lw / 2, y + rh + 3, lw, 14);
+      ctx.fillStyle = c.muted;
+      ctx.fillText(label, x, y + rh + 10);
+    }
+  }
+}
+
+function drawSets(ctx: CanvasRenderingContext2D, w: number, h: number, step: UfStep, c: ReturnType<typeof colors>): void {
+  const n = step.parent.length;
+  const kids: number[][] = Array.from({ length: n }, () => []);
+  const roots: number[] = [];
+  step.parent.forEach((p, i) => (p === i ? roots.push(i) : kids[p]?.push(i)));
+  const width = (v: number): number =>
+    Math.max(
+      1,
+      (kids[v] ?? []).reduce((s, k) => s + width(k), 0),
+    );
+  const depth = (v: number): number => 1 + Math.max(0, ...(kids[v] ?? []).map(depth));
+  const total = roots.reduce((s, r) => s + width(r), 0);
+  const levels = Math.max(1, ...roots.map(depth));
+  const pad = 30;
+  const slot = (w - pad * 2) / Math.max(1, total);
+  const gap = Math.min(80, (h - pad * 2 - 20) / Math.max(1, levels - 1 || 1));
+  const r = Math.max(11, Math.min(20, slot * 0.34, gap * 0.3));
+  const at = new Map<number, [number, number]>();
+  let left = 0;
+  const place = (v: number, d: number, x0: number): void => {
+    at.set(v, [pad + slot * (x0 + width(v) / 2), pad + 14 + d * gap]);
+    let x = x0;
+    for (const k of kids[v] ?? []) {
+      place(k, d + 1, x);
+      x += width(k);
+    }
+  };
+  for (const root of roots) {
+    place(root, 0, left);
+    left += width(root);
+  }
+  const focus = new Set(step.focus);
+  const path = new Set(step.path);
+  // Links point up, from a child to its parent.
+  ctx.lineWidth = 2;
+  for (let v = 0; v < n; v++) {
+    const p = step.parent[v] ?? v;
+    if (p === v) continue;
+    const [x1, y1] = at.get(v) ?? [0, 0];
+    const [x2, y2] = at.get(p) ?? [0, 0];
+    const d = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const ux = (x2 - x1) / d;
+    const uy = (y2 - y1) / d;
+    const on = path.has(v) && path.has(p);
+    ctx.strokeStyle = on ? c.accent : c.muted;
+    ctx.fillStyle = ctx.strokeStyle;
+    const tipX = x2 - ux * (r + 3);
+    const tipY = y2 - uy * (r + 3);
+    ctx.beginPath();
+    ctx.moveTo(x1 + ux * r, y1 + uy * r);
+    ctx.lineTo(tipX - ux * 6, tipY - uy * 6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(tipX - ux * 9 - uy * 5, tipY - uy * 9 + ux * 5);
+    ctx.lineTo(tipX - ux * 9 + uy * 5, tipY - uy * 9 - ux * 5);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let v = 0; v < n; v++) {
+    const [x, y] = at.get(v) ?? [0, 0];
+    const lit = focus.has(v);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = lit ? c.accent : c.card;
+    ctx.fill();
+    if (!lit && path.has(v)) {
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = c.accent;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.lineWidth = step.parent[v] === v ? 3 : 1.5;
+    ctx.strokeStyle = lit ? c.accent : step.parent[v] === v ? c.ok : c.line;
+    ctx.stroke();
+    ctx.fillStyle = lit ? c.bg : c.fg;
+    ctx.font = `700 ${Math.round(r * 0.8)}px ${c.font}`;
+    ctx.fillText(ufName(v), x, y + 1);
+    if (step.parent[v] === v) {
+      ctx.fillStyle = c.muted;
+      ctx.font = `600 11px ${c.mono}`;
+      ctx.fillText(String(step.size[v] ?? 1), x, y - r - 9);
+    }
+  }
+}
+
 function drawForest(ctx: CanvasRenderingContext2D, w: number, h: number, step: HuffStep, c: ReturnType<typeof colors>): void {
   const leaves = (n: HuffNode | null): number => (!n ? 0 : n.ch !== null ? 1 : leaves(n.left) + leaves(n.right));
   const depth = (n: HuffNode | null): number => (!n ? 0 : 1 + Math.max(depth(n.left), depth(n.right)));
@@ -1290,6 +1495,9 @@ function renderMeasures(): void {
     const step = netTrace.steps[index];
     if (algo === 'topo') {
       add(t('m_output'), String(step?.order.length ?? 0));
+    } else if (algo === 'cycle') {
+      add(t('m_finished'), String(step?.nodes.filter((s) => s === 'done').length ?? 0));
+      add(t('m_cycle'), step?.action === 'done' ? (step.order.length > 0 ? String(step.order.length) : t('none')) : '–');
     } else if (algo === 'bellman') {
       add(t('m_round'), String(step?.round ?? 0));
       add(t('m_updates'), String(step?.total ?? 0));
@@ -1305,6 +1513,18 @@ function renderMeasures(): void {
     const last = growthTrace.steps[index]?.points.at(-1);
     add('n', String(last?.n ?? '–'));
     add(t('cx_loop2'), String(last?.quadratic ?? '–'));
+  } else if (kind() === 'calls') {
+    const step = recTrace.steps[index];
+    add(t('m_calls'), String(step?.calls.length ?? 0));
+    add(t('m_stack'), String(step?.stack.length ?? 0));
+    add(t('m_reused'), String(step?.calls.filter((c) => c.state === 'memo').length ?? 0));
+  } else if (kind() === 'sets') {
+    const step = ufSteps[index];
+    add(t('m_sets'), String(step ? step.parent.filter((p, i) => p === i).length : 0));
+    // Links climbed by every find so far: what path compression keeps small.
+    let links = 0;
+    for (let k = 0; k <= index; k++) if (ufSteps[k]?.action === 'find') links += (ufSteps[k]?.path.length ?? 1) - 1;
+    add(t('m_links'), String(links));
   } else if (kind() === 'forest') {
     const step = huffTrace.steps[index];
     add(t('m_trees'), String(step?.forest.length ?? 0));
@@ -1326,6 +1546,7 @@ function renderMeasures(): void {
     add(t('m_answer'), known ? shownNumber(dpTrace.answer) : t('none'));
   } else if (kind() === 'graph') {
     add(t('m_visits'), String(graphTrace.visits));
+    if (algo === 'astar') add(t('m_dijkstra_visits'), String(GRAPHS.dijkstra(grid).visits));
     add(t('m_cost'), graphTrace.cost === null ? t('none') : String(graphTrace.cost));
     add(t('m_length'), graphTrace.path.length > 0 ? String(graphTrace.path.length - 1) : t('none'));
   } else {
@@ -1379,10 +1600,17 @@ function render(): void {
       if (step) drawStructure(ctx, w, h, step, algo as DemoKind, c);
     } else if (kind() === 'dp') {
       const step = dpTrace.steps[index];
-      if (step) drawTable(ctx, w, h, step, dpTrace, c);
+      if (step && algo === 'floyd' && floydNet) drawFloyd(ctx, w, h, step, floydNet, c);
+      else if (step) drawTable(ctx, w, h, step, dpTrace, c);
     } else if (kind() === 'basics') {
       const step = growthTrace.steps[index];
       if (step) drawGrowth(ctx, w, h, step, growthTrace, c);
+    } else if (kind() === 'sets') {
+      const step = ufSteps[index];
+      if (step) drawSets(ctx, w, h, step, c);
+    } else if (kind() === 'calls') {
+      const step = recTrace.steps[index];
+      if (step) drawCalls(ctx, w, h, step, c);
     } else if (kind() === 'forest') {
       const step = huffTrace.steps[index];
       if (step) drawForest(ctx, w, h, step, c);
@@ -1404,6 +1632,7 @@ function render(): void {
     }
   }
   renderMeasures();
+  drawRival();
   lightStep(currentStep());
   $('explain').textContent = captionText();
   const total = totalSteps();
@@ -1438,6 +1667,10 @@ function currentStep(): Lightable | undefined {
       return greedyTrace.steps[index];
     case 'forest':
       return huffTrace.steps[index];
+    case 'sets':
+      return ufSteps[index];
+    case 'calls':
+      return recTrace.steps[index];
     case 'basics':
       return growthTrace.steps[index];
     case 'string':
@@ -1457,6 +1690,8 @@ function captionText(): string {
     backtrack: () => queensTrace.steps[index]?.say,
     greedy: () => greedyTrace.steps[index]?.say,
     forest: () => huffTrace.steps[index]?.say,
+    sets: () => ufSteps[index]?.say,
+    calls: () => recTrace.steps[index]?.say,
     basics: () => growthTrace.steps[index]?.say,
     string: () => kmpTrace.steps[index]?.say,
     network: () => netTrace.steps[index]?.say,
@@ -1494,6 +1729,10 @@ function build(): void {
     demoSteps = runDemo(algo as DemoKind, values, target);
   } else if (kind() === 'basics') {
     growthTrace = growth();
+  } else if (kind() === 'sets') {
+    ufSteps = ufDemo(seed);
+  } else if (kind() === 'calls') {
+    recTrace = fibCalls(recN, recMemo);
   } else if (kind() === 'forest') {
     huffTrace = huffman(huffText);
   } else if (kind() === 'greedy') {
@@ -1504,15 +1743,21 @@ function build(): void {
     kmpTrace = kmp(kmpText, kmpPattern);
   } else if (kind() === 'network') {
     const which = NETWORK_ALGOS[algo as NetworkId] ?? NETWORK_ALGOS.kruskal;
-    netTrace = which.run(makeNet(seed, which.directed, 'signed' in which && which.signed));
+    netTrace = which.run(makeNet(seed, which.directed, 'signed' in which && which.signed, 'cyclic' in which && which.cyclic));
   } else if (kind() === 'dp') {
     if (algo === 'knapsack') {
       const { items, capacity } = randomItems(seed);
       dpTrace = knapsack(items, capacity);
+    } else if (algo === 'lis') {
+      dpTrace = longestIncreasing(randomSequence(seed));
+    } else if (algo === 'coins') {
+      const { coins, amount } = randomCoins(seed);
+      dpTrace = coinChange(coins, amount);
     } else if (algo === 'fib') {
       dpTrace = fibonacci(8 + (seed % 8));
     } else if (algo === 'floyd') {
       const net = makeNet(seed, true, true);
+      floydNet = net;
       dpTrace = floydWarshall(net.pos.length, net.edges, name);
     } else {
       dpTrace = (algo === 'edit' ? editDistance : lcs)(wordA, wordB);
@@ -1544,6 +1789,7 @@ function renderLesson(): void {
   showListing(algo);
   renderPrereq();
   renderChallenge();
+  renderCompare();
   const next = nextTopic(algo, path || undefined);
   const btn = $<HTMLButtonElement>('next');
   btn.disabled = next === undefined;
@@ -1611,6 +1857,107 @@ async function runInSandbox(code: string, fn: string, cases: unknown[][]): Promi
 }
 
 const json = (v: unknown): string => JSON.stringify(v) ?? 'undefined';
+
+/**
+ * Floyd-Warshall: the graph beside its table (above it on narrow stages). The pair being improved is lit, and the
+ * node the path now goes through is marked as the candidate.
+ */
+function drawFloyd(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: DpStep,
+  net: Net,
+  c: ReturnType<typeof colors>,
+): void {
+  const nodes: NetStep['nodes'][number][] = net.pos.map(() => 'idle');
+  const via = step.say.key === 'tr_dp_fw_via' ? String(step.say.vars?.['k'] ?? '') : '';
+  const k = step.reads[0]?.[1] ?? (via ? via.charCodeAt(0) - 65 : -1);
+  if (k >= 0) nodes[k] = 'ready';
+  if (step.cell) {
+    nodes[step.cell[0]] = 'active';
+    nodes[step.cell[1]] = 'active';
+  }
+  const view: NetStep = {
+    nodes,
+    edges: net.edges.map(() => 'idle'),
+    labels: net.pos.map(() => null),
+    order: [],
+    total: 0,
+    round: 0,
+    action: 'start',
+    message: step.message,
+    say: step.say,
+  };
+  const wide = w >= 620;
+  const gw = wide ? w * 0.42 : w;
+  const gh = wide ? h : h * 0.4;
+  drawNetwork(ctx, gw, gh, view, net, c);
+  ctx.save();
+  ctx.translate(wide ? gw : 0, wide ? 0 : gh);
+  drawTable(ctx, wide ? w - gw : w, wide ? h : h - gh, step, dpTrace, c);
+  ctx.restore();
+}
+
+/** The compare card: every sort ranked on the current values, and a rival to race. Sorts only. */
+function renderCompare(): void {
+  const card = $('compare');
+  card.hidden = kind() !== 'sort';
+  if (card.hidden) {
+    rivalTrace = null;
+    return;
+  }
+  const rows = compareSorts(values, SORT_ALGOS);
+  const most = Math.max(1, ...rows.map((r) => r.steps));
+  const body = $('cmp-rows');
+  body.replaceChildren(
+    ...rows.map((r) => {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = r.id === algo ? t('cmpThis', { name: t('alg_' + r.id) }) : t('alg_' + r.id);
+      const bar = document.createElement('span');
+      bar.className = 'cmp-bar';
+      bar.style.width = `${Math.max(2, (100 * r.steps) / most)}%`;
+      th.append(bar);
+      if (r.id === algo) tr.setAttribute('aria-current', 'true');
+      const cells = [r.steps, r.comparisons, r.moves].map((v) => {
+        const td = document.createElement('td');
+        td.className = 'num';
+        td.textContent = String(v);
+        return td;
+      });
+      tr.append(th, ...cells);
+      return tr;
+    }),
+  );
+  // The rival: kept when it is still another sort, else the closest competitor in the ranking.
+  const others = rows.filter((r) => r.id !== algo);
+  if (!others.some((r) => r.id === rivalId)) {
+    const mine = rows.findIndex((r) => r.id === algo);
+    rivalId = (rows[mine + 1] ?? rows[mine - 1])?.id ?? others[0]?.id ?? '';
+  }
+  const select = $<HTMLSelectElement>('rival');
+  select.replaceChildren(
+    ...Object.keys(SORT_ALGOS)
+      .filter((id) => id !== algo)
+      .map((id) => new Option(t('alg_' + id), id, false, id === rivalId)),
+  );
+  rivalTrace = SORT_ALGOS[rivalId]?.(values) ?? null;
+  drawRival();
+}
+
+/** Draws the rival at the same step number as the main view, or at its end if it has finished. */
+function drawRival(): void {
+  if (!rivalTrace || kind() !== 'sort') return;
+  const last = rivalTrace.steps.length - 1;
+  const i = Math.min(index, last);
+  const step = rivalTrace.steps[i];
+  const [ctx, w, h] = fit($<HTMLCanvasElement>('rival-stage'));
+  if (ctx && step) drawBars(ctx, w, h, step, colors());
+  const vars = { name: t('alg_' + rivalId), i, n: last, c: step?.comparisons ?? 0, m: movesAt(rivalTrace.steps, i) };
+  $('rival-status').textContent = i === last ? t('cmpDone', vars) : t('cmpStatus', vars);
+}
 
 function renderChallenge(): void {
   const c = challenge(algo);
@@ -1897,14 +2244,18 @@ function syncControls(): void {
     kind() === 'network' ||
     kind() === 'greedy' ||
     kind() === 'forest' ||
+    kind() === 'sets' ||
     kind() === 'basics';
   const board = kind() === 'backtrack';
+  const rec = kind() === 'calls';
   $input('size').disabled = noSize;
   $('size-field').hidden = noSize;
-  // The same slider sets the array size, or the board size for N-Queens.
-  $input('size').min = String(board ? MIN_QUEENS : 5);
-  $input('size').max = String(board ? MAX_QUEENS : 40);
-  $('size-label').textContent = t(board ? 'boardSize' : 'size');
+  // The same slider sets the array size, the board size for N-Queens, or n for the recursion.
+  $input('size').min = String(board ? MIN_QUEENS : rec ? 2 : 5);
+  $input('size').max = String(board ? MAX_QUEENS : rec ? 7 : 40);
+  $('size-label').textContent = t(board ? 'boardSize' : rec ? 'recN' : 'size');
+  $('memo-field').hidden = !rec;
+  $input('memo').checked = recMemo;
   // The two text fields hold two words for the string tables, or a text and a pattern for KMP.
   const text = algo === 'kmp';
   const huff = algo === 'huffman';
@@ -1927,13 +2278,14 @@ function syncControls(): void {
     $(`${field}-label`).textContent = t(name);
   }
   // The loop counts never change, so there is no new data to draw for them.
-  $('new').hidden = kind() === 'basics';
+  $('new').hidden = kind() === 'basics' || rec;
   const usesTarget = kind() === 'search' || kind() === 'structure';
   $input('target').disabled = !usesTarget;
   $('target-field').hidden = !usesTarget;
   $input('target').value = String(target);
-  $input('size').value = String(board ? queensN : size);
-  $('size-out').textContent = kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : board ? `${queensN} × ${queensN}` : String(size);
+  $input('size').value = String(board ? queensN : rec ? recN : size);
+  $('size-out').textContent =
+    kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : board ? `${queensN} × ${queensN}` : String(rec ? recN : size);
 }
 
 function newData(): void {
@@ -2103,10 +2455,20 @@ function boot(): void {
       build();
       return;
     }
+    if (kind() === 'calls') {
+      recN = Number((ev.target as HTMLInputElement).value);
+      syncControls();
+      build();
+      return;
+    }
     size = Number((ev.target as HTMLInputElement).value);
     values = randomArray(size, seed);
     target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? 1;
     syncControls();
+    build();
+  });
+  $input('memo').addEventListener('change', (ev) => {
+    recMemo = (ev.target as HTMLInputElement).checked;
     build();
   });
   $input('target').addEventListener('change', (ev) => {
@@ -2148,6 +2510,11 @@ function boot(): void {
   $('new').addEventListener('click', newData);
   $('quiz-start').addEventListener('click', askQuestion);
   $('ch-run').addEventListener('click', () => void runChallenge());
+  $<HTMLSelectElement>('rival').addEventListener('change', (ev) => {
+    rivalId = (ev.target as HTMLSelectElement).value;
+    rivalTrace = SORT_ALGOS[rivalId]?.(values) ?? null;
+    drawRival();
+  });
   $('ch-show').addEventListener('click', () => {
     showSolution = !showSolution;
     renderSolution();

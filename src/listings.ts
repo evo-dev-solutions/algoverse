@@ -456,6 +456,58 @@ class CircularQueue {
   }
 }`,
   },
+  deque: {
+    fn: 'Deque',
+    args: [3],
+    calls: {
+      name: 'deque',
+      steps: [['pushBack', 4], ['pushFront', 7], ['pushBack', 9], ['pushFront', 1], ['popBack'], ['popFront'], ['popFront']],
+    },
+    expected: [true, true, true, false, 9, 7, 4],
+    source: `/** A queue open at both ends, in a fixed ring of slots. */
+class Deque {
+  private slots: (number | null)[];
+  private front = 0; // the slot of the first value (FRONT)
+  private count = 0;
+
+  constructor(private capacity: number) {
+    this.slots = new Array<number | null>(capacity).fill(null);
+  }
+
+  pushFront(v: number): boolean {
+    if (this.count === this.capacity) return false; // no free slot @tr_dq_full
+    this.front = (this.front - 1 + this.capacity) % this.capacity; // FRONT steps back, wrapping round
+    this.slots[this.front] = v; // @tr_dq_push_front
+    this.count++;
+    return true;
+  }
+
+  pushBack(v: number): boolean {
+    if (this.count === this.capacity) return false; // no free slot @tr_dq_full
+    this.slots[(this.front + this.count) % this.capacity] = v; // the slot after BACK @tr_dq_push_back
+    this.count++;
+    return true;
+  }
+
+  popFront(): number | undefined {
+    if (this.count === 0) return undefined; // nothing to take @tr_dq_empty
+    const v = this.slots[this.front]!; // @tr_dq_pop_front
+    this.slots[this.front] = null;
+    this.front = (this.front + 1) % this.capacity; // FRONT moves forward
+    this.count--;
+    return v;
+  }
+
+  popBack(): number | undefined {
+    if (this.count === 0) return undefined; // nothing to take @tr_dq_empty
+    const back = (this.front + this.count - 1) % this.capacity; // BACK: the last value
+    const v = this.slots[back]!; // @tr_dq_pop_back
+    this.slots[back] = null;
+    this.count--;
+    return v;
+  }
+}`,
+  },
   list: {
     fn: 'LinkedList',
     args: [],
@@ -906,6 +958,70 @@ class AvlTree {
   }
 }`,
   },
+  recursion: {
+    fn: 'fib',
+    args: [6, null],
+    expected: 8,
+    source: `/** fib(n) by recursion; pass a Map as memo to remember each result once it is computed. */
+function fib(n: number, memo: Map<number, number> | null): number { // a new call goes on the stack @tr_rc_call
+  if (memo !== null && memo.has(n)) return memo.get(n)!; // already computed: reuse it @tr_rc_memo
+  if (n < 2) return n; // base case: fib(0) = 0, fib(1) = 1 @tr_rc_base
+  const v = fib(n - 1, memo) + fib(n - 2, memo); // two smaller calls; this one waits until both return
+  if (memo !== null) memo.set(n, v); // @tr_rc_return_memo
+  return v; // @tr_rc_return @tr_rc_done
+}`,
+  },
+  uf: {
+    fn: 'UnionFind',
+    args: [4],
+    calls: {
+      name: 'sets',
+      steps: [
+        ['union', 0, 1],
+        ['union', 2, 3],
+        ['connected', 1, 2],
+        ['union', 1, 3],
+        ['connected', 0, 3],
+        ['find', 3],
+      ],
+    },
+    expected: [true, true, false, true, true, 0],
+    source: `/** Disjoint sets of the nodes 0..n-1, each a tree of parent links named by its root. */
+class UnionFind {
+  private parent: number[];
+  private size: number[];
+
+  constructor(n: number) {
+    this.parent = Array.from({ length: n }, (_, i) => i); // each node alone, its own root
+    this.size = new Array<number>(n).fill(1);
+  }
+
+  find(x: number): number {
+    let r = x;
+    while (this.parent[r] !== r) r = this.parent[r]; // climb to the root @tr_uf_find @tr_uf_root
+    while (this.parent[x] !== r) {
+      const next = this.parent[x];
+      this.parent[x] = r; // path compression: point straight at the root @tr_uf_compress
+      x = next;
+    }
+    return r;
+  }
+
+  union(a: number, b: number): boolean {
+    let ra = this.find(a);
+    let rb = this.find(b);
+    if (ra === rb) return false; // already one set @tr_uf_same
+    if (this.size[ra] < this.size[rb]) [ra, rb] = [rb, ra];
+    this.parent[rb] = ra; // the smaller tree hangs under the larger @tr_uf_union
+    this.size[ra] += this.size[rb];
+    return true;
+  }
+
+  connected(a: number, b: number): boolean {
+    return this.find(a) === this.find(b); // @tr_uf_yes @tr_uf_no
+  }
+}`,
+  },
   trie: {
     fn: 'Trie',
     args: [],
@@ -975,6 +1091,52 @@ function fib(n: number): number {
     t[i] = t[i - 1] + t[i - 2]; // @tr_dp_fib_fill
   }
   return t[n]; // @tr_dp_fib_done
+}`,
+  },
+  coins: {
+    fn: 'coinChange',
+    args: [[1, 3, 4], 6],
+    expected: [3, 3],
+    source: `/** The fewest coins (from the smallest-first list coins) that make amount, or [] if none can. */
+function coinChange(coins: number[], amount: number): number[] {
+  const best = new Array<number>(amount + 1).fill(Infinity); // best[a]: fewest coins for a
+  const last = new Array<number>(amount + 1).fill(0); // the coin that got best[a]
+  best[0] = 0; // @tr_dp_cc_base
+  for (let a = 1; a <= amount; a++) {
+    for (const c of coins) {
+      if (c <= a && best[a - c] + 1 < best[a]) {
+        best[a] = best[a - c] + 1; // a coin c after the best for a - c @tr_dp_cc_fill @tr_dp_cc_none
+        last[a] = c;
+      }
+    }
+  }
+  if (best[amount] === Infinity) return []; // @tr_dp_cc_impossible
+  const used: number[] = [];
+  for (let a = amount; a > 0; a -= last[a]) used.push(last[a]); // @tr_dp_cc_take
+  return used; // @tr_dp_cc_done
+}`,
+  },
+  lis: {
+    fn: 'longestIncreasing',
+    args: [[3, 10, 2, 1, 20, 4, 6, 25]],
+    expected: [3, 10, 20, 25],
+    source: `/** A longest strictly increasing subsequence of a (values kept in order, gaps allowed). */
+function longestIncreasing(a: number[]): number[] {
+  const len = new Array<number>(a.length).fill(1); // len[i]: the longest run ending with a[i]
+  const prev = new Array<number>(a.length).fill(-1); // the index that run extends
+  for (let i = 0; i < a.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (a[j] < a[i] && len[j] + 1 > len[i]) {
+        len[i] = len[j] + 1; // a[i] extends the run ending with a[j] @tr_dp_lis_fill @tr_dp_lis_alone
+        prev[i] = j;
+      }
+    }
+  }
+  let end = 0;
+  for (let i = 1; i < a.length; i++) if (len[i] > len[end]) end = i;
+  const out: number[] = [];
+  for (let i = end; i >= 0; i = prev[i]) out.unshift(a[i]); // @tr_dp_lis_take
+  return out; // @tr_dp_lis_done
 }`,
   },
   lcs: {
@@ -1291,6 +1453,53 @@ function dijkstra(rows: string[]): number[] {
   return []; // @none
 }`,
   },
+  astar: {
+    fn: 'astar',
+    args: [['121', '191', '511']],
+    expected: [0, 1, 2, 5, 8],
+    source: `/** Each digit is the cost of entering that cell and '#' is a wall. A cheapest path from the first cell to the
+ * last, or [] when there is none, found by A*. */
+function astar(rows: string[]): number[] {
+  const w = rows[0].length;
+  const n = w * rows.length;
+  const goal = n - 1;
+  const open = (c: number): boolean => rows[Math.floor(c / w)][c % w] !== '#';
+  // The open neighbours of a cell: left, right, up, down.
+  const next = (c: number): number[] =>
+    [c % w > 0 ? c - 1 : -1, c % w < w - 1 ? c + 1 : -1, c - w, c + w].filter((u) => u >= 0 && u < n && open(u));
+  const cost = (c: number): number => Number(rows[Math.floor(c / w)][c % w]);
+  // The estimate of what is left: steps to the goal ignoring walls. Every cell costs at least 1, so it never
+  // overestimates, and the first path to reach the goal is still a cheapest one.
+  const guess = (c: number): number => Math.abs((c % w) - (goal % w)) + Math.abs(Math.floor(c / w) - Math.floor(goal / w));
+  const parent = new Array<number>(n).fill(-1);
+  const dist = new Array<number>(n).fill(Infinity); // the cheapest known cost to reach each cell
+  const done = new Array<boolean>(n).fill(false);
+  const frontier = [0];
+  dist[0] = 0; // the start is free
+  while (frontier.length > 0) {
+    // Take the frontier cell with the smallest cost so far plus estimate; on a tie, the one that joined first.
+    const f = (c: number): number => dist[c] + guess(c);
+    let best = 0;
+    for (let i = 1; i < frontier.length; i++) if (f(frontier[i]) < f(frontier[best])) best = i;
+    const v = frontier.splice(best, 1)[0]; // the cheapest path to it is known @visit
+    done[v] = true;
+    if (v === goal) {
+      const path = [goal]; // walk back along the parents @found
+      while (path[0] !== 0) path.unshift(parent[path[0]]);
+      return path;
+    }
+    for (const u of next(v)) {
+      if (done[u]) continue;
+      const through = dist[v] + cost(u);
+      if (through >= dist[u]) continue; // no cheaper this way
+      dist[u] = through;
+      parent[u] = v;
+      if (!frontier.includes(u)) frontier.push(u);
+    }
+  }
+  return []; // @none
+}`,
+  },
   topo: {
     fn: 'topoSort',
     args: [4, sampleEdges.map(({ u, v }) => ({ u, v }))],
@@ -1312,6 +1521,44 @@ function topoSort(n: number, edges: { u: number; v: number }[]): number[] {
     }
   }
   return order; // @tr_topo_done
+}`,
+  },
+  cycle: {
+    fn: 'findCycle',
+    args: [
+      4,
+      [
+        { u: 0, v: 1 },
+        { u: 1, v: 2 },
+        { u: 2, v: 3 },
+        { u: 3, v: 1 },
+      ],
+    ],
+    expected: [1, 2, 3],
+    source: `/** A loop of arrows among nodes 0..n-1, as the nodes along it, or [] when there is none. */
+function findCycle(n: number, edges: { u: number; v: number }[]): number[] {
+  const state = new Array<number>(n).fill(0); // 0 new, 1 on the current path, 2 finished
+  const path: number[] = [];
+  const visit = (u: number): number[] | null => {
+    state[u] = 1;
+    path.push(u); // @tr_cy_enter
+    for (const e of edges) {
+      if (e.u !== u) continue;
+      if (state[e.v] === 2) continue; // finished: no loop through it @tr_cy_finished
+      if (state[e.v] === 1) return path.slice(path.indexOf(e.v)); // back into the path @tr_cy_found
+      const found = visit(e.v); // a new node: go deeper @tr_cy_tree
+      if (found) return found;
+    }
+    state[u] = 2;
+    path.pop(); // @tr_cy_leave
+    return null;
+  };
+  for (let s = 0; s < n; s++) {
+    if (state[s] !== 0) continue;
+    const found = visit(s);
+    if (found) return found;
+  }
+  return []; // @tr_cy_none
 }`,
   },
   kruskal: {

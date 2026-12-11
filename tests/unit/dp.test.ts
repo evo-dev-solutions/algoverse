@@ -1,13 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  COIN_SETS,
   WORD_PAIRS,
   cleanWord,
+  coinChange,
   editDistance,
   fibonacci,
   floydWarshall,
+  greedyCoins,
   knapsack,
   lcs,
+  longestIncreasing,
   randomItems,
   type DpTrace,
   type Item,
@@ -240,5 +244,66 @@ test('floydWarshall agrees with Bellman-Ford run from every node', () => {
     assert.equal(trace.cells, n * n);
     // Each improving step lowers its cell and reads the two halves through k.
     for (const st of trace.steps.filter((x) => x.action === 'fill')) assert.equal(st.reads.length, 2);
+  }
+});
+
+/** Fewest coins by trying every count of every coin, for small amounts. */
+function bruteCoins(coins: readonly number[], amount: number): number {
+  if (amount === 0) return 0;
+  let best = Infinity;
+  for (const c of coins) if (c <= amount) best = Math.min(best, 1 + bruteCoins(coins, amount - c));
+  return best;
+}
+
+test('coinChange finds the fewest coins, and the coins it lists add up to the amount', () => {
+  let beaten = 0;
+  for (const coins of COIN_SETS) {
+    for (let amount = 1; amount <= 16; amount++) {
+      const trace = coinChange(coins, amount);
+      assert.equal(trace.answer, bruteCoins(coins, amount), `${coins.join(',')} / ${amount}`);
+      const picks = trace.steps.at(-1)?.picks ?? [];
+      if (trace.answer === Infinity) {
+        assert.equal(picks.length, 0);
+        continue;
+      }
+      assert.equal(picks.length, trace.answer);
+      const cols = picks.map(([, a]) => a);
+      const used = cols.map((a, i) => a - (cols[i + 1] ?? 0));
+      assert.equal(
+        used.reduce((s, c) => s + c, 0),
+        amount,
+      );
+      assert.ok(used.every((c) => coins.includes(c)));
+      const greedy = greedyCoins(coins, amount);
+      if (greedy === null || greedy > trace.answer) beaten++;
+    }
+  }
+  assert.ok(beaten > 10, `largest-first loses often enough to teach something (${beaten})`);
+  assert.equal(greedyCoins([1, 3, 4], 6), 3);
+  assert.equal(coinChange([1, 3, 4], 6).answer, 2);
+});
+
+/** The longest strictly increasing subsequence length, by trying every subset of positions. */
+function bruteIncreasing(a: readonly number[]): number {
+  let best = 0;
+  for (let mask = 0; mask < 1 << a.length; mask++) {
+    const kept = a.filter((_, i) => mask & (1 << i));
+    if (kept.every((x, i) => i === 0 || x > (kept[i - 1] ?? 0))) best = Math.max(best, kept.length);
+  }
+  return best;
+}
+
+test('longestIncreasing finds a longest strictly increasing subsequence', () => {
+  const rnd = mulberry32(77);
+  for (let k = 0; k < 120; k++) {
+    const a = Array.from({ length: 1 + Math.floor(rnd() * 11) }, () => 1 + Math.floor(rnd() * 12));
+    const trace = longestIncreasing(a);
+    assert.equal(trace.answer, bruteIncreasing(a), a.join(','));
+    const idx = (trace.steps.at(-1)?.picks ?? []).map(([, i]) => i).reverse();
+    assert.equal(idx.length, trace.answer);
+    idx.forEach((i, n) => {
+      if (n > 0) assert.ok(i > (idx[n - 1] ?? -1) && (a[i] ?? 0) > (a[idx[n - 1] ?? 0] ?? 0), a.join(','));
+    });
+    assert.equal(trace.cells, a.length);
   }
 });

@@ -18,6 +18,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     g_struct: 'Data structures',
     alg_stack: 'Stack',
     alg_queue: 'Circular queue',
+    alg_deque: 'Deque (double-ended queue)',
     alg_list: 'Linked list',
     alg_hash: 'Hash table',
     alg_pq: 'Priority queue (min-heap)',
@@ -28,6 +29,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'Last in, first out. Push puts a value on top, pop takes the top value off. TOP always points at the newest value, and an empty stack has nothing to pop.',
     d_queue:
       'First in, first out in a fixed ring of slots. When the last slot is used, REAR wraps back to the start, and the slots freed by dequeue are reused.',
+    d_deque:
+      'A queue open at both ends, in a ring of slots. Adding in front moves FRONT back one slot, wrapping round to the end of the ring; adding at the back fills the slot after BACK. Either end can also give its value up, so it works as a stack and as a queue at once.',
     d_list:
       'A chain of nodes, each pointing to the next. Inserting at the head is one step; finding or deleting walks from HEAD node by node.',
     d_hash:
@@ -59,6 +62,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     m_compare: 'Comparisons or looks',
     m_swap: 'Swaps',
     m_visits: 'Cells visited',
+    m_dijkstra_visits: 'Dijkstra visits',
     m_cost: 'Path cost',
     m_length: 'Path length',
     none: '—',
@@ -87,6 +91,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     alg_bfs: 'Breadth-first search',
     alg_dfs: 'Depth-first search',
     alg_dijkstra: 'Dijkstra',
+    alg_astar: 'A* search',
     d_bubble:
       'Swap neighbours that are out of order. Each pass carries the largest unsorted value to the end. Simple, and slow on large arrays.',
     d_insertion:
@@ -121,6 +126,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     d_dfs: 'Follow one path as far as it goes, then backtrack. It finds a path quickly, but not necessarily a short one.',
     d_dijkstra:
       'Always expand the cheapest known cell next. It finds the path with the lowest total cost when entering a cell has a cost.',
+    d_astar:
+      'Dijkstra with a sense of direction: expand the cell whose cost so far plus an estimate of the cost left is smallest. The estimate here counts the steps to the goal ignoring walls; it never overestimates, so the path is still the cheapest, and the search wanders less.',
     explain_start: 'The data is ready. Press play or step forward.',
     explain_compare: 'Two positions are compared. The highlighted bars are the ones being looked at.',
     explain_swap: 'Two values swap places because they are out of order.',
@@ -152,6 +159,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     g_struct: 'Structures de données',
     alg_stack: 'Pile',
     alg_queue: 'File circulaire',
+    alg_deque: 'File à double entrée (deque)',
     alg_list: 'Liste chaînée',
     alg_hash: 'Table de hachage',
     alg_pq: 'File de priorité (tas min)',
@@ -162,6 +170,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'Dernier entré, premier sorti. Push pose une valeur au sommet, pop retire la valeur du sommet. TOP pointe toujours la valeur la plus récente ; une pile vide n’a rien à retirer.',
     d_queue:
       'Premier entré, premier sorti, dans un anneau de cases fixe. Quand la dernière case est utilisée, REAR revient au début, et les cases libérées par dequeue sont réutilisées.',
+    d_deque:
+      'Une file ouverte aux deux bouts, dans un anneau de cases. Ajouter devant fait reculer FRONT d’une case, en revenant à la fin de l’anneau ; ajouter derrière remplit la case après BACK. Chaque bout peut aussi rendre sa valeur : c’est à la fois une pile et une file.',
     d_list:
       'Une chaîne de nœuds, chacun pointant vers le suivant. Insérer en tête prend une étape ; chercher ou supprimer parcourt les nœuds un par un depuis HEAD.',
     d_hash:
@@ -193,6 +203,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     m_compare: 'Comparaisons ou lectures',
     m_swap: 'Échanges',
     m_visits: 'Cases visitées',
+    m_dijkstra_visits: 'Visites de Dijkstra',
     m_cost: 'Coût du chemin',
     m_length: 'Longueur du chemin',
     none: '—',
@@ -221,6 +232,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     alg_bfs: 'Parcours en largeur',
     alg_dfs: 'Parcours en profondeur',
     alg_dijkstra: 'Dijkstra',
+    alg_astar: 'Recherche A*',
     d_bubble:
       'Échange les voisins mal rangés. Chaque passage envoie la plus grande valeur non triée à la fin. Simple, mais lent sur de grands tableaux.',
     d_insertion:
@@ -255,6 +267,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     d_dfs: 'Suit un chemin aussi loin que possible, puis revient en arrière. Il trouve vite un chemin, pas forcément un court.',
     d_dijkstra:
       'Développe toujours la case la moins coûteuse connue. Il trouve le chemin de coût total minimal quand entrer dans une case a un coût.',
+    d_astar:
+      'Dijkstra avec le sens de l’orientation : on développe la case dont le coût déjà payé plus une estimation du coût restant est le plus petit. L’estimation compte ici les pas jusqu’au but sans les murs ; elle ne surestime jamais, donc le chemin reste le moins cher, et la recherche s’égare moins.',
     explain_start: 'Les données sont prêtes. Lance la lecture ou avance pas à pas.',
     explain_compare: 'Deux positions sont comparées. Les barres en surbrillance sont celles qui sont regardées.',
     explain_swap: 'Deux valeurs échangent leur place car elles sont mal rangées.',

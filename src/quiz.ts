@@ -82,6 +82,7 @@ export interface KeyedQuestion {
 export const KEYED_QUIZZES: Readonly<Record<string, KeyedSpec>> = {
   kruskal: { keys: ['tr_kr_keep', 'tr_kr_skip'], vars: 'next' },
   bellman: { keys: ['tr_bf_relax', 'tr_bf_same', 'tr_bf_unreached'], vars: 'next' },
+  cycle: { keys: ['tr_cy_tree', 'tr_cy_finished', 'tr_cy_found'], vars: 'next' },
   avl: { keys: ['tr_avl_rotr', 'tr_avl_rotl'], on: 'tr_avl_check', other: 'none', vars: 'here' },
   lcs: { keys: ['tr_dp_lcs_match', 'tr_dp_lcs_skip'], vars: 'next' },
   edit: { keys: ['tr_dp_ed_same', 'tr_dp_ed_diff'], vars: 'next' },

@@ -135,6 +135,12 @@
               <li data-kinds="basics"><i class="sw sw-active"></i><span data-i18n="legend_cx_lin"></span></li>
               <li data-kinds="basics"><i class="sw sw-bad"></i><span data-i18n="legend_cx_quad"></span></li>
               <li data-kinds="basics"><i class="sw sw-settled"></i><span data-i18n="legend_cx_log"></span></li>
+              <li data-kinds="calls"><i class="sw sw-active"></i><span data-i18n="legend_rc_now"></span></li>
+              <li data-kinds="calls"><i class="sw sw-line"></i><span data-i18n="legend_rc_stack"></span></li>
+              <li data-kinds="calls"><i class="sw sw-settled"></i><span data-i18n="legend_rc_done"></span></li>
+              <li data-kinds="sets"><i class="sw sw-active"></i><span data-i18n="legend_n_active"></span></li>
+              <li data-kinds="sets"><i class="sw sw-frontier"></i><span data-i18n="legend_uf_path"></span></li>
+              <li data-kinds="sets"><i class="sw sw-settled"></i><span data-i18n="legend_uf_root"></span></li>
               <li data-kinds="forest"><i class="sw sw-active"></i><span data-i18n="legend_hf_pick"></span></li>
               <li data-kinds="forest"><i class="sw sw-settled"></i><span data-i18n="legend_hf_made"></span></li>
               <li data-kinds="greedy"><i class="sw sw-active"></i><span data-i18n="legend_n_active"></span></li>
@@ -163,6 +169,31 @@
           <pre id="code" class="code" tabindex="0" aria-labelledby="s-code"><code id="code-lines"></code></pre>
           <h3 class="code-sub" data-i18n="codeExample"></h3>
           <pre class="code code-example"><code id="code-example"></code></pre>
+        </section>
+
+        <section id="compare" class="card compare" aria-labelledby="s-compare" hidden>
+          <h2 id="s-compare" data-i18n="cmpTitle"></h2>
+          <p class="note" data-i18n="cmpNote"></p>
+          <div class="cmp-race">
+            <label class="field">
+              <span data-i18n="cmpRival"></span>
+              <select id="rival"></select>
+            </label>
+            <div class="canvas-wrap"><canvas id="rival-stage" role="img" aria-labelledby="rival-status"></canvas></div>
+            <p id="rival-status" class="cmp-status"></p>
+          </div>
+          <table class="cmp-table">
+            <caption class="sr-only" data-i18n="cmpCaption"></caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="cmpSort"></th>
+                <th scope="col" class="num" data-i18n="cmpSteps"></th>
+                <th scope="col" class="num" data-i18n="cmpCompares"></th>
+                <th scope="col" class="num" data-i18n="cmpMoves"></th>
+              </tr>
+            </thead>
+            <tbody id="cmp-rows"></tbody>
+          </table>
         </section>
 
         <section id="quiz" class="card quiz" aria-labelledby="s-quiz">
@@ -203,6 +234,10 @@
             <label class="field" id="size-field">
               <span><span id="size-label" data-i18n="size"></span> <output id="size-out"></output></span>
               <input id="size" type="range" min="5" max="40" step="1" value="12" />
+            </label>
+            <label class="field check-field" id="memo-field" hidden>
+              <input id="memo" type="checkbox" />
+              <span data-i18n="memoLabel"></span>
             </label>
             <label class="field" id="target-field">
               <span data-i18n="target"></span>
