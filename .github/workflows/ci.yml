@@ -19,6 +19,9 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run format:check
+      - name: Show what Prettier would change
+        if: failure()
+        run: npx prettier --list-different . | while read -r f; do echo "== $f"; npx prettier "$f" | diff "$f" - || true; done
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
