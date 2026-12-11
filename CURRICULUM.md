@@ -50,11 +50,12 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## D. Recherches
 
-| Recherche                                    | Niveau        | Statut                                             |
-| -------------------------------------------- | ------------- | -------------------------------------------------- |
-| Linéaire, binaire                            | Fondamental   | Visualized (héritage 1.0.0)                        |
-| Saut, interpolation, exponentielle, ternaire | Intermédiaire | Visualized (lot 3, in the search menu, e2e tested) |
-| Recherche par hachage, recherche dans un ABR | Intermédiaire | Not started                                        |
+| Recherche                                    | Niveau        | Statut                                                            |
+| -------------------------------------------- | ------------- | ----------------------------------------------------------------- |
+| Linéaire, binaire                            | Fondamental   | Visualized (héritage 1.0.0)                                       |
+| Saut, interpolation, exponentielle, ternaire | Intermédiaire | Visualized (lot 3, in the search menu, e2e tested)                |
+| Deux pointeurs (somme d’une paire)           | Intermédiaire | Visualized, Tested (contre toutes les paires, légendes chiffrées) |
+| Recherche par hachage, recherche dans un ABR | Intermédiaire | Not started                                                       |
 
 ## E. Graphes
 

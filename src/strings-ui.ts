@@ -182,6 +182,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
 
     note_interp:
       'The average case assumes evenly spread values. Skewed data makes the guesses land far away, and the search can become linear.',
+    note_pair:
+      'The same idea runs many array problems: three values that sum to zero, the closest pair, removing duplicates in place. Unsorted values must be sorted first, O(n log n), or a hash set used instead.',
     note_ternary: 'Each step makes two looks, so it uses more comparisons than binary search for the same O(log n).',
     note_quick: 'This version takes the last value as the pivot, so input that is already sorted hits the worst case.',
     note_counting: 'k is the size of the value range: largest minus smallest, plus one.',
@@ -213,6 +215,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_exponential: 'The array is small: plain binary search is simpler.',
     use_interpolation: 'A large sorted array has evenly spread values, such as identifiers handed out in order.',
     avoid_interpolation: 'The values are clustered or skewed: the guesses miss and the search can become linear.',
+    use_pair: 'The values are sorted and you look for a pair, or a window, that meets a condition on its two ends.',
+    avoid_pair: 'The values are not sorted and sorting them would cost more than one pass with a hash set.',
     use_ternary: 'You look for the peak of something that rises then falls, such as the best price on a curve.',
     avoid_ternary: 'You search a sorted array: binary search does fewer comparisons.',
     use_bubble:
@@ -445,6 +449,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
 
     note_interp:
       'Le cas moyen suppose des valeurs réparties régulièrement. Avec des données déséquilibrées, les estimations tombent loin et la recherche peut devenir linéaire.',
+    note_pair:
+      'La même idée résout bien des problèmes de tableaux : trois valeurs de somme nulle, la paire la plus proche, retirer les doublons sur place. Des valeurs non triées doivent d’abord être triées, en O(n log n), ou rangées dans un ensemble haché.',
     note_ternary: 'Chaque étape fait deux regards : pour le même O(log n), elle compare plus que la recherche dichotomique.',
     note_quick: 'Cette version prend la dernière valeur comme pivot : une entrée déjà triée donne le pire cas.',
     note_counting: 'k est la taille de l’intervalle des valeurs : la plus grande moins la plus petite, plus un.',
@@ -479,6 +485,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     use_interpolation: 'Un grand tableau trié a des valeurs bien réparties, comme des identifiants attribués dans l’ordre.',
     avoid_interpolation:
       'Les valeurs sont regroupées ou déséquilibrées : les estimations ratent et la recherche peut devenir linéaire.',
+    use_pair: 'Les valeurs sont triées et tu cherches une paire, ou une fenêtre, qui respecte une condition sur ses deux bouts.',
+    avoid_pair: 'Les valeurs ne sont pas triées, et les trier coûterait plus qu’un passage avec un ensemble haché.',
     use_ternary: 'Tu cherches le sommet de quelque chose qui monte puis descend, comme le meilleur prix sur une courbe.',
     avoid_ternary: 'Tu cherches dans un tableau trié : la recherche dichotomique compare moins.',
     use_bubble:

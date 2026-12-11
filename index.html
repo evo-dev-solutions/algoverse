@@ -116,7 +116,7 @@
               <li data-kinds="structure"><i class="sw sw-active"></i><span data-i18n="legend_changed"></span></li>
               <li data-kinds="trie"><i class="sw sw-ring"></i><span data-i18n="legend_trie_word"></span></li>
               <li data-kinds="sort"><i class="sw sw-settled"></i><span data-i18n="legend_settled"></span></li>
-              <li data-kinds="search"><i class="sw sw-target"></i><span data-i18n="legend_target"></span></li>
+              <li data-kinds="search" data-except="pair"><i class="sw sw-target"></i><span data-i18n="legend_target"></span></li>
               <li data-kinds="graph"><i class="sw sw-frontier"></i><span data-i18n="legend_frontier"></span></li>
               <li data-kinds="sort search graph"><i class="sw sw-visited"></i><span data-i18n="legend_visited"></span></li>
               <li data-kinds="graph"><i class="sw sw-path"></i><span data-i18n="legend_path"></span></li>
@@ -268,7 +268,7 @@
             </label>
             <label class="field" id="target-field">
               <span data-i18n="target"></span>
-              <input id="target" type="number" min="0" max="99" value="0" />
+              <input id="target" type="number" min="0" max="198" value="0" />
             </label>
             <label class="field word-field" id="word-a-field">
               <span id="word-a-label" data-i18n="wordA"></span>

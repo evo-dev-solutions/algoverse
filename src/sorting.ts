@@ -1,6 +1,8 @@
 // Array algorithms as traces. Each step is a full snapshot of the array, so the interface can replay
 // forwards and backwards without running the algorithm again.
 
+import type { Say } from './trace-text';
+
 export type ArrayAction = 'start' | 'compare' | 'swap' | 'write' | 'found' | 'miss' | 'done';
 
 export interface ArrayStep {
@@ -14,6 +16,8 @@ export interface ArrayStep {
   tag?: string;
   comparisons: number;
   swaps: number;
+  /** A caption with this step's own values, for topics where the action alone says too little. */
+  say?: Say;
 }
 
 export interface Trace {
@@ -85,11 +89,17 @@ export class Recorder {
     return this.steps;
   }
 
-  end(action: 'found' | 'miss', active: number[], tag?: string): void {
-    this.snap(action, active, tag);
+  end(action: 'found' | 'miss', active: number[], tag?: string, say?: Say): void {
+    this.snap(action, active, tag, say);
   }
 
-  private snap(action: ArrayAction, active: number[], tag?: string): void {
+  /** Looks at several positions at once as one comparison (two pointers, say), with a caption. */
+  look(active: number[], tag: string, say: Say): void {
+    this.comparisons++;
+    this.snap('compare', active, tag, say);
+  }
+
+  private snap(action: ArrayAction, active: number[], tag?: string, say?: Say): void {
     this.steps.push({
       values: [...this.a],
       active,
@@ -98,6 +108,7 @@ export class Recorder {
       ...(tag ? { tag } : {}),
       comparisons: this.comparisons,
       swaps: this.swaps,
+      ...(say ? { say } : {}),
     });
   }
 }

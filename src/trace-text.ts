@@ -252,6 +252,12 @@ const EN = {
   tr_kr_start: 'Sort the {m} edges by weight, then take each one unless it closes a loop',
   tr_kr_keep: '{u}–{v} ({w}) joins two separate groups: keep it. Total {t}',
   tr_kr_skip: '{u}–{v} ({w}) would close a loop: {u} and {v} are already in the same group',
+  tr_tp_less:
+    '{x} + {y} = {s}, less than {t}: even the largest value left is too small a partner for {x}, so the left pointer moves right',
+  tr_tp_more:
+    '{x} + {y} = {s}, more than {t}: even the smallest value left is too big a partner for {y}, so the right pointer moves left',
+  tr_tp_found: '{x} + {y} = {t}: this is the pair',
+  tr_tp_miss: 'The pointers met: no two values add up to {t}',
   tr_pr_start: 'Grow one tree from {s}, always adding the cheapest edge that leaves it',
   tr_pr_first: '{v} starts the tree',
   tr_pr_take: 'Add {v} through {u}–{v} ({w}), the cheapest edge leaving the tree. Total {t}',
@@ -543,6 +549,12 @@ const FR: Record<TraceKey, string> = {
   tr_kr_start: 'On trie les {m} arêtes par poids, puis on prend chacune sauf si elle ferme une boucle',
   tr_kr_keep: '{u}–{v} ({w}) relie deux groupes séparés : on la garde. Total {t}',
   tr_kr_skip: '{u}–{v} ({w}) fermerait une boucle : {u} et {v} sont déjà dans le même groupe',
+  tr_tp_less:
+    '{x} + {y} = {s}, moins que {t} : même la plus grande valeur restante est un partenaire trop petit pour {x}, donc le pointeur de gauche avance',
+  tr_tp_more:
+    '{x} + {y} = {s}, plus que {t} : même la plus petite valeur restante est un partenaire trop grand pour {y}, donc le pointeur de droite recule',
+  tr_tp_found: '{x} + {y} = {t} : voici la paire',
+  tr_tp_miss: 'Les pointeurs se sont rejoints : aucune paire de valeurs ne fait {t}',
   tr_pr_start: 'On fait pousser un seul arbre depuis {s}, en ajoutant toujours l’arête la moins chère qui en sort',
   tr_pr_first: '{v} commence l’arbre',
   tr_pr_take: 'On ajoute {v} par {u}–{v} ({w}), l’arête la moins chère qui sort de l’arbre. Total {t}',

@@ -12,6 +12,7 @@ import { Trie } from '../../src/trie';
 import { runDemo, type DemoStep } from '../../src/structure-demo';
 import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
+import { pairSum } from '../../src/two-pointers';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
 import {
   WORD_PAIRS,
@@ -187,6 +188,27 @@ for (const id of Object.keys(ALL_SEARCHES) as (keyof typeof ALL_SEARCHES)[]) {
     }
   });
 }
+
+test('listing pair finds the pair the traced two pointers find, reading two values per look', () => {
+  const run = load('pair');
+  for (const raw of arrays(120)) {
+    const values = [...raw].sort((x, y) => x - y);
+    const target = rnd() < 0.7 && values.length > 1 ? (values[0] ?? 0) + (values[int(1, values.length - 1)] ?? 0) : int(2, 40);
+    const trace = pairSum(values, target);
+    let reads = 0;
+    const array = new Proxy([...values], {
+      get(t, k, r) {
+        if (isIndex(k)) reads++;
+        return Reflect.get(t, k, r);
+      },
+    });
+    const what = `pair for ${target} in ${values.join(',')}`;
+    assert.equal(run(array, target), trace.result, what);
+    const looks = trace.steps.filter((s) => s.action === 'compare' || s.action === 'found').length;
+    assert.equal(reads, 2 * looks, `values read, ${what}`);
+    record('pair', trace.steps);
+  }
+});
 
 const wordPairs = (): [string, string][] => [
   ...WORD_PAIRS.map(([a, b]): [string, string] => [a, b]),

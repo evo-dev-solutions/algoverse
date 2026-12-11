@@ -99,6 +99,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     alg_interpolation: 'Interpolation search',
     alg_exponential: 'Exponential search',
     alg_ternary: 'Ternary search',
+    alg_pair: 'Two pointers (pair sum)',
     alg_bfs: 'Breadth-first search',
     alg_dfs: 'Depth-first search',
     alg_dijkstra: 'Dijkstra',
@@ -130,6 +131,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'On sorted data, guess the position from the value itself, as you would in a phone book. Very fast when values are spread evenly; slow in the worst case.',
     d_exponential:
       'On sorted data, double an index until it passes the value, then binary search that range. Useful when the value is near the start of a long or unbounded list.',
+    d_pair:
+      'Find two values that add up to the target, in a sorted array. One pointer starts at each end. If the pair is too small, the left value is too small even with the largest partner left, so it can never be in a pair: the left pointer moves right. If it is too big, the right pointer moves left for the same reason. Each look rules out one value, so at most n − 1 looks instead of trying every pair.',
     d_ternary:
       'On sorted data, split the range into three and keep the third that can hold the value. Each step makes two looks, so it does more work than binary search.',
     d_bfs:
@@ -251,6 +254,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     alg_interpolation: 'Recherche par interpolation',
     alg_exponential: 'Recherche exponentielle',
     alg_ternary: 'Recherche ternaire',
+    alg_pair: 'Deux pointeurs (somme d’une paire)',
     alg_bfs: 'Parcours en largeur',
     alg_dfs: 'Parcours en profondeur',
     alg_dijkstra: 'Dijkstra',
@@ -282,6 +286,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'Sur des données triées, devine la position à partir de la valeur elle-même, comme dans un annuaire. Très rapide si les valeurs sont réparties régulièrement ; lente au pire cas.',
     d_exponential:
       'Sur des données triées, double un indice jusqu’à dépasser la valeur, puis cherche par dichotomie dans cet intervalle. Utile quand la valeur est près du début d’une liste longue ou illimitée.',
+    d_pair:
+      'Trouver deux valeurs dont la somme vaut la cible, dans un tableau trié. Un pointeur part de chaque bout. Si la paire est trop petite, la valeur de gauche est trop petite même avec le plus grand partenaire restant : elle ne peut faire partie d’aucune paire, et le pointeur de gauche avance. Si elle est trop grande, le pointeur de droite recule pour la même raison. Chaque regard écarte une valeur : au plus n − 1 regards, au lieu d’essayer toutes les paires.',
     d_ternary:
       'Sur des données triées, coupe l’intervalle en trois et garde le tiers qui peut contenir la valeur. Chaque étape fait deux regards, donc plus de travail que la recherche dichotomique.',
     d_bfs:

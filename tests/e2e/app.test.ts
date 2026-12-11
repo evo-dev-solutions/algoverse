@@ -208,6 +208,29 @@ test('the Prim quiz asks what follows a node joining the tree, and Timsort gets 
   await page.close();
 });
 
+test('two pointers walk in from both ends to a pair adding up to the target, captioned with the sums', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await page.fill('#values-in', '1, 3, 4, 6, 8, 11');
+  await page.locator('#values-in').press('Enter');
+  await choose(page, 'pair');
+  // The default target is the second smallest plus the second largest value: 3 + 8.
+  assert.equal(await page.inputValue('#target'), '11');
+  assert.equal(await page.locator('.sw-target').isVisible(), false, 'no target line, so no legend for one');
+  await page.fill('#target', '10');
+  await page.locator('#target').press('Enter');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('ArrowRight');
+  assert.match((await page.textContent('#explain')) ?? '', /^1 \+ 11 = 12, more than 10/);
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^4 \+ 6 = 10: this is the pair/);
+  await choose(page, 'binary');
+  assert.equal(await page.inputValue('#target'), '6', 'a value search goes back to the median');
+  assert.equal(await page.locator('.sw-target').isVisible(), true);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('typed values and preset shapes drive the sort, and bad input is refused with a message', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
@@ -305,15 +328,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 55/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 56/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 55/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 56/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 55/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 56/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -454,7 +477,7 @@ test('a learning path lists its topics in order, counts its own progress and dri
   await ready(page);
   assert.equal(await page.inputValue('#path'), 'beginner', 'the path is remembered');
   await page.selectOption('#path', '');
-  assert.equal(await page.locator('#topic-list .topic-btn').count(), 55);
+  assert.equal(await page.locator('#topic-list .topic-btn').count(), 56);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -743,7 +766,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 55);
+  assert.equal(ids.length, 56);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -752,7 +775,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^55 of 55/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^56 of 56/);
   assert.deepEqual(errors, []);
   await page.close();
 });
