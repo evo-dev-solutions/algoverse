@@ -27,7 +27,19 @@ import {
 import { forgetCode, loadCode, saveCode } from './prefs';
 import { challenge, check, type CaseResult } from './challenges';
 import { SANDBOX_DOC } from './sandbox-doc';
-import { loadExplored, loadPath, loadTheme, nextTheme, saveExplored, savePath, saveTheme, type Theme } from './prefs';
+import {
+  loadExplored,
+  loadHistory,
+  loadPath,
+  loadTheme,
+  nextTheme,
+  saveExplored,
+  saveHistory,
+  savePath,
+  saveTheme,
+  type Theme,
+} from './prefs';
+import { mastered, recordAnswer, toReview } from './review';
 import { KEYED_QUIZZES, nextKeyedQuestion, nextQuestion, record, type Score } from './quiz';
 import {
   MAX_WORD,
@@ -138,6 +150,8 @@ let index = 0;
 let timer: ReturnType<typeof setInterval> | undefined;
 let interval = SPEEDS['normal'] ?? 400;
 const explored: Set<string> = loadExplored();
+/** Every topic's recent quiz answers, kept across visits: what the review list is built from. */
+let quizHistory = loadHistory();
 let theme: Theme = loadTheme();
 /** The chosen learning path, or '' to list every topic by category. */
 let path = loadPath() as PathId | '';
@@ -2398,6 +2412,43 @@ function renderNav(): void {
   const n = scope.filter((id) => explored.has(id)).length;
   $('progress-count').textContent = t('progressCount', { n, total: scope.length });
   $('progress-bar').style.width = `${(100 * n) / scope.length}%`;
+  renderReview();
+}
+
+/** The topics whose recent quiz answers include a wrong one, each a button that opens it on a fresh question. */
+function renderReview(): void {
+  const ids = toReview(
+    quizHistory,
+    TOPICS.map((tp) => tp.id),
+  );
+  $('review').hidden = ids.length === 0;
+  const list = $('review-list');
+  list.replaceChildren(
+    ...ids.map((id) => {
+      const recent = quizHistory[id]?.recent ?? [];
+      const misses = t('reviewMisses', { n: recent.filter((x) => !x).length, k: recent.length });
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset['topic'] = id;
+      const name = document.createElement('span');
+      name.textContent = t('alg_' + id);
+      const count = document.createElement('span');
+      count.className = 'misses';
+      // A comma for screen readers, which would otherwise run the name into the count.
+      count.textContent = misses;
+      const sep = document.createElement('span');
+      sep.className = 'sr-only';
+      sep.textContent = ', ';
+      b.append(name, sep, count);
+      b.addEventListener('click', () => {
+        selectTopic(id);
+        askQuestion();
+      });
+      const li = document.createElement('li');
+      li.append(b);
+      return li;
+    }),
+  );
 }
 
 /** Records that the learner played the current topic to its last step. */
@@ -2659,6 +2710,9 @@ function answerQuestion(a: string): void {
   if (!question || answered !== null) return;
   answered = a;
   score = record(score, a === question.answer);
+  quizHistory = recordAnswer(quizHistory, algo, a === question.answer);
+  saveHistory(quizHistory);
+  renderNav();
   goTo(question.at + 1);
   renderQuiz();
   $('quiz-start').focus({ preventScroll: true });
@@ -2677,7 +2731,9 @@ function renderQuiz(): void {
   const card = $('quiz');
   card.hidden = !quizzable();
   if (card.hidden) return;
-  $('quiz-score').textContent = score.asked ? t('quizScore', { right: score.right, asked: score.asked }) : '';
+  const tally = score.asked ? t('quizScore', { right: score.right, asked: score.asked }) : '';
+  const badge = mastered(quizHistory[algo]) ? t('masteredMark') : '';
+  $('quiz-score').textContent = [tally, badge].filter(Boolean).join(' · ');
   const options = $('quiz-options');
   const feedback = $('quiz-feedback');
   const button = $('quiz-start');

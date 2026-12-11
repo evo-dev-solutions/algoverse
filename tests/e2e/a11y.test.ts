@@ -1,5 +1,5 @@
-// Accessibility audit with axe-core on one topic of each view, in light and dark, and with the quiz, the challenge
-// and a learning path open. Any serious or critical violation fails the test, with the rule and the elements named.
+// Accessibility audit with axe-core on one topic of each view, in light and dark, and with the quiz, the challenge,
+// a learning path and the review list open. Any serious or critical violation fails the test, with the rule and the elements named.
 
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -53,6 +53,8 @@ const TOPICS = [
   'lcs',
   'queens',
   'kmp',
+  'bloom',
+  'pair',
 ];
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -79,6 +81,13 @@ for (const scheme of ['light', 'dark'] as const) {
     await audit(page, `${scheme}: quiz, hint and challenge open`);
     await page.selectOption('#path', 'advanced');
     await audit(page, `${scheme}: advanced path`);
+    await page.evaluate(() =>
+      localStorage.setItem('algoverse:quiz', JSON.stringify({ heap: { asked: 2, right: 1, recent: [true, false] } })),
+    );
+    await page.reload();
+    await page.waitForSelector('body[data-ready="true"]', { state: 'attached' });
+    assert.equal(await page.isVisible('#review'), true);
+    await audit(page, `${scheme}: review list`);
     await page.close();
   });
 }

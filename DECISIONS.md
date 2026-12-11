@@ -85,3 +85,9 @@ Le code de l’apprenant tourne dans un worker, dans une iframe `sandbox="allow-
 
 - **Timsort** : séries de taille fixe 4 triées par insertion, puis fusions par paires en doublant la largeur. Pas de recherche de séries naturelles, pas de pile de séries ni de « galop ». La table des coûts donne le meilleur cas de **cette** version (O(n log n)), et la note dit que le vrai Timsort fait O(n) sur une entrée triée. Raison : le code affiché doit être celui qui tourne (GOAL §5), et un vrai Timsort de 300 lignes ne s'apprend pas en un écran.
 - **IntroSort** : budget réel de 2·⌊log2 n⌋ découpes (comme en C++), plages de 4 valeurs ou moins triées par insertion (16 en vrai), et pivot = dernière valeur (médiane de trois en vrai). Avec ce pivot, le préréglage « trié » épuise le budget sur 12 valeurs, ce qui montre le passage au tri par tas. Un vrai pivot médiane de trois le cacherait presque toujours.
+
+## D14 — Boucle de révision : une règle simple et visible (2026-12-11)
+
+- **Décision** : chaque sujet garde ses 5 dernières réponses au quiz. Une réponse fausse parmi elles le met dans « À revoir ». Trois bonnes d’affilée l’en retirent et affichent « maîtrisé ». La liste montre d’abord les sujets avec le plus d’erreurs récentes.
+- **Raison** : le GOAL demande un parcours qui aide à progresser. Un vrai algorithme de répétition espacée (SM-2, intervalles en jours) demanderait des dates et des rappels, alors que la plateforme n’a ni compte ni serveur. Une règle que l’apprenant peut lire dans l’aide (« trois bonnes d’affilée en retirent un ») vaut mieux qu’un score caché.
+- **Stockage** : `localStorage` (`algoverse:quiz`). Les données mal formées sont ignorées, sujet par sujet.

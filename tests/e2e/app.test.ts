@@ -300,6 +300,40 @@ test('the sliding window keeps the values in order, takes its width from the fie
   await page.close();
 });
 
+test('a wrong quiz answer puts the topic on the review list, which opens it on a fresh question', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  assert.equal(await page.isHidden('#review'), true, 'nothing to review on a first visit');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'algoverse:quiz',
+      JSON.stringify({
+        bubble: { asked: 2, right: 1, recent: [true, false] },
+        quick: { asked: 3, right: 3, recent: [true, true, true] },
+      }),
+    ),
+  );
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.isVisible('#review'), true);
+  const item = page.locator('#review-list button');
+  assert.equal(await item.count(), 1, 'a mastered topic is not listed');
+  assert.match((await item.textContent()) ?? '', /^Bubble sort, 1 wrong in 2 recent answer\(s\)$/);
+  await choose(page, 'linear');
+  await item.click();
+  assert.match((await page.textContent('#topic-title')) ?? '', /Bubble sort/);
+  assert.notEqual(((await page.textContent('#quiz-prompt')) ?? '').trim(), '', 'a question is asked at once');
+  await page.click('.quiz-option >> nth=0');
+  assert.match((await item.textContent()) ?? '', /in 3 recent answer\(s\)$/, 'the answer is counted');
+  await choose(page, 'quick');
+  assert.equal(await page.textContent('#quiz-score'), 'mastered');
+  await page.reload();
+  await ready(page);
+  assert.match((await page.locator('#review-list button').textContent()) ?? '', /in 3 recent answer\(s\)$/, 'kept across visits');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('typed values and preset shapes drive the sort, and bad input is refused with a message', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
