@@ -12,6 +12,8 @@ import {
   knapsack,
   lcs,
   longestIncreasing,
+  maxSubarray,
+  randomGains,
   randomItems,
   type DpTrace,
   type Item,
@@ -306,4 +308,40 @@ test('longestIncreasing finds a longest strictly increasing subsequence', () => 
     });
     assert.equal(trace.cells, a.length);
   }
+});
+
+test('maxSubarray finds the largest sum of consecutive values, and walks back over exactly that run', () => {
+  const rnd = mulberry32(91);
+  for (let k = 0; k < 200; k++) {
+    const a = Array.from({ length: 1 + Math.floor(rnd() * 12) }, () => Math.floor(rnd() * 19) - 9);
+    let brute = -Infinity;
+    for (let i = 0; i < a.length; i++) {
+      let s = 0;
+      for (let j = i; j < a.length; j++) brute = Math.max(brute, (s += a[j] ?? 0));
+    }
+    const trace = maxSubarray(a);
+    assert.equal(trace.answer, brute, a.join(','));
+    const idx = (trace.steps.at(-1)?.picks ?? []).map(([, i]) => i).reverse();
+    assert.ok(idx.length >= 1);
+    idx.forEach((i, j) => j > 0 && assert.equal(i, (idx[j - 1] ?? 0) + 1, 'the run is made of neighbours'));
+    assert.equal(
+      idx.reduce((s, i) => s + (a[i] ?? 0), 0),
+      brute,
+    );
+    // One fill per value: a single pass.
+    assert.equal(trace.steps.filter((s) => s.action === 'fill').length, a.length);
+  }
+});
+
+test('randomGains mixes gains and losses so that every seed both extends and starts again', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const a = randomGains(seed);
+    assert.equal(a.length, 10);
+    assert.ok(a.every((x) => Number.isInteger(x) && x >= -9 && x <= 9));
+    assert.ok(a.some((x) => x > 0));
+    const keys = maxSubarray(a).steps.map((st) => st.say.key);
+    assert.ok(keys.filter((k) => k === 'tr_dp_ka_extend').length >= 2, `seed ${seed} extends`);
+    assert.ok(keys.filter((k) => k === 'tr_dp_ka_restart').length >= 2, `seed ${seed} starts again`);
+  }
+  assert.ok(Array.from({ length: 20 }, (_, s) => randomGains(s + 1)).some((a) => a.some((x) => x < 0)));
 });

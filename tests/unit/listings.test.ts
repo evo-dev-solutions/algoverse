@@ -23,6 +23,8 @@ import {
   knapsack,
   lcs,
   longestIncreasing,
+  maxSubarray,
+  randomGains,
   randomCoins,
   randomItems,
   randomSequence,
@@ -292,6 +294,21 @@ test('listing lis returns the values the traced table walks back through', () =>
     assert.deepEqual(run([...a]), picked, a.join(','));
     assert.equal(picked.length, trace.answer);
     record('lis', trace.steps);
+  }
+});
+
+test('listing kadane returns the run the traced table walks back through', () => {
+  const run = load('kadane');
+  const cases = [...Array.from({ length: 60 }, (_, seed) => randomGains(seed + 1)), [5], [-4, -2, -7], [3, -3, 3], [0, 0]];
+  for (const a of cases) {
+    const trace = maxSubarray(a);
+    const picked = (trace.steps.at(-1)?.picks ?? []).map(([, i]) => a[i]).reverse();
+    assert.deepEqual(run([...a]), picked, a.join(','));
+    assert.equal(
+      picked.reduce((s: number, x) => s + (x ?? 0), 0),
+      trace.answer,
+    );
+    record('kadane', trace.steps);
   }
 });
 

@@ -1321,6 +1321,29 @@ function coinChange(coins: number[], amount: number): number[] {
   return used; // @tr_dp_cc_done
 }`,
   },
+  kadane: {
+    fn: 'maxSubarray',
+    args: [[2, -3, 4, -1, 2, 1, -5, 3]],
+    expected: [4, -1, 2, 1],
+    source: `/** The run of consecutive values with the largest sum (at least one value). */
+function maxSubarray(a: number[]): number[] {
+  const best = new Array<number>(a.length); // best[i]: the largest sum of a run ending at a[i]
+  const from = new Array<number>(a.length); // where that run starts
+  for (let i = 0; i < a.length; i++) {
+    if (i > 0 && best[i - 1] > 0) {
+      best[i] = best[i - 1] + a[i]; // the run before helps: extend it @tr_dp_ka_extend
+      from[i] = from[i - 1];
+    } else {
+      best[i] = a[i]; // nothing before, or it would drag a[i] down @tr_dp_ka_restart @tr_dp_ka_first
+      from[i] = i;
+    }
+  }
+  let end = 0;
+  for (let i = 1; i < a.length; i++) if (best[i] > best[end]) end = i;
+  const run = a.slice(from[end], end + 1); // @tr_dp_ka_take
+  return run; // @tr_dp_ka_done
+}`,
+  },
   lis: {
     fn: 'longestIncreasing',
     args: [[3, 10, 2, 1, 20, 4, 6, 25]],

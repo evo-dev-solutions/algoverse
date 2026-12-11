@@ -495,6 +495,16 @@ export const TOPICS: readonly Topic[] = [
     note: 'note_coins',
   },
   {
+    id: 'kadane',
+    category: 'dp',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(n)'],
+      ['cx_space', 'O(1)'],
+    ],
+    note: 'note_kadane',
+  },
+  {
     id: 'lis',
     category: 'dp',
     level: 2,
@@ -615,6 +625,7 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
     'dijkstra',
     'activity',
     'coins',
+    'kadane',
     'lis',
     'lcs',
     'edit',
@@ -696,6 +707,7 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   lcs: ['fib'],
   coins: ['fib', 'activity'],
   lis: ['fib'],
+  kadane: ['fib'],
   recursion: ['growth', 'stack'],
   fib: ['recursion'],
   floyd: ['bellman', 'lcs'],

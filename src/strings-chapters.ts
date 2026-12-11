@@ -42,6 +42,15 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Learning the idea every table here uses: name the smaller answers, find the order that has them ready, store each once. The same shape counts ways to climb stairs or tile a strip.',
     avoid_fib:
       'You only need the last value: keep two numbers instead of a table, O(1) space. For huge n, matrix powers reach F(n) in O(log n) steps.',
+    alg_kadane: 'Maximum subarray (Kadane)',
+    d_kadane:
+      'The run of neighbouring values with the largest sum, say the best stretch of days in a list of gains and losses. One pass is enough: the best run ending at a value either extends the best run ending just before, if that run sums to more than 0, or starts again from the value. The largest of these cells is the answer.',
+    use_kadane:
+      'The best stretch in a series of gains and losses: profit over consecutive days, the brightest strip of an image row, a signal’s strongest burst.',
+    avoid_kadane:
+      'The values need not be neighbours: then take every value above 0. Or you need the best stretch of a fixed length: use a sliding window.',
+    note_kadane:
+      'The page keeps the whole row so you can see it; the algorithm itself needs only two numbers, the best run ending here and the best seen so far, so it runs in O(1) extra memory.',
     alg_lis: 'Longest increasing subsequence',
     d_lis:
       'Keep as many values as possible, in their order, so that each kept value is larger than the one before. Cell i holds the longest such run ending with value i: it extends the longest run ending on a smaller earlier value. The longest cell, traced back, gives the values.',
@@ -353,6 +362,15 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Apprendre l’idée de tous les tableaux d’ici : nommer les petites réponses, trouver l’ordre où elles sont prêtes, les ranger une fois. La même forme compte les façons de monter un escalier ou de paver une bande.',
     avoid_fib:
       'Seule la dernière valeur compte : garde deux nombres au lieu d’un tableau, en O(1). Pour un n énorme, les puissances de matrice atteignent F(n) en O(log n) étapes.',
+    alg_kadane: 'Sous-tableau de somme maximale (Kadane)',
+    d_kadane:
+      'La suite de valeurs voisines dont la somme est la plus grande, par exemple la meilleure série de jours dans une liste de gains et de pertes. Un seul passage suffit : la meilleure suite qui finit sur une valeur prolonge la meilleure suite qui finit juste avant si celle-ci fait plus que 0, et repart de la valeur sinon. La plus grande de ces cases est la réponse.',
+    use_kadane:
+      'La meilleure période dans une série de gains et de pertes : bénéfice sur des jours consécutifs, bande la plus claire d’une ligne d’image, pic le plus fort d’un signal.',
+    avoid_kadane:
+      'Les valeurs n’ont pas besoin d’être voisines : prends alors toutes celles au-dessus de 0. Ou il te faut la meilleure période d’une longueur fixe : prends une fenêtre glissante.',
+    note_kadane:
+      'La page garde toute la ligne pour que tu la voies ; l’algorithme lui-même n’a besoin que de deux nombres, la meilleure suite qui finit ici et la meilleure vue jusque-là, donc O(1) de mémoire en plus.',
     alg_lis: 'Plus longue sous-suite croissante',
     d_lis:
       'Garder le plus de valeurs possible, dans leur ordre, de sorte que chacune soit plus grande que la précédente. La case i contient la plus longue telle suite qui finit par la valeur i : elle prolonge la plus longue suite qui finit sur une valeur plus petite placée avant. La case la plus longue, remontée, donne les valeurs.',
