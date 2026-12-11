@@ -22,7 +22,7 @@ export interface Topic {
   /** Translation key of a note shown under the cost table, when the costs need a caveat. */
   note?: string;
   /** How the stage draws the topic, when it differs from its category: 'network' draws nodes and edges. */
-  view?: 'network' | 'forest';
+  view?: 'network' | 'forest' | 'sets' | 'calls';
 }
 
 /** Categories in the order a learner meets them. */
@@ -66,6 +66,18 @@ export const TOPICS: readonly Topic[] = [
       ['cx_loophalf', 'O(log n)'],
     ],
     note: 'note_growth',
+  },
+  {
+    id: 'recursion',
+    category: 'basics',
+    view: 'calls',
+    level: 1,
+    cost: [
+      ['cx_plain', 'O(φⁿ) ≈ O(1.618ⁿ)'],
+      ['cx_memo', 'O(n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_recursion',
   },
 
   // Searching: the gentlest start, one array and one question.
@@ -165,6 +177,17 @@ export const TOPICS: readonly Topic[] = [
     note: 'note_queue',
   },
   {
+    id: 'deque',
+    category: 'structure',
+    level: 2,
+    cost: [
+      ['pushFront / pushBack', 'O(1)'],
+      ['popFront / popBack', 'O(1)'],
+      ['cx_space', 'O(capacity)'],
+    ],
+    note: 'note_deque',
+  },
+  {
     id: 'list',
     category: 'structure',
     level: 1,
@@ -237,6 +260,17 @@ export const TOPICS: readonly Topic[] = [
     note: 'note_avl',
   },
   {
+    id: 'uf',
+    category: 'structure',
+    view: 'sets',
+    level: 3,
+    cost: [
+      ['find / union', 'O(α(n))'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_uf',
+  },
+  {
     id: 'trie',
     category: 'structure',
     level: 2,
@@ -283,6 +317,17 @@ export const TOPICS: readonly Topic[] = [
     note: 'note_dijkstra',
   },
   {
+    id: 'astar',
+    category: 'graph',
+    level: 3,
+    cost: [
+      ['cx_time', 'O((V + E) log V)'],
+      ['cx_here', 'O(V² + E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_astar',
+  },
+  {
     id: 'topo',
     category: 'graph',
     view: 'network',
@@ -293,6 +338,18 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(V)'],
     ],
     note: 'note_topo',
+  },
+  {
+    id: 'cycle',
+    category: 'graph',
+    view: 'network',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(V + E)'],
+      ['cx_here', 'O(V·E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_cycle',
   },
   {
     id: 'kruskal',
@@ -363,6 +420,26 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(n)'],
     ],
     note: 'note_fib',
+  },
+  {
+    id: 'coins',
+    category: 'dp',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(n·k)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_coins',
+  },
+  {
+    id: 'lis',
+    category: 'dp',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(n²)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_lis',
   },
   {
     id: 'lcs',
@@ -444,10 +521,25 @@ export type PathId = 'beginner' | 'intermediate' | 'advanced';
  * topic's prerequisites come earlier in its own path or in an easier one.
  */
 export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
-  beginner: ['growth', 'linear', 'binary', 'bubble', 'selection', 'insertion', 'stack', 'queue', 'list', 'bfs', 'dfs', 'fib'],
+  beginner: [
+    'growth',
+    'linear',
+    'binary',
+    'bubble',
+    'selection',
+    'insertion',
+    'stack',
+    'queue',
+    'list',
+    'bfs',
+    'dfs',
+    'recursion',
+    'fib',
+  ],
   intermediate: [
     'merge',
     'quick',
+    'deque',
     'hash',
     'pq',
     'heap',
@@ -455,8 +547,11 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
     'bst',
     'trie',
     'topo',
+    'cycle',
     'dijkstra',
     'activity',
+    'coins',
+    'lis',
     'lcs',
     'edit',
     'queens',
@@ -471,9 +566,11 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
     'bucket',
     'open',
     'avl',
+    'uf',
     'kruskal',
     'prim',
     'bellman',
+    'astar',
     'huffman',
     'knapsack',
     'floyd',
@@ -499,6 +596,7 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   radix: ['counting'],
   bucket: ['insertion', 'counting'],
   queue: ['stack'],
+  deque: ['queue'],
   list: ['stack'],
   hash: ['list'],
   open: ['hash'],
@@ -510,13 +608,19 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   dfs: ['stack'],
   dijkstra: ['bfs', 'pq'],
   topo: ['bfs'],
-  kruskal: ['bfs'],
+  cycle: ['dfs', 'topo'],
+  kruskal: ['bfs', 'uf'],
+  uf: ['bst'],
   prim: ['kruskal', 'pq'],
   bellman: ['dijkstra'],
+  astar: ['dijkstra'],
   activity: ['merge'],
   huffman: ['pq', 'activity'],
   lcs: ['fib'],
-  fib: ['growth'],
+  coins: ['fib', 'activity'],
+  lis: ['fib'],
+  recursion: ['growth', 'stack'],
+  fib: ['recursion'],
   floyd: ['bellman', 'lcs'],
   edit: ['lcs'],
   knapsack: ['lcs'],

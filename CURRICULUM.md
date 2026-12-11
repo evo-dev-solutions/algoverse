@@ -6,12 +6,13 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## A. Fondamentaux
 
-| Sujet                                                                      | Niveau      | Statut      |
-| -------------------------------------------------------------------------- | ----------- | ----------- |
-| Complexité temporelle et spatiale, Big O, Ω, Θ                             | Fondamental | Not started |
-| Meilleur, moyen, pire cas ; analyse amortie                                | Fondamental | Not started |
-| Récursion, itération, diviser pour régner                                  | Fondamental | Not started |
-| Glouton, programmation dynamique, retour arrière, force brute, mémoïsation | Fondamental | Not started |
+| Sujet                                                                      | Niveau      | Statut                                                   |
+| -------------------------------------------------------------------------- | ----------- | -------------------------------------------------------- |
+| Complexité temporelle et spatiale, Big O, Ω, Θ                             | Fondamental | Not started                                              |
+| Meilleur, moyen, pire cas ; analyse amortie                                | Fondamental | Not started                                              |
+| Récursion et pile d’appels (arbre d’appels, mémoïsation)                   | Fondamental | Visualized, Tested (nombre d’appels, profondeur de pile) |
+| Itération, diviser pour régner                                             | Fondamental | Not started                                              |
+| Glouton, programmation dynamique, retour arrière, force brute, mémoïsation | Fondamental | Not started                                              |
 
 ## B. Structures de données
 
@@ -22,7 +23,8 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | File circulaire                                                          | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)         |
 | Liste chaînée simple                                                     | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)         |
 | Tableau, tableau dynamique, chaînes                                      | Fondamental   | Not started                                                        |
-| Liste doublement chaînée, circulaire, deque                              | Fondamental   | Not started                                                        |
+| File à double entrée (deque, anneau)                                     | Intermédiaire | Visualized, Tested (opérations au hasard contre le code)           |
+| Liste doublement chaînée, circulaire                                     | Fondamental   | Not started                                                        |
 | File de priorité (tas min)                                               | Intermédiaire | Visualized (lot 9 : traces, tests, dessinée en arbre, e2e tested)  |
 | Tables de hachage (chaînage)                                             | Fondamental   | Visualized (lot 6 : traces + tests, dessinée dans l'interface)     |
 | Tables de hachage (adressage ouvert, sondage linéaire, pierres tombales) | Intermédiaire | Visualized (lot 10 : traces, tests, dessinée, e2e tested)          |
@@ -32,7 +34,7 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Arbre rouge-noir                                                         | Intermédiaire | Not started                                                        |
 | Trie                                                                     | Intermédiaire | Visualized, Tested, Documented (`src/trie.ts`, code testé)         |
 | B-arbres, B+ arbres                                                      | Avancé        | Not started                                                        |
-| Union-Find                                                               | Avancé        | Implemented, Tested (dans Kruskal, avec compression des chemins)   |
+| Union-Find (union par taille, compression de chemin)                     | Avancé        | Visualized, Tested (contre un réétiquetage naïf, hauteur ≤ log₂ n) |
 | Arbres de segments, Fenwick                                              | Avancé        | Not started                                                        |
 | Graphes (matrice et liste d'adjacence)                                   | Fondamental   | Partiel (grille, héritage 1.0.0)                                   |
 
@@ -55,19 +57,19 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## E. Graphes
 
-| Algorithme                                                           | Niveau        | Statut                                                  |
-| -------------------------------------------------------------------- | ------------- | ------------------------------------------------------- |
-| Parcours en largeur, en profondeur                                   | Fondamental   | Visualized (héritage 1.0.0, sur grille)                 |
-| Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille)                 |
-| Floyd-Warshall (toutes les paires, tableau)                          | Avancé        | Visualized, Tested (contre Bellman-Ford de chaque nœud) |
-| A\*                                                                  | Intermédiaire | Not started                                             |
-| Tri topologique, Kruskal, Prim                                       | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find)    |
-| Codage de Huffman (glouton)                                          | Avancé        | Visualized, Tested (codes sans préfixe, coût minimal)   |
-| Croissance du travail, grand O (fondamentaux)                        | Débutant      | Visualized, Tested (comptes réels des boucles)          |
-| Tri de Shell                                                         | Intermédiaire | Visualized, Tested (comparaisons et échanges)           |
-| Sélection d’activités (glouton)                                      | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)     |
-| Bellman-Ford (poids négatifs)                                        | Avancé        | Visualized, Tested (contre Floyd-Warshall)              |
-| Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                                             |
+| Algorithme                                                           | Niveau        | Statut                                                        |
+| -------------------------------------------------------------------- | ------------- | ------------------------------------------------------------- |
+| Parcours en largeur, en profondeur                                   | Fondamental   | Visualized (héritage 1.0.0, sur grille)                       |
+| Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille)                       |
+| Floyd-Warshall (toutes les paires, tableau)                          | Avancé        | Visualized, Tested (contre Bellman-Ford de chaque nœud)       |
+| A\* (estimation de Manhattan)                                        | Avancé        | Visualized, Tested (même coût que Dijkstra, moins de visites) |
+| Tri topologique, Kruskal, Prim                                       | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find)          |
+| Codage de Huffman (glouton)                                          | Avancé        | Visualized, Tested (codes sans préfixe, coût minimal)         |
+| Croissance du travail, grand O (fondamentaux)                        | Débutant      | Visualized, Tested (comptes réels des boucles)                |
+| Tri de Shell                                                         | Intermédiaire | Visualized, Tested (comparaisons et échanges)                 |
+| Sélection d’activités (glouton)                                      | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)           |
+| Bellman-Ford (poids négatifs)                                        | Avancé        | Visualized, Tested (contre Floyd-Warshall)                    |
+| Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                                                   |
 
 ## F. Programmation dynamique
 
@@ -77,7 +79,8 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Distance d'édition (Levenshtein)                      | Intermédiaire | Visualized, Tested (liste des modifications rejouée dans les tests)  |
 | Sac à dos 0/1                                         | Avancé        | Visualized, Tested (comparé à toutes les combinaisons d'objets)      |
 | Fibonacci (tabulation, appels de la récursion simple) | Fondamental   | Visualized, Tested (valeurs et nombre d’appels comptés)              |
-| Rendu de monnaie, plus longue sous-suite croissante   | Intermédiaire | Not started                                                          |
+| Rendu de monnaie (le moins de pièces)                 | Intermédiaire | Visualized, Tested (contre la recherche exhaustive, glouton comparé) |
+| Plus longue sous-suite croissante                     | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)                  |
 
 ## H. Retour arrière
 

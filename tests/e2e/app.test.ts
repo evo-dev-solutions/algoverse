@@ -127,7 +127,7 @@ test('topic search filters the sidebar and Enter opens the first match', async (
   );
   assert.deepEqual(
     visible,
-    ['bst', 'avl', 'trie', 'kruskal', 'prim', 'huffman'],
+    ['bst', 'avl', 'uf', 'trie', 'kruskal', 'prim', 'huffman'],
     'the tree topics, spanning and code trees included',
   );
   await page.fill('#search', 'zzzz');
@@ -136,6 +136,35 @@ test('topic search filters the sidebar and Enter opens the first match', async (
   await page.press('#search', 'Enter');
   await page.waitForFunction(() => new URL(location.href).searchParams.get('alg') === 'dijkstra');
   assert.match((await page.textContent('#topic-title')) ?? '', /Dijkstra/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the compare card ranks every sort on the same values and races a rival step for step', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'bubble');
+  assert.equal(await page.isVisible('#compare'), true);
+  const rows = page.locator('#cmp-rows tr');
+  assert.equal(await rows.count(), 10, 'seven comparison sorts and three linear ones');
+  const steps = await page.$$eval('#cmp-rows td:nth-of-type(1)', (els) => els.map((el) => Number(el.textContent)));
+  assert.deepEqual(
+    steps,
+    [...steps].sort((a, b) => a - b),
+    'fewest steps first',
+  );
+  assert.match((await page.textContent('#cmp-rows tr[aria-current="true"] th')) ?? '', /Bubble sort \(this one\)/);
+  // The rival follows the main step number.
+  await page.selectOption('#rival', 'merge');
+  assert.match((await page.textContent('#rival-status')) ?? '', /^Merge sort: step 0 of \d+/);
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  assert.match((await page.textContent('#rival-status')) ?? '', /^Merge sort: step 2 of/);
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#rival-status')) ?? '', /^Merge sort finished in \d+ steps/);
+  await choose(page, 'bfs');
+  assert.equal(await page.isHidden('#compare'), true, 'only sorts have the card');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -156,6 +185,17 @@ test('graph search shows the path cost once the goal is reached', async () => {
     { timeout: 30000 },
   );
   assert.match((await page.textContent('#measures')) ?? '', /Path cost|Cells visited/);
+  const measure = async (label: string): Promise<string> =>
+    (await page.locator('#measures').textContent())?.match(new RegExp(`${label}\\s*(\\d+|none)`))?.[1] ?? '';
+  const dijkstraCost = await measure('Path cost');
+  const dijkstraVisits = await measure('Cells visited');
+  // A* on the same grid: the same cost, and it says how many cells Dijkstra visited, which never beat it.
+  await choose(page, 'astar');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.equal(await measure('Path cost'), dijkstraCost);
+  assert.equal(await measure('Dijkstra visits'), dijkstraVisits);
+  assert.ok(Number(await measure('Cells visited')) <= Number(dijkstraVisits));
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -194,15 +234,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 42/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 49/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 42/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 49/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 42/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 49/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -328,9 +368,10 @@ test('a learning path lists its topics in order, counts its own progress and dri
     'list',
     'bfs',
     'dfs',
+    'recursion',
     'fib',
   ]);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 12/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 13/);
   await choose(page, 'binary');
   assert.equal(await page.isVisible('#prereq'), true, 'binary search names what to study first');
   assert.match((await page.textContent('#prereq')) ?? '', /Linear search/);
@@ -342,7 +383,7 @@ test('a learning path lists its topics in order, counts its own progress and dri
   await ready(page);
   assert.equal(await page.inputValue('#path'), 'beginner', 'the path is remembered');
   await page.selectOption('#path', '');
-  assert.equal(await page.locator('#topic-list .topic-btn').count(), 42);
+  assert.equal(await page.locator('#topic-list .topic-btn').count(), 49);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -435,6 +476,14 @@ test('dynamic programming tables follow typed words and end on the rebuilt answe
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
   assert.match((await page.textContent('#explain')) ?? '', /^Best value \d+/);
+  // Coin change: the end names the coins and compares with taking the largest coin first.
+  await choose(page, 'coins');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match(
+    (await page.textContent('#explain')) ?? '',
+    /^Fewest coins for \d+: \d+ \((\d+ \+ )*\d+\)\. Largest coin first would use (\d+|–)|^No mix of these coins makes/,
+  );
   // Fibonacci: one row, and the end compares the additions with the calls of plain recursion.
   await choose(page, 'fib');
   assert.equal(await page.isHidden('#word-a'), true, 'Fibonacci needs no words');
@@ -512,6 +561,12 @@ test('graph topics on nodes and edges: Kruskal and Prim agree, and the topologic
   assert.match(await end('topo'), /^Topological order: [A-G](, [A-G]){6}$/);
   await page.click('#new');
   assert.match(await end('kruskal'), /^Minimum spanning tree: 6 edges/, 'new data draws a new graph');
+  // Cycle detection ends either on the loop it found, named node by node, or on every node finished.
+  for (let i = 0; i < 4; i++) {
+    const last = await end('cycle');
+    assert.match(last, /Cycle: ([A-G] → )+[A-G]$|^All 7 nodes are finished/, last);
+    await page.click('#new');
+  }
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -617,7 +672,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 42);
+  assert.equal(ids.length, 49);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -626,7 +681,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^42 of 42/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^49 of 49/);
   assert.deepEqual(errors, []);
   await page.close();
 });

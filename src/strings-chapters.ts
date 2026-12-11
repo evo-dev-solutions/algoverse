@@ -42,6 +42,23 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Learning the idea every table here uses: name the smaller answers, find the order that has them ready, store each once. The same shape counts ways to climb stairs or tile a strip.',
     avoid_fib:
       'You only need the last value: keep two numbers instead of a table, O(1) space. For huge n, matrix powers reach F(n) in O(log n) steps.',
+    alg_lis: 'Longest increasing subsequence',
+    d_lis:
+      'Keep as many values as possible, in their order, so that each kept value is larger than the one before. Cell i holds the longest such run ending with value i: it extends the longest run ending on a smaller earlier value. The longest cell, traced back, gives the values.',
+    use_lis:
+      'Longest trend in a series (prices, scores), the fewest moves to sort by taking items out, stacking boxes or nesting envelopes, and as a step of diff tools (patience diff).',
+    avoid_lis: 'Long inputs: the O(n log n) method keeps, for each length, the smallest value that can end a run of that length.',
+    note_lis:
+      'Each cell reads every earlier cell, hence n(n − 1)/2 reads. Keeping the smallest end for each length and searching it by halving gives O(n log n).',
+    alg_coins: 'Coin change (fewest coins)',
+    d_coins:
+      'Make an amount with as few coins as possible. Cell a holds the fewest coins for the amount a: try each coin as the last one and add one to the best for what is left. Then follow the chosen coins back from the full amount.',
+    use_coins:
+      'Change and payments in any coin system; more widely, the fewest steps to a target when each step has a fixed size: cutting stock, resource units, game moves.',
+    avoid_coins:
+      'The coins are like euros or dollars (1, 2, 5, 10…): there largest coin first is already optimal and needs no table.',
+    note_coins:
+      'n is the amount and k the number of coin values. With coins 1, 3, 4, largest first makes 6 as 4 + 1 + 1, while the table finds 3 + 3: a greedy choice is only safe when it can be proved, as for activity selection.',
     note_fib: 'Plain recursion makes 2·F(n+1) − 1 calls, which grows like 1.618ⁿ; the table makes n − 1 additions.',
     alg_floyd: 'Floyd-Warshall (all pairs)',
     d_floyd:
@@ -93,6 +110,8 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     m_bits: 'Bits',
     legend_hf_pick: 'Two lightest trees',
     legend_hf_made: 'New node',
+    legend_uf_path: 'Path climbed by find',
+    legend_uf_root: 'Root (number: set size)',
     m_chosen: 'Kept',
     m_free: 'Room free from',
     legend_as_free: 'Room free from',
@@ -163,6 +182,17 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_prim:
       'O(E log V) needs a binary heap. This page picks the cheapest waiting node by scanning all of them and scans the edge list for each node, which is simpler to follow but slower.',
     m_output: 'Output',
+    alg_cycle: 'Cycle detection (depth-first)',
+    d_cycle:
+      'Does following the arrows ever lead back where you started? Walk depth-first and keep the current path. An arrow to a new node goes deeper; an arrow to a node already finished (✓) cannot close a loop; an arrow back to a node still on the path (●) closes one, and that part of the path is the cycle.',
+    use_cycle:
+      'Checking that tasks with dependencies can be ordered at all: build systems, spreadsheet formulas, package managers and deadlock checks all reject a dependency loop.',
+    avoid_cycle:
+      'The graph has no direction: there every edge leads back to where it came from, so use union-find or a parent check instead of the three states.',
+    note_cycle:
+      'Each node is entered once and each arrow looked at once, hence O(V + E). This page scans the whole edge list at every node, hence its V·E term. The topological sort finds a cycle too, by failing to output every node, but it cannot say which loop.',
+    m_finished: 'Finished',
+    m_cycle: 'Cycle length',
     m_kept: 'Edges kept',
     m_total: 'Total weight',
     legend_n_active: 'Being looked at',
@@ -176,6 +206,34 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_avl:
       'Changes are very frequent: red-black trees rotate less. Or you never need the keys in order: a hash table is simpler and faster.',
     note_avl: 'The height stays below about 1.44 log₂ n, so every path from the root is short.',
+    alg_recursion: 'Recursion and the call stack',
+    d_recursion:
+      'A function that calls itself on a smaller case, until a case small enough to answer directly. Each call waits on the call stack until the calls it made return. Plain recursive Fibonacci calls itself twice per call, so the same values are computed over and over; tick “Remember results” to compute each one once (memoisation).',
+    use_recursion:
+      'Problems made of smaller copies of themselves: trees and nested data, divide and conquer (merge sort, quicksort), backtracking, parsing; memoised, the first step towards dynamic programming.',
+    avoid_recursion:
+      'Very deep chains of calls (each waits on the stack, which can overflow), or a plain loop says it as clearly.',
+    note_recursion:
+      'The plain tree for fib(n) has 2·fib(n+1) − 1 calls, which grows like 1.618ⁿ. Memoised, there are 2n − 1 calls at most. The stack never holds more than n + 1 calls either way.',
+    cx_plain: 'Plain calls',
+    cx_memo: 'Memoised calls',
+    recN: 'n',
+    memoLabel: 'Remember results (memoisation)',
+    m_calls: 'Calls',
+    m_stack: 'On the stack',
+    m_reused: 'Reused results',
+    legend_rc_now: 'Current call',
+    legend_rc_stack: 'Waiting on the stack (ringed)',
+    legend_rc_done: 'Returned (value below)',
+    alg_uf: 'Union-find (disjoint sets)',
+    d_uf: 'Keep track of which items belong together as groups merge. Each group is a tree of parent links, named by its root. find(x) climbs to the root; union(a, b) hangs the smaller tree’s root under the larger one’s. Along the way, find points every node it passed straight at the root, so the trees stay almost flat.',
+    use_uf:
+      'Kruskal’s spanning tree (does this edge close a loop?), connected regions in images and maps, merging accounts that share an email, percolation, equivalence of variables in compilers.',
+    avoid_uf: 'Groups must also split apart, or you need to list a group’s members quickly: the parent links only point upwards.',
+    note_uf:
+      'With both union by size and path compression, a run of m operations costs O(m·α(n)), where α, the inverse Ackermann function, stays under 5 for any n that fits in a computer. Union by size alone already keeps every tree under log₂ n levels.',
+    m_sets: 'Sets',
+    m_links: 'Links climbed',
     alg_trie: 'Trie (prefix tree)',
     d_trie:
       'Each node is one letter and each word is a path from the root. Words that start alike share their first nodes, and a ring marks the nodes where a word ends. Searching a word or a prefix follows one letter at a time, whatever the number of words stored.',
@@ -234,6 +292,24 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Apprendre l’idée de tous les tableaux d’ici : nommer les petites réponses, trouver l’ordre où elles sont prêtes, les ranger une fois. La même forme compte les façons de monter un escalier ou de paver une bande.',
     avoid_fib:
       'Seule la dernière valeur compte : garde deux nombres au lieu d’un tableau, en O(1). Pour un n énorme, les puissances de matrice atteignent F(n) en O(log n) étapes.',
+    alg_lis: 'Plus longue sous-suite croissante',
+    d_lis:
+      'Garder le plus de valeurs possible, dans leur ordre, de sorte que chacune soit plus grande que la précédente. La case i contient la plus longue telle suite qui finit par la valeur i : elle prolonge la plus longue suite qui finit sur une valeur plus petite placée avant. La case la plus longue, remontée, donne les valeurs.',
+    use_lis:
+      'Plus longue tendance d’une série (prix, scores), le moins de déplacements pour trier en retirant des éléments, empiler des boîtes ou emboîter des enveloppes, et une étape des outils de diff (patience diff).',
+    avoid_lis:
+      'Longues entrées : la méthode en O(n log n) garde, pour chaque longueur, la plus petite valeur qui peut finir une suite de cette longueur.',
+    note_lis:
+      'Chaque case lit toutes les cases précédentes, soit n(n − 1)/2 lectures. Garder la plus petite fin pour chaque longueur et la chercher par dichotomie donne O(n log n).',
+    alg_coins: 'Rendu de monnaie (le moins de pièces)',
+    d_coins:
+      'Faire un montant avec le moins de pièces possible. La case a contient le moins de pièces pour le montant a : on essaie chaque pièce comme dernière et on ajoute un au meilleur pour le reste. Puis on suit les pièces choisies depuis le montant complet.',
+    use_coins:
+      'Rendre la monnaie dans n’importe quel système de pièces ; plus largement, le moins d’étapes vers une cible quand chaque étape a une taille fixe : découpe, unités de ressources, coups d’un jeu.',
+    avoid_coins:
+      'Les pièces sont comme l’euro (1, 2, 5, 10…) : la plus grosse pièce d’abord est déjà optimale et n’a pas besoin de tableau.',
+    note_coins:
+      'n est le montant et k le nombre de valeurs de pièces. Avec 1, 3, 4, la plus grosse d’abord fait 6 = 4 + 1 + 1, alors que le tableau trouve 3 + 3 : un choix glouton n’est sûr que s’il est prouvé, comme pour la sélection d’activités.',
     note_fib: 'La récursion simple fait 2·F(n+1) − 1 appels, qui croissent comme 1,618ⁿ ; le tableau fait n − 1 additions.',
     alg_floyd: 'Floyd-Warshall (toutes les paires)',
     d_floyd:
@@ -288,6 +364,8 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     m_bits: 'Bits',
     legend_hf_pick: 'Les deux arbres les plus légers',
     legend_hf_made: 'Nouveau nœud',
+    legend_uf_path: 'Chemin monté par find',
+    legend_uf_root: 'Racine (nombre : taille de l’ensemble)',
     m_chosen: 'Gardées',
     m_free: 'Salle libre à',
     legend_as_free: 'Salle libre à partir de',
@@ -364,6 +442,17 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_prim:
       'O(E log V) demande un tas binaire. Cette page cherche le nœud en attente le moins cher en les parcourant tous et parcourt la liste des arêtes pour chaque nœud : plus simple à suivre, mais plus lent.',
     m_output: 'Sortis',
+    alg_cycle: 'Détection de cycle (en profondeur)',
+    d_cycle:
+      'En suivant les flèches, peut-on revenir à son point de départ ? On avance en profondeur en gardant le chemin en cours. Une flèche vers un nœud nouveau fait descendre ; une flèche vers un nœud déjà terminé (✓) ne peut pas fermer de boucle ; une flèche vers un nœud encore sur le chemin (●) en ferme une, et ce morceau de chemin est le cycle.',
+    use_cycle:
+      'Vérifier que des tâches avec des dépendances peuvent être ordonnées : outils de build, formules de tableur, gestionnaires de paquets et détection d’interblocage refusent tous une boucle de dépendances.',
+    avoid_cycle:
+      'Le graphe n’a pas de sens : chaque arête y ramène d’où l’on vient, il faut alors union-find ou une vérification du parent plutôt que les trois états.',
+    note_cycle:
+      'Chaque nœud est visité une fois et chaque flèche regardée une fois, d’où O(V + E). Cette page parcourt toute la liste des arêtes à chaque nœud, d’où son terme V·E. Le tri topologique détecte aussi un cycle, en ne sortant pas tous les nœuds, mais sans dire quelle boucle.',
+    m_finished: 'Terminés',
+    m_cycle: 'Longueur du cycle',
     m_kept: 'Arêtes gardées',
     m_total: 'Poids total',
     legend_n_active: 'Regardé',
@@ -378,6 +467,35 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_avl:
       'Les modifications sont très fréquentes : un arbre rouge-noir fait moins de rotations. Ou l’ordre des clés ne sert jamais : une table de hachage est plus simple et plus rapide.',
     note_avl: 'La hauteur reste sous environ 1,44 log₂ n : tout chemin depuis la racine est court.',
+    alg_recursion: 'Récursion et pile d’appels',
+    d_recursion:
+      'Une fonction qui s’appelle sur un cas plus petit, jusqu’à un cas assez petit pour répondre directement. Chaque appel attend sur la pile d’appels que ses propres appels répondent. Fibonacci récursif s’appelle deux fois par appel : les mêmes valeurs sont recalculées encore et encore ; coche « Retenir les résultats » pour calculer chacune une seule fois (mémoïsation).',
+    use_recursion:
+      'Les problèmes faits de copies plus petites d’eux-mêmes : arbres et données imbriquées, diviser pour régner (tri fusion, tri rapide), retour arrière, analyse syntaxique ; avec mémoïsation, le premier pas vers la programmation dynamique.',
+    avoid_recursion:
+      'Des chaînes d’appels très profondes (chacun attend sur la pile, qui peut déborder), ou quand une simple boucle le dit aussi clairement.',
+    note_recursion:
+      'L’arbre simple de fib(n) a 2·fib(n+1) − 1 appels, qui croissent comme 1,618ⁿ. Avec mémoïsation, il y a au plus 2n − 1 appels. La pile ne contient jamais plus de n + 1 appels dans les deux cas.',
+    cx_plain: 'Appels simples',
+    cx_memo: 'Appels mémoïsés',
+    recN: 'n',
+    memoLabel: 'Retenir les résultats (mémoïsation)',
+    m_calls: 'Appels',
+    m_stack: 'Sur la pile',
+    m_reused: 'Résultats réutilisés',
+    legend_rc_now: 'Appel en cours',
+    legend_rc_stack: 'En attente sur la pile (cerclé)',
+    legend_rc_done: 'A répondu (valeur dessous)',
+    alg_uf: 'Union-find (ensembles disjoints)',
+    d_uf: 'Savoir quels éléments vont ensemble pendant que des groupes fusionnent. Chaque groupe est un arbre de liens vers le parent, nommé par sa racine. find(x) monte jusqu’à la racine ; union(a, b) accroche la racine du plus petit arbre sous celle du plus grand. Au passage, find fait pointer chaque nœud traversé droit sur la racine, et les arbres restent presque plats.',
+    use_uf:
+      'Arbre couvrant de Kruskal (cette arête ferme-t-elle une boucle ?), zones connexes d’une image ou d’une carte, fusion de comptes qui partagent un e-mail, percolation, équivalence de variables dans un compilateur.',
+    avoid_uf:
+      'Les groupes doivent aussi se séparer, ou il faut lister vite les membres d’un groupe : les liens ne pointent que vers le haut.',
+    note_uf:
+      'Avec l’union par taille et la compression de chemin, m opérations coûtent O(m·α(n)), où α, l’inverse de la fonction d’Ackermann, reste sous 5 pour tout n qui tient dans un ordinateur. L’union par taille seule garde déjà chaque arbre sous log₂ n niveaux.',
+    m_sets: 'Ensembles',
+    m_links: 'Liens montés',
     alg_trie: 'Trie (arbre préfixe)',
     d_trie:
       'Chaque nœud est une lettre et chaque mot un chemin depuis la racine. Les mots qui commencent pareil partagent leurs premiers nœuds, et un anneau marque les nœuds où un mot finit. Chercher un mot ou un préfixe suit une lettre à la fois, quel que soit le nombre de mots rangés.',
