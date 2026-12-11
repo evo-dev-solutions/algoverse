@@ -1,6 +1,7 @@
 // Interface: choose an algorithm, replay its recorded trace forwards or backwards, and read what each step does.
 import { applyStatic, detectLang, lang, onLang, setLang, t } from './i18n';
-import { SEARCHES, SORTS, type ArrayAction, type ArrayStep, type Trace } from './sorting';
+import { SEARCHES, SORTS, type ArrayStep, type Trace } from './sorting';
+import type { Vars } from './trace-text';
 import { LINEAR_SORTS } from './sorting-linear';
 import { ADVANCED_SEARCHES } from './search-advanced';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
@@ -8,14 +9,30 @@ import { randomArray } from './rng';
 import { demoCount, runDemo, type DemoKind, type DemoStep } from './structure-demo';
 import type { TrieView } from './trie';
 import type { BstNode } from './bst';
-import { CATEGORIES, TOPICS, nextTopic, searchTopics, topic, type Category, type Topic } from './catalog';
-import { loadExplored, loadTheme, nextTheme, saveExplored, saveTheme, type Theme } from './prefs';
-import { nextQuestion, record, type Question, type Score } from './quiz';
+import {
+  CATEGORIES,
+  PATHS,
+  REQUIRES,
+  TOPICS,
+  nextTopic,
+  searchTopics,
+  topic,
+  type Category,
+  type PathId,
+  type Topic,
+} from './catalog';
+import { forgetCode, loadCode, saveCode } from './prefs';
+import { challenge, check, type CaseResult } from './challenges';
+import { SANDBOX_DOC } from './sandbox-doc';
+import { loadExplored, loadPath, loadTheme, nextTheme, saveExplored, savePath, saveTheme, type Theme } from './prefs';
+import { KEYED_QUIZZES, nextKeyedQuestion, nextQuestion, record, type Score } from './quiz';
 import {
   MAX_WORD,
   WORD_PAIRS,
   cleanWord,
   editDistance,
+  fibonacci,
+  floydWarshall,
   knapsack,
   lcs,
   randomItems,
@@ -24,11 +41,27 @@ import {
   type DpTrace,
 } from './dp';
 import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } from './backtracking';
+import { growth, type GrowthStep, type GrowthTrace } from './growth';
+import {
+  DAY,
+  GREEDY_ALGOS,
+  HUFF_TEXTS,
+  MAX_HUFF_TEXT,
+  actName,
+  huffman,
+  makeActivities,
+  type GreedyId,
+  type GreedyStep,
+  type GreedyTrace,
+  type HuffNode,
+  type HuffStep,
+  type HuffTrace,
+} from './greedy';
 import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } from './text-search';
 import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
 import { copyListing, lightStep, showListing, type Lightable } from './code-panel';
 
-type Kind = Category | 'network';
+type Kind = Category | 'network' | 'forest';
 
 /** Which kind of picture each topic draws, straight from the catalog. */
 const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.view ?? tp.category]));
@@ -65,6 +98,10 @@ let [wordA, wordB] = WORD_PAIRS[0] ?? ['KITTEN', 'SITTING'];
 let dpTrace: DpTrace = lcs(wordA, wordB);
 let queensN = 4;
 let queensTrace: QueensTrace = queens(queensN);
+let greedyTrace: GreedyTrace = GREEDY_ALGOS.activity(makeActivities(seed));
+let growthTrace: GrowthTrace = growth();
+let huffText = HUFF_TEXTS[0] ?? 'ABRACADABRA';
+let huffTrace: HuffTrace = huffman(huffText);
 let [kmpText, kmpPattern] = KMP_PAIRS[0] ?? ['ABABDABACDABABCABAB', 'ABABCABAB'];
 let kmpTrace: KmpTrace = kmp(kmpText, kmpPattern);
 let netTrace: NetTrace = NETWORK_ALGOS.kruskal.run(makeNet(seed, false));
@@ -73,12 +110,16 @@ let timer: ReturnType<typeof setInterval> | undefined;
 let interval = SPEEDS['normal'] ?? 400;
 const explored: Set<string> = loadExplored();
 let theme: Theme = loadTheme();
+/** The chosen learning path, or '' to list every topic by category. */
+let path = loadPath() as PathId | '';
 // Quiz state: the open question, the learner's answer to it (null while unanswered), the score for this topic,
 // and whether the last request found nothing to ask.
-let question: Question | null = null;
-let answered: ArrayAction | null = null;
+let question: { at: number; answer: string; options: readonly string[]; vars?: Vars } | null = null;
+let answered: string | null = null;
 let score: Score = { asked: 0, right: 0 };
 let quizEmpty = false;
+/** Whether the hint for the open question is shown. */
+let hinted = false;
 
 const kind = (): Kind => KIND[algo] ?? 'sort';
 const totalSteps = (): number => {
@@ -86,6 +127,9 @@ const totalSteps = (): number => {
   if (kind() === 'structure') return demoSteps.length;
   if (kind() === 'dp') return dpTrace.steps.length;
   if (kind() === 'backtrack') return queensTrace.steps.length;
+  if (kind() === 'greedy') return greedyTrace.steps.length;
+  if (kind() === 'forest') return huffTrace.steps.length;
+  if (kind() === 'basics') return growthTrace.steps.length;
   if (kind() === 'string') return kmpTrace.steps.length;
   if (kind() === 'network') return netTrace.steps.length;
   return arrayTrace.steps.length;
@@ -496,6 +540,9 @@ function drawStructure(
  * Draws one step of a dynamic-programming table: the row and column labels, the values written so far, the cell
  * being computed, the cells it reads (with arrows showing which way the answer flows) and the traceback.
  */
+/** Table values: an unreachable cost reads as ∞, not "Infinity". */
+const shownNumber = (v: number): string => (v === Infinity ? '∞' : String(v));
+
 function drawTable(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -568,7 +615,7 @@ function drawTable(
       ctx.stroke();
       if (v !== null) {
         ctx.fillStyle = current || pick ? c.bg : c.fg;
-        ctx.fillText(String(v), x + s / 2, y + s / 2 + 1);
+        ctx.fillText(shownNumber(v), x + s / 2, y + s / 2 + 1);
       }
     }),
   );
@@ -641,6 +688,238 @@ function crown(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, c
  * Draws one step of the N-Queens search: the board, the queens placed so far, the square being tried and, on a
  * conflict, a line from the queen that attacks it. A queen just taken back stays as a faint outline for one step.
  */
+/** The three loop counts against n, on a vertical scale that grows with the largest count shown. */
+function drawGrowth(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: GrowthStep,
+  trace: GrowthTrace,
+  c: ReturnType<typeof colors>,
+): void {
+  const left = 48;
+  const right = 64;
+  const top = 16;
+  const bottom = 30;
+  const maxN = trace.sizes.at(-1) ?? 1;
+  const values = step.points.flatMap((p) => [p.linear, p.quadratic, p.logarithmic]).filter((v): v is number => v !== null);
+  const maxY = Math.max(4, ...values);
+  const x = (n: number): number => left + (n / maxN) * (w - left - right);
+  const y = (v: number): number => h - bottom - (v / maxY) * (h - top - bottom);
+  ctx.font = `500 11px ${c.mono}`;
+  ctx.textBaseline = 'middle';
+  // Four horizontal guides with their counts, so the scale change as n grows is visible.
+  for (let g = 0; g <= 4; g++) {
+    const v = Math.round((maxY * g) / 4);
+    ctx.strokeStyle = c.line;
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(left, y(v));
+    ctx.lineTo(w - right, y(v));
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = c.muted;
+    ctx.textAlign = 'right';
+    ctx.fillText(String(v), left - 8, y(v));
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (const n of trace.sizes) {
+    ctx.fillStyle = c.muted;
+    ctx.fillText(String(n), x(n), h - bottom + 8);
+  }
+  const shapes = [
+    ['quadratic', c.bad],
+    ['linear', c.accent],
+    ['logarithmic', c.ok],
+  ] as const;
+  for (const [shape, color] of shapes) {
+    const pts = step.points.filter((p) => p[shape] !== null).map((p) => [x(p.n), y(p[shape] ?? 0)] as const);
+    if (pts.length === 0) continue;
+    const on = step.focus === shape;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = on ? 4 : 2.5;
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.stroke();
+    for (const [px, py] of pts) {
+      ctx.beginPath();
+      ctx.arc(px, py, on ? 5 : 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const last = step.points.filter((p) => p[shape] !== null).at(-1);
+    const end = pts.at(-1);
+    if (last && end) {
+      ctx.font = `700 12px ${c.mono}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(last[shape]), end[0] + 9, end[1] + (shape === 'logarithmic' ? 9 : shape === 'linear' ? -9 : 0));
+      ctx.font = `500 11px ${c.mono}`;
+    }
+  }
+}
+
+/** Huffman's waiting trees side by side, each as wide as its letters, with 0 and 1 on the branches. */
+function drawForest(ctx: CanvasRenderingContext2D, w: number, h: number, step: HuffStep, c: ReturnType<typeof colors>): void {
+  const leaves = (n: HuffNode | null): number => (!n ? 0 : n.ch !== null ? 1 : leaves(n.left) + leaves(n.right));
+  const depth = (n: HuffNode | null): number => (!n ? 0 : 1 + Math.max(depth(n.left), depth(n.right)));
+  const total = step.forest.reduce((s, n) => s + leaves(n), 0);
+  const levels = Math.max(1, ...step.forest.map(depth));
+  const pad = 22;
+  const codeRow = step.codes ? 20 : 0;
+  const slot = (w - pad * 2) / Math.max(1, total);
+  const gap = Math.min(64, (h - pad * 2 - codeRow - 18) / Math.max(1, levels - 1 || 1));
+  const r = Math.max(10, Math.min(19, slot * 0.36, gap * 0.36));
+  const focus = new Set(step.focus);
+  const made = step.action === 'merge' || step.action === 'codes';
+  type Placed = { n: HuffNode; x: number; y: number };
+  const placed: Placed[] = [];
+  const links: [Placed, Placed, string][] = [];
+  let leaf = 0;
+  const place = (n: HuffNode, d: number): Placed => {
+    let p: Placed;
+    if (n.ch !== null) {
+      p = { n, x: pad + slot * (leaf + 0.5), y: pad + d * gap };
+      leaf++;
+    } else {
+      const kids: [Placed, string][] = [];
+      if (n.left) kids.push([place(n.left, d + 1), '0']);
+      if (n.right) kids.push([place(n.right, d + 1), '1']);
+      const xs = kids.map(([k]) => k.x);
+      p = { n, x: (Math.min(...xs) + Math.max(...xs)) / 2, y: pad + d * gap };
+      for (const [k, bit] of kids) links.push([p, k, bit]);
+    }
+    placed.push(p);
+    return p;
+  };
+  // Trees grow down from a shared top line, so the newest tree, at the end, is as easy to find as the others.
+  for (const tree of step.forest) place(tree, 0);
+  ctx.lineWidth = 2;
+  ctx.font = `600 11px ${c.mono}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const [a, b, bit] of links) {
+    ctx.strokeStyle = c.line;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    const mx = (a.x + b.x) / 2 + (bit === '0' ? -7 : 7);
+    ctx.fillStyle = c.muted;
+    ctx.fillText(bit, mx, (a.y + b.y) / 2 - 4);
+  }
+  for (const p of placed) {
+    const on = focus.has(p.n.id);
+    const ring = on ? (made ? c.ok : c.accent) : c.line;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = c.card;
+    ctx.fill();
+    if (on) {
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = ring;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.lineWidth = on ? 3 : 1.5;
+    ctx.strokeStyle = ring;
+    ctx.stroke();
+    ctx.fillStyle = c.fg;
+    if (p.n.ch !== null) {
+      ctx.font = `700 ${Math.round(r * 0.85)}px ${c.font}`;
+      ctx.fillText(p.n.ch, p.x, p.y + 1);
+      ctx.font = `600 10px ${c.mono}`;
+      ctx.fillStyle = c.muted;
+      ctx.fillText(String(p.n.w), p.x + r * 0.9, p.y - r * 0.95);
+      const code = step.codes?.[p.n.ch];
+      if (code) {
+        ctx.font = `700 11px ${c.mono}`;
+        ctx.fillStyle = c.ok;
+        ctx.fillText(code, p.x, p.y + r + 12);
+      }
+    } else {
+      ctx.font = `700 ${Math.round(r * 0.75)}px ${c.mono}`;
+      ctx.fillText(String(p.n.w), p.x, p.y + 1);
+    }
+  }
+}
+
+/** Activities as bars on a day's timeline, one row each, with a line where the room is free again. */
+function drawTimeline(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: GreedyStep,
+  trace: GreedyTrace,
+  c: ReturnType<typeof colors>,
+): void {
+  const n = step.rows.length;
+  const left = 34;
+  const right = 14;
+  const top = 12;
+  const axis = 24;
+  const row = Math.max(14, Math.min(34, (h - top - axis) / Math.max(1, n)));
+  const x = (hour: number): number => left + (hour / DAY) * (w - left - right);
+  const bottom = top + row * n;
+  // Hour marks every 3 hours (6 on a narrow stage), with faint lines up through the rows.
+  ctx.font = `500 11px ${c.mono}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  const every = w < 480 ? 6 : 3;
+  for (let hour = 0; hour <= DAY; hour += every) {
+    ctx.strokeStyle = c.line;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x(hour), top);
+    ctx.lineTo(x(hour), bottom);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = c.muted;
+    ctx.fillText(String(hour), x(hour), bottom + 6);
+  }
+  step.rows.forEach((i, r) => {
+    const a = trace.acts[i];
+    if (!a) return;
+    const state = step.states[i] ?? 'idle';
+    const y = top + r * row + row * 0.18;
+    const bh = row * 0.64;
+    const color = state === 'kept' ? c.ok : state === 'active' ? c.accent : state === 'dropped' ? c.muted : c.bar;
+    ctx.globalAlpha = state === 'dropped' ? 0.45 : 1;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(x(a.start), y, x(a.end) - x(a.start), bh, 5);
+    else ctx.rect(x(a.start), y, x(a.end) - x(a.start), bh);
+    ctx.fill();
+    if (state === 'dropped') {
+      ctx.strokeStyle = c.muted;
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = `700 12px ${c.font}`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = state === 'idle' || state === 'dropped' ? c.muted : c.fg;
+    ctx.fillText(actName(i), left - 10, y + bh / 2);
+  });
+  if (step.free !== null) {
+    const fx = x(step.free);
+    ctx.strokeStyle = c.ok;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(fx, top - 4);
+    ctx.lineTo(fx, bottom + 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
 function drawBoard(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -1022,6 +1301,19 @@ function renderMeasures(): void {
     const step = kmpTrace.steps[index];
     add(t('m_compare'), String(step?.comparisons ?? 0));
     add(t('m_matches'), String(step?.found.length ?? 0));
+  } else if (kind() === 'basics') {
+    const last = growthTrace.steps[index]?.points.at(-1);
+    add('n', String(last?.n ?? '–'));
+    add(t('cx_loop2'), String(last?.quadratic ?? '–'));
+  } else if (kind() === 'forest') {
+    const step = huffTrace.steps[index];
+    add(t('m_trees'), String(step?.forest.length ?? 0));
+    const done = step?.action === 'done' ? step.say.vars['bits'] : undefined;
+    add(t('m_bits'), done === undefined ? '–' : String(done));
+  } else if (kind() === 'greedy') {
+    const step = greedyTrace.steps[index];
+    add(t('m_chosen'), String(step?.kept.length ?? 0));
+    add(t('m_free'), step?.free === null || step === undefined ? '–' : String(step.free));
   } else if (kind() === 'backtrack') {
     const step = queensTrace.steps[index];
     add(t('m_tries'), String(step?.tries ?? 0));
@@ -1031,7 +1323,7 @@ function renderMeasures(): void {
     const filled = step ? step.table.flat().filter((v) => v !== null).length : 0;
     add(t('m_cells'), `${filled} / ${dpTrace.cells}`);
     const known = step?.action === 'trace' || step?.action === 'done';
-    add(t('m_answer'), known ? String(dpTrace.answer) : t('none'));
+    add(t('m_answer'), known ? shownNumber(dpTrace.answer) : t('none'));
   } else if (kind() === 'graph') {
     add(t('m_visits'), String(graphTrace.visits));
     add(t('m_cost'), graphTrace.cost === null ? t('none') : String(graphTrace.cost));
@@ -1088,6 +1380,15 @@ function render(): void {
     } else if (kind() === 'dp') {
       const step = dpTrace.steps[index];
       if (step) drawTable(ctx, w, h, step, dpTrace, c);
+    } else if (kind() === 'basics') {
+      const step = growthTrace.steps[index];
+      if (step) drawGrowth(ctx, w, h, step, growthTrace, c);
+    } else if (kind() === 'forest') {
+      const step = huffTrace.steps[index];
+      if (step) drawForest(ctx, w, h, step, c);
+    } else if (kind() === 'greedy') {
+      const step = greedyTrace.steps[index];
+      if (step) drawTimeline(ctx, w, h, step, greedyTrace, c);
     } else if (kind() === 'backtrack') {
       const step = queensTrace.steps[index];
       if (step) drawBoard(ctx, w, h, step, queensTrace.n, c);
@@ -1133,6 +1434,12 @@ function currentStep(): Lightable | undefined {
       return dpTrace.steps[index];
     case 'backtrack':
       return queensTrace.steps[index];
+    case 'greedy':
+      return greedyTrace.steps[index];
+    case 'forest':
+      return huffTrace.steps[index];
+    case 'basics':
+      return growthTrace.steps[index];
     case 'string':
       return kmpTrace.steps[index];
     case 'network':
@@ -1148,6 +1455,9 @@ function captionText(): string {
     structure: () => demoSteps[index]?.say,
     dp: () => dpTrace.steps[index]?.say,
     backtrack: () => queensTrace.steps[index]?.say,
+    greedy: () => greedyTrace.steps[index]?.say,
+    forest: () => huffTrace.steps[index]?.say,
+    basics: () => growthTrace.steps[index]?.say,
     string: () => kmpTrace.steps[index]?.say,
     network: () => netTrace.steps[index]?.say,
   };
@@ -1182,6 +1492,12 @@ function build(): void {
     arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(sorted, target);
   } else if (kind() === 'structure') {
     demoSteps = runDemo(algo as DemoKind, values, target);
+  } else if (kind() === 'basics') {
+    growthTrace = growth();
+  } else if (kind() === 'forest') {
+    huffTrace = huffman(huffText);
+  } else if (kind() === 'greedy') {
+    greedyTrace = (GREEDY_ALGOS[algo as GreedyId] ?? GREEDY_ALGOS.activity)(makeActivities(seed));
   } else if (kind() === 'backtrack') {
     queensTrace = queens(queensN);
   } else if (kind() === 'string') {
@@ -1193,6 +1509,11 @@ function build(): void {
     if (algo === 'knapsack') {
       const { items, capacity } = randomItems(seed);
       dpTrace = knapsack(items, capacity);
+    } else if (algo === 'fib') {
+      dpTrace = fibonacci(8 + (seed % 8));
+    } else if (algo === 'floyd') {
+      const net = makeNet(seed, true, true);
+      dpTrace = floydWarshall(net.pos.length, net.edges, name);
     } else {
       dpTrace = (algo === 'edit' ? editDistance : lcs)(wordA, wordB);
     }
@@ -1221,7 +1542,9 @@ function renderLesson(): void {
   $('avoid-text').textContent = t('avoid_' + algo);
   renderCost(tp);
   showListing(algo);
-  const next = nextTopic(algo);
+  renderPrereq();
+  renderChallenge();
+  const next = nextTopic(algo, path || undefined);
   const btn = $<HTMLButtonElement>('next');
   btn.disabled = next === undefined;
   btn.textContent = next ? t('next', { name: t('alg_' + next.id) }) : t('lastTopic');
@@ -1230,6 +1553,145 @@ function renderLesson(): void {
     // An entry names kinds of topic, or single topics (the trie's word mark).
     const kinds = (li.dataset['kinds'] ?? '').split(' ');
     li.hidden = !kinds.includes(kind()) && !kinds.includes(algo);
+  }
+}
+
+// The sandbox for learner code: a hidden iframe with an opaque origin, made on first use.
+let sandbox: HTMLIFrameElement | null = null;
+let sandboxReady: Promise<void> | null = null;
+let runId = 0;
+let showSolution = false;
+
+function openSandbox(): Promise<void> {
+  if (sandboxReady) return sandboxReady;
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', 'allow-scripts');
+  frame.title = 'sandbox';
+  frame.hidden = true;
+  frame.srcdoc = SANDBOX_DOC;
+  sandbox = frame;
+  sandboxReady = new Promise((resolve) => {
+    const ready = (e: MessageEvent): void => {
+      if (e.source === frame.contentWindow && (e.data as { ready?: boolean } | null)?.ready) {
+        removeEventListener('message', ready);
+        resolve();
+      }
+    };
+    addEventListener('message', ready);
+  });
+  document.body.append(frame);
+  return sandboxReady;
+}
+
+type SandboxReply = {
+  results?: { ok: boolean; value?: unknown; error?: string }[];
+  error?: string;
+  timeout?: boolean;
+  missing?: boolean;
+};
+
+/** Sends code to the sandbox and waits for its answer, or for 5 seconds if the sandbox itself never answers. */
+async function runInSandbox(code: string, fn: string, cases: unknown[][]): Promise<SandboxReply> {
+  await openSandbox();
+  const id = ++runId;
+  return new Promise((resolve) => {
+    const done = (reply: SandboxReply): void => {
+      removeEventListener('message', onReply);
+      clearTimeout(timer);
+      resolve(reply);
+    };
+    const onReply = (e: MessageEvent): void => {
+      const data = e.data as (SandboxReply & { id?: number }) | null;
+      if (e.source === sandbox?.contentWindow && data?.id === id) done(data);
+    };
+    const timer = setTimeout(() => done({ timeout: true }), 5000);
+    addEventListener('message', onReply);
+    sandbox?.contentWindow?.postMessage({ id, code, fn, cases }, '*');
+  });
+}
+
+const json = (v: unknown): string => JSON.stringify(v) ?? 'undefined';
+
+function renderChallenge(): void {
+  const c = challenge(algo);
+  const card = $('challenge');
+  card.hidden = !c;
+  if (!c) return;
+  $('ch-prompt').textContent = t('ch_' + c.id);
+  $<HTMLTextAreaElement>('ch-code').value = loadCode(c.id) ?? c.starter;
+  $('ch-status').textContent = '';
+  delete $('ch-status').dataset['state'];
+  $('ch-results').replaceChildren();
+  $('ch-score').textContent = '';
+  showSolution = false;
+  renderSolution();
+}
+
+function renderSolution(): void {
+  const c = challenge(algo);
+  const pre = $('ch-solution');
+  pre.hidden = !c || !showSolution;
+  const code = pre.querySelector('code');
+  if (code) code.textContent = c?.solution ?? '';
+  $('ch-show').textContent = t(showSolution ? 'chHide' : 'chSolution');
+}
+
+async function runChallenge(): Promise<void> {
+  const c = challenge(algo);
+  if (!c) return;
+  const code = $<HTMLTextAreaElement>('ch-code').value;
+  saveCode(c.id, code);
+  const status = $('ch-status');
+  const list = $('ch-results');
+  const button = $<HTMLButtonElement>('ch-run');
+  button.disabled = true;
+  status.textContent = t('chRunning');
+  delete status.dataset['state'];
+  list.replaceChildren();
+  const cases = c.cases(seed);
+  const reply = await runInSandbox(code, c.fn, cases);
+  button.disabled = false;
+  if (challenge(algo) !== c) return;
+  if (reply.timeout || reply.error || reply.missing || !reply.results) {
+    status.dataset['state'] = 'wrong';
+    status.textContent = reply.timeout
+      ? t('chTimeout')
+      : reply.missing
+        ? t('chMissing', { fn: c.fn })
+        : t('chError', { e: reply.error ?? '?' });
+    return;
+  }
+  const results: CaseResult[] = check(c, cases, reply.results);
+  const passed = results.filter((r) => r.pass).length;
+  status.dataset['state'] = passed === results.length ? 'right' : 'wrong';
+  status.textContent =
+    passed === results.length ? t('chAll', { total: results.length }) : t('chPassed', { n: passed, total: results.length });
+  $('ch-score').textContent = `${passed} / ${results.length}`;
+  for (const r of results) {
+    const li = document.createElement('li');
+    li.dataset['pass'] = String(r.pass);
+    const call = `${c.fn}(${r.args.map(json).join(', ')})`;
+    li.textContent = r.pass
+      ? `${call} → ${json(r.got)}`
+      : `${call}: ${r.error ? t('chThrew', { e: r.error }) : t('chExpected', { e: json(r.expected), g: json(r.got) })}`;
+    list.append(li);
+  }
+}
+
+/** The topics to study before this one, as buttons that open them, ticked once explored. */
+function renderPrereq(): void {
+  const box = $('prereq');
+  const before = REQUIRES[algo] ?? [];
+  box.hidden = before.length === 0;
+  box.querySelectorAll('button').forEach((b) => b.remove());
+  for (const id of before) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = t('alg_' + id);
+    b.dataset['done'] = String(explored.has(id));
+    if (explored.has(id)) b.setAttribute('aria-label', `${t('alg_' + id)}, ${t('exploredMark')}`);
+    b.addEventListener('click', () => selectTopic(id));
+    box.append(b);
   }
 }
 
@@ -1264,13 +1726,17 @@ function renderCost(tp: Topic): void {
 function buildNav(): void {
   const list = $('topic-list');
   list.replaceChildren();
-  for (const cat of CATEGORIES) {
+  // With a path, one numbered group in the path's order; without, one group per category.
+  const groups: [string, Topic[]][] = path
+    ? [[t('path_' + path), PATHS[path].map((id) => topic(id)).filter((x): x is Topic => x !== undefined)]]
+    : CATEGORIES.map((cat) => [t('g_' + cat), TOPICS.filter((x) => x.category === cat)]);
+  for (const [title, topics] of groups) {
     const group = document.createElement('section');
     group.className = 'nav-group';
     const heading = document.createElement('h2');
-    heading.textContent = t('g_' + cat);
-    const ul = document.createElement('ul');
-    for (const tp of TOPICS.filter((x) => x.category === cat)) {
+    heading.textContent = title;
+    const ul = document.createElement(path ? 'ol' : 'ul');
+    for (const tp of topics) {
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
@@ -1318,9 +1784,10 @@ function renderNav(): void {
     g.hidden = g.querySelectorAll('li:not([hidden])').length === 0;
   }
   $('no-results').hidden = shown.size > 0;
-  const n = TOPICS.filter((tp) => explored.has(tp.id)).length;
-  $('progress-count').textContent = t('progressCount', { n, total: TOPICS.length });
-  $('progress-bar').style.width = `${(100 * n) / TOPICS.length}%`;
+  const scope = path ? PATHS[path] : TOPICS.map((tp) => tp.id);
+  const n = scope.filter((id) => explored.has(id)).length;
+  $('progress-count').textContent = t('progressCount', { n, total: scope.length });
+  $('progress-bar').style.width = `${(100 * n) / scope.length}%`;
 }
 
 /** Records that the learner played the current topic to its last step. */
@@ -1424,7 +1891,13 @@ function onKey(ev: KeyboardEvent): void {
 }
 
 function syncControls(): void {
-  const noSize = kind() === 'graph' || kind() === 'dp' || kind() === 'network';
+  const noSize =
+    kind() === 'graph' ||
+    kind() === 'dp' ||
+    kind() === 'network' ||
+    kind() === 'greedy' ||
+    kind() === 'forest' ||
+    kind() === 'basics';
   const board = kind() === 'backtrack';
   $input('size').disabled = noSize;
   $('size-field').hidden = noSize;
@@ -1434,18 +1907,27 @@ function syncControls(): void {
   $('size-label').textContent = t(board ? 'boardSize' : 'size');
   // The two text fields hold two words for the string tables, or a text and a pattern for KMP.
   const text = algo === 'kmp';
+  const huff = algo === 'huffman';
   const words = algo === 'lcs' || algo === 'edit' || text;
   const fields = [
-    ['word-a', text ? kmpText : wordA, text ? 'textLabel' : 'wordA', text ? MAX_TEXT : MAX_WORD],
-    ['word-b', text ? kmpPattern : wordB, text ? 'patternLabel' : 'wordB', text ? MAX_PATTERN : MAX_WORD],
+    [
+      'word-a',
+      huff ? huffText : text ? kmpText : wordA,
+      huff || text ? 'textLabel' : 'wordA',
+      huff ? MAX_HUFF_TEXT : text ? MAX_TEXT : MAX_WORD,
+      words || huff,
+    ],
+    ['word-b', text ? kmpPattern : wordB, text ? 'patternLabel' : 'wordB', text ? MAX_PATTERN : MAX_WORD, words],
   ] as const;
-  for (const [field, value, name, max] of fields) {
-    $(`${field}-field`).hidden = !words;
-    $input(field).disabled = !words;
+  for (const [field, value, name, max, shown] of fields) {
+    $(`${field}-field`).hidden = !shown;
+    $input(field).disabled = !shown;
     $input(field).value = value;
     $input(field).maxLength = max;
     $(`${field}-label`).textContent = t(name);
   }
+  // The loop counts never change, so there is no new data to draw for them.
+  $('new').hidden = kind() === 'basics';
   const usesTarget = kind() === 'search' || kind() === 'structure';
   $input('target').disabled = !usesTarget;
   $('target-field').hidden = !usesTarget;
@@ -1458,6 +1940,7 @@ function newData(): void {
   seed++;
   [wordA, wordB] = WORD_PAIRS[(seed - 1) % WORD_PAIRS.length] ?? [wordA, wordB];
   [kmpText, kmpPattern] = KMP_PAIRS[(seed - 1) % KMP_PAIRS.length] ?? [kmpText, kmpPattern];
+  huffText = HUFF_TEXTS[(seed - 1) % HUFF_TEXTS.length] ?? huffText;
   values = randomArray(size, seed);
   grid = makeGrid(GRID_W, GRID_H, seed);
   target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? values[0] ?? 1;
@@ -1465,9 +1948,11 @@ function newData(): void {
   build();
 }
 
-const quizzable = (): boolean => kind() === 'sort' || kind() === 'search';
+const keyedSpec = (): (typeof KEYED_QUIZZES)[string] | undefined => KEYED_QUIZZES[algo];
+const quizzable = (): boolean => kind() === 'sort' || kind() === 'search' || keyedSpec() !== undefined;
 
-function optionLabel(a: ArrayAction): string {
+function optionLabel(a: string): string {
+  if (keyedSpec()) return t('qo_' + a, question?.vars ?? {});
   if (a === 'compare') return t(kind() === 'search' ? 'q_search_compare' : 'q_sort_compare');
   return t('q_' + a);
 }
@@ -1476,8 +1961,24 @@ function optionLabel(a: ArrayAction): string {
 function askQuestion(): void {
   stop();
   const from = question && answered !== null ? question.at + 1 : index;
-  question = nextQuestion(arrayTrace.steps, from);
+  const spec = keyedSpec();
+  if (spec) {
+    if (kind() === 'dp') {
+      // A table question names the cell about to be filled by its row and column, as the headers show them.
+      const cellOf = (i: number): Vars => {
+        const [r, k] = dpTrace.steps[i + 1]?.cell ?? [0, 0];
+        return { r: dpTrace.rows[r] ?? '', k: dpTrace.cols[k] ?? '' };
+      };
+      question = nextKeyedQuestion(spec, dpTrace.steps, from, cellOf);
+    } else {
+      const steps = kind() === 'network' ? netTrace.steps : kind() === 'greedy' ? greedyTrace.steps : demoSteps;
+      question = nextKeyedQuestion(spec, steps, from);
+    }
+  } else {
+    question = nextQuestion(arrayTrace.steps, from);
+  }
   answered = null;
+  hinted = false;
   quizEmpty = question === null;
   if (question) {
     goTo(question.at);
@@ -1490,7 +1991,7 @@ function askQuestion(): void {
 }
 
 /** Records the learner's answer, then plays the real next step so the animation shows what happened. */
-function answerQuestion(a: ArrayAction): void {
+function answerQuestion(a: string): void {
   if (!question || answered !== null) return;
   answered = a;
   score = record(score, a === question.answer);
@@ -1502,6 +2003,7 @@ function answerQuestion(a: ArrayAction): void {
 function resetQuiz(keepScore: boolean): void {
   question = null;
   answered = null;
+  hinted = false;
   quizEmpty = false;
   if (!keepScore) score = { asked: 0, right: 0 };
   renderQuiz();
@@ -1515,17 +2017,24 @@ function renderQuiz(): void {
   const options = $('quiz-options');
   const feedback = $('quiz-feedback');
   const button = $('quiz-start');
+  const hint = $('quiz-hint');
+  const hintText = $('quiz-hint-text');
+  hint.hidden = question === null || answered !== null || hinted;
+  hintText.hidden = question === null || !hinted;
+  if (question && hinted) {
+    hintText.textContent = t(keyedSpec() ? 'qh_' + algo : kind() === 'search' ? 'qh_search' : 'qh_sort', question.vars ?? {});
+  }
   options.replaceChildren();
   delete feedback.dataset['state'];
   feedback.textContent = '';
   if (!question) {
-    $('quiz-prompt').textContent = t(quizEmpty ? 'quizNone' : 'quizIntro');
+    $('quiz-prompt').textContent = t(quizEmpty ? 'quizNone' : keyedSpec() ? 'quizIntroDecide' : 'quizIntro');
     button.textContent = t('quizStart');
     button.hidden = false;
     return;
   }
   const q = question;
-  $('quiz-prompt').textContent = t('quizPrompt');
+  $('quiz-prompt').textContent = keyedSpec() ? t('qp_' + algo, q.vars ?? {}) : t('quizPrompt');
   q.options.forEach((a, i) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -1573,6 +2082,14 @@ function boot(): void {
   build();
 
   $input('search').addEventListener('input', renderNav);
+  $<HTMLSelectElement>('path').value = path;
+  $<HTMLSelectElement>('path').addEventListener('change', (ev) => {
+    const value = (ev.target as HTMLSelectElement).value;
+    path = value === 'beginner' || value === 'intermediate' || value === 'advanced' ? value : '';
+    savePath(path);
+    buildNav();
+    renderLesson();
+  });
   $input('search').addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter') {
       const first = $('topic-list').querySelector<HTMLButtonElement>('li:not([hidden]) .topic-btn');
@@ -1600,6 +2117,13 @@ function boot(): void {
   for (const field of ['word-a', 'word-b'] as const) {
     const input = $input(field);
     input.addEventListener('input', () => {
+      if (algo === 'huffman') {
+        const value = cleanWord(input.value, MAX_HUFF_TEXT);
+        if (!value) return;
+        huffText = value;
+        build();
+        return;
+      }
       if (algo === 'kmp') {
         const value = cleanWord(input.value, field === 'word-a' ? MAX_TEXT : MAX_PATTERN);
         if (!value) return;
@@ -1615,13 +2139,40 @@ function boot(): void {
       build();
     });
     input.addEventListener('change', () => {
-      if (algo === 'kmp') input.value = field === 'word-a' ? kmpText : kmpPattern;
+      if (algo === 'huffman') input.value = huffText;
+      else if (algo === 'kmp') input.value = field === 'word-a' ? kmpText : kmpPattern;
       else input.value = field === 'word-a' ? wordA : wordB;
     });
   }
   $input('scrub').addEventListener('input', (ev) => goTo(Number((ev.target as HTMLInputElement).value)));
   $('new').addEventListener('click', newData);
   $('quiz-start').addEventListener('click', askQuestion);
+  $('ch-run').addEventListener('click', () => void runChallenge());
+  $('ch-show').addEventListener('click', () => {
+    showSolution = !showSolution;
+    renderSolution();
+  });
+  $('ch-reset').addEventListener('click', () => {
+    const c = challenge(algo);
+    if (!c) return;
+    forgetCode(c.id);
+    renderChallenge();
+  });
+  $<HTMLTextAreaElement>('ch-code').addEventListener('keydown', (ev) => {
+    // Tab indents inside the editor; Escape leaves it, so keyboard users are never trapped.
+    if (ev.key === 'Tab' && !ev.shiftKey) {
+      ev.preventDefault();
+      const area = ev.target as HTMLTextAreaElement;
+      area.setRangeText('  ', area.selectionStart, area.selectionEnd, 'end');
+    } else if (ev.key === 'Escape') {
+      (ev.target as HTMLTextAreaElement).blur();
+    }
+  });
+  $('quiz-hint').addEventListener('click', () => {
+    hinted = true;
+    renderQuiz();
+    $('quiz-options').querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+  });
   $('code-copy').addEventListener('click', () => void copyListing());
   $('play').addEventListener('click', togglePlay);
   $('back').addEventListener('click', () => goTo(index - 1));

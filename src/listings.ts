@@ -190,6 +190,22 @@ function ternarySearch(values: number[], target: number): number {
   return a; // @done
 }`,
   },
+  shell: {
+    fn: 'shellSort',
+    args: [[5, 2, 9, 1, 7, 3]],
+    expected: [1, 2, 3, 5, 7, 9],
+    source: `function shellSort(a: number[]): number[] {
+  // Insertion sort on values gap apart; the gap is halved until it is 1.
+  for (let gap = Math.floor(a.length / 2); gap > 0; gap = Math.floor(gap / 2)) {
+    for (let i = gap; i < a.length; i++) {
+      for (let j = i; j >= gap && a[j] < a[j - gap]; j -= gap) { // @compare
+        [a[j - gap], a[j]] = [a[j], a[j - gap]]; // @swap
+      }
+    }
+  }
+  return a; // @done
+}`,
+  },
   selection: {
     fn: 'selectionSort',
     args: [[5, 2, 9, 1]],
@@ -947,6 +963,20 @@ class Trie {
   }
 }`,
   },
+  fib: {
+    fn: 'fib',
+    args: [10],
+    expected: 55,
+    source: `/** The n-th Fibonacci number, built bottom-up so each value is computed once. */
+function fib(n: number): number {
+  const t = new Array<number>(n + 1).fill(0);
+  t[1] = 1; // F(0) = 0 and F(1) = 1 @tr_dp_fib_base
+  for (let i = 2; i <= n; i++) {
+    t[i] = t[i - 1] + t[i - 2]; // @tr_dp_fib_fill
+  }
+  return t[n]; // @tr_dp_fib_done
+}`,
+  },
   lcs: {
     fn: 'lcs',
     args: ['KITTEN', 'SITTING'],
@@ -1048,6 +1078,36 @@ function knapsack(items: { w: number; v: number }[], capacity: number): number[]
     c -= items[i - 1].w; // its weight leaves less room for the rest
   }
   return chosen; // @tr_dp_ks_done @tr_dp_ks_empty
+}`,
+  },
+  floyd: {
+    fn: 'floydWarshall',
+    args: [
+      3,
+      [
+        { u: 0, v: 1, w: 4 },
+        { u: 1, v: 2, w: -2 },
+        { u: 0, v: 2, w: 5 },
+      ],
+    ],
+    expected: [
+      [0, 4, 2],
+      [Infinity, 0, -2],
+      [Infinity, Infinity, 0],
+    ],
+    source: `/** d[i][j]: the cheapest cost from node i to node j, for every pair at once. */
+function floydWarshall(n: number, edges: { u: number; v: number; w: number }[]): number[][] {
+  const d = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 0 : Infinity)));
+  for (const e of edges) d[e.u][e.v] = Math.min(d[e.u][e.v], e.w); // the direct edges @tr_dp_fw_base
+  for (let k = 0; k < n; k++) {
+    // From now on, a path may also go through node k. @tr_dp_fw_via
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        if (d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j]; // @tr_dp_fw_better
+      }
+    }
+  }
+  return d; // @tr_dp_fw_done
 }`,
   },
   queens: {
@@ -1312,6 +1372,78 @@ function prim(n: number, edges: Edge[]): Edge[] {
     }
   }
   return tree; // @tr_mst_done
+}`,
+  },
+  growth: {
+    fn: 'countLoops',
+    args: [8],
+    expected: { n: 8, linear: 8, quadratic: 64, logarithmic: 3 },
+    source: `/** How many times the body of three loop shapes runs for a given n. */
+function countLoops(n: number) {
+  let linear = 0;
+  for (let i = 0; i < n; i++) linear++; // one pass over n @tr_cx_lin
+  let quadratic = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) quadratic++; // n passes of n @tr_cx_quad
+  let logarithmic = 0;
+  for (let k = n; k > 1; k = Math.floor(k / 2)) logarithmic++; // halve until 1 @tr_cx_log
+  return { n, linear, quadratic, logarithmic }; // @tr_cx_done
+}`,
+  },
+  activity: {
+    fn: 'selectActivities',
+    args: [
+      [
+        { start: 1, end: 4 },
+        { start: 3, end: 5 },
+        { start: 0, end: 6 },
+        { start: 5, end: 7 },
+        { start: 8, end: 9 },
+      ],
+    ],
+    expected: [
+      { start: 1, end: 4 },
+      { start: 5, end: 7 },
+      { start: 8, end: 9 },
+    ],
+    source: `type Activity = { start: number; end: number };
+
+/** As many activities as possible with no two overlapping (greedy: earliest finish first). */
+function selectActivities(acts: Activity[]): Activity[] {
+  const byEnd = [...acts].sort((a, b) => a.end - b.end); // @tr_as_sort
+  const chosen: Activity[] = [];
+  let free = -Infinity; // when the last chosen activity ends
+  for (const a of byEnd) { // the next to finish @tr_as_look
+    if (a.start < free) continue; // overlaps the last one chosen @tr_as_skip
+    chosen.push(a); // @tr_as_keep
+    free = a.end;
+  }
+  return chosen; // @tr_as_done
+}`,
+  },
+  huffman: {
+    fn: 'huffmanCodes',
+    args: ['ABRACADABRA'],
+    expected: { A: '0', C: '100', D: '101', B: '110', R: '111' },
+    source: `type Node = { w: number; ch?: string; left?: Node; right?: Node };
+
+/** A code of 0s and 1s for each letter, shorter for frequent letters, none the start of another (Huffman). */
+function huffmanCodes(text: string): Record<string, string> {
+  const count = new Map<string, number>();
+  for (const c of text) count.set(c, (count.get(c) ?? 0) + 1);
+  let forest: Node[] = [...count].map(([ch, w]) => ({ w, ch })); // one tree per letter @tr_hf_start
+  while (forest.length > 1) {
+    forest.sort((a, b) => a.w - b.w); // ties keep their order
+    const [a, b] = forest; // the two lightest @tr_hf_pick
+    forest = [...forest.slice(2), { w: a.w + b.w, left: a, right: b }]; // join them @tr_hf_merge
+  }
+  const codes: Record<string, string> = {};
+  const walk = (n: Node, path: string): void => {
+    if (n.ch !== undefined) codes[n.ch] = path || '0'; // @tr_hf_codes
+    if (n.left) walk(n.left, path + '0');
+    if (n.right) walk(n.right, path + '1');
+  };
+  walk(forest[0], '');
+  return codes; // @tr_hf_done
 }`,
   },
   bellman: {

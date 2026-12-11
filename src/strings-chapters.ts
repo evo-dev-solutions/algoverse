@@ -33,6 +33,69 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     wordB: 'Second word',
 
     g_backtrack: 'Backtracking',
+    g_greedy: 'Greedy algorithms',
+    g_basics: 'Fundamentals',
+    alg_fib: 'Fibonacci numbers',
+    d_fib:
+      'The gentlest dynamic programming: F(n) = F(n−1) + F(n−2). Plain recursion computes the same values again and again; a table computes each one once, from the left, reading the two cells before it.',
+    use_fib:
+      'Learning the idea every table here uses: name the smaller answers, find the order that has them ready, store each once. The same shape counts ways to climb stairs or tile a strip.',
+    avoid_fib:
+      'You only need the last value: keep two numbers instead of a table, O(1) space. For huge n, matrix powers reach F(n) in O(log n) steps.',
+    note_fib: 'Plain recursion makes 2·F(n+1) − 1 calls, which grows like 1.618ⁿ; the table makes n − 1 additions.',
+    alg_floyd: 'Floyd-Warshall (all pairs)',
+    d_floyd:
+      'The cheapest cost between every pair of nodes at once. The table starts with the direct edges; then, for each node k in turn, every pair may route through k when that is cheaper. After the last k, every path has had every possible stop. Negative weights are fine without a negative loop.',
+    use_floyd: 'Small dense graphs where every pair matters: distance tables between cities, reachability, routing tables.',
+    avoid_floyd:
+      'Large graphs, or one start only: V³ grows fast. Run Dijkstra (no negative weights) or Bellman-Ford from the start you need.',
+    note_floyd:
+      'Three nested loops over the nodes, k outermost: the order matters, because a path through k may itself use any node before k. The graph here is the same kind as Bellman-Ford’s: directed, some weights negative, no loop.',
+    d_shell:
+      'Insertion sort, but first on values far apart. With a gap of n/2, then n/4, down to 1, each pass sorts the values that are gap places apart, so small values jump a long way in one swap. The last pass, with gap 1, is a plain insertion sort on an almost sorted array, which is fast.',
+    use_shell: 'Sorting in place with little code and no recursion, on small or medium arrays: embedded code, simple libraries.',
+    avoid_shell: 'You need a guaranteed O(n log n), or a stable sort: use merge sort or heap sort.',
+    note_shell:
+      'The cost depends on the gaps. Halving from n/2, as here, is Shell’s original choice and can reach O(n²); better gap lists (Ciura’s, or 1, 4, 13, 40…) bring the average down to about n^1.25.',
+    alg_growth: 'How work grows (Big O)',
+    d_growth:
+      'Before any algorithm: what makes code slow as data grows. Three loops are run for n = 2 to 64, and the chart counts how many times each body runs. Doubling n doubles one loop, quadruples a loop inside a loop, and adds a single step to a loop that halves n. Big O names that growth and ignores the constant details.',
+    use_growth:
+      'Choosing between two ways to do something on data that will grow: the slower-growing one wins once n is large, whatever the machine.',
+    avoid_growth: 'n stays tiny (a handful of items): constant costs dominate, and the simplest code is usually the best choice.',
+    note_growth:
+      'The counts are real: the page runs each loop and counts its body. O(n²) means the work grows like n × n, not that it is exactly n²; O(log n) is how many times n can be halved.',
+    cx_loop1: 'One loop',
+    cx_loop2: 'Loop in a loop',
+    cx_loophalf: 'Halving loop',
+    legend_cx_lin: 'One loop: n',
+    legend_cx_quad: 'Loop in a loop: n²',
+    legend_cx_log: 'Halving loop: log n',
+    alg_activity: 'Activity selection',
+    d_activity:
+      'Fit as many activities as possible into one room, with no two overlapping. Sort them by end time, then go down the list and keep each one that starts once the last kept one is over. The vertical line marks when the room is free again.',
+    use_activity:
+      'Booking one resource for as many requests as possible: a meeting room, a machine, a runway, a single CPU running whole jobs.',
+    avoid_activity:
+      'Activities have different values, or several rooms are available: the earliest-finish rule no longer gives the best answer (weighted intervals need dynamic programming).',
+    note_activity:
+      'Sorting costs O(n log n); the pass after it is O(n). Why it is safe: some best answer starts with the activity that ends first, since swapping it in for that answer’s first activity frees the room no later.',
+    alg_huffman: 'Huffman coding',
+    d_huffman:
+      'Give each letter a code of 0s and 1s, short for frequent letters, so the text takes as few bits as possible. Every letter starts as a tree weighted by its count; the two lightest trees are joined again and again until one is left. A letter’s code is its path from the top. Type your own text.',
+    use_huffman:
+      'Compression where letters (or bytes) are far from equally common: it is inside ZIP, gzip, PNG and JPEG. No code is the start of another, so the bits decode without separators.',
+    avoid_huffman:
+      'Every letter is about as common as the others: equal-length codes do as well. When the counts change along the text, adaptive or arithmetic coding does better.',
+    note_huffman:
+      'n is the text length and k the number of different letters. A heap makes each pick O(log k); this page re-sorts the waiting trees before each pick, which is simpler to follow. Why the greedy choice is safe: in some best tree, the two rarest letters are siblings at the bottom.',
+    m_trees: 'Trees left',
+    m_bits: 'Bits',
+    legend_hf_pick: 'Two lightest trees',
+    legend_hf_made: 'New node',
+    m_chosen: 'Kept',
+    m_free: 'Room free from',
+    legend_as_free: 'Room free from',
     alg_queens: 'N-Queens',
     d_queens:
       'Place n queens on an n × n board so that none can attack another: no two in the same row, column or diagonal. Go row by row and put each queen in the first safe column. When a row has no safe column left, take back the queen above and move it further right.',
@@ -162,6 +225,72 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     wordB: 'Second mot',
 
     g_backtrack: 'Retour sur trace',
+    g_greedy: 'Algorithmes gloutons',
+    g_basics: 'Fondamentaux',
+    alg_fib: 'Nombres de Fibonacci',
+    d_fib:
+      'La programmation dynamique la plus douce : F(n) = F(n−1) + F(n−2). La récursion simple recalcule les mêmes valeurs encore et encore ; un tableau calcule chacune une fois, de gauche à droite, en lisant les deux cases d’avant.',
+    use_fib:
+      'Apprendre l’idée de tous les tableaux d’ici : nommer les petites réponses, trouver l’ordre où elles sont prêtes, les ranger une fois. La même forme compte les façons de monter un escalier ou de paver une bande.',
+    avoid_fib:
+      'Seule la dernière valeur compte : garde deux nombres au lieu d’un tableau, en O(1). Pour un n énorme, les puissances de matrice atteignent F(n) en O(log n) étapes.',
+    note_fib: 'La récursion simple fait 2·F(n+1) − 1 appels, qui croissent comme 1,618ⁿ ; le tableau fait n − 1 additions.',
+    alg_floyd: 'Floyd-Warshall (toutes les paires)',
+    d_floyd:
+      'Le coût le plus bas entre chaque paire de nœuds, d’un coup. Le tableau part des arêtes directes ; puis, pour chaque nœud k à son tour, chaque paire peut passer par k si c’est moins cher. Après le dernier k, chaque chemin a pu faire toutes les étapes possibles. Les poids négatifs passent tant qu’aucune boucle n’est négative.',
+    use_floyd:
+      'Petits graphes denses où chaque paire compte : tables de distances entre villes, accessibilité, tables de routage.',
+    avoid_floyd:
+      'Grands graphes, ou un seul départ : V³ grandit vite. Lance Dijkstra (sans poids négatifs) ou Bellman-Ford depuis le départ voulu.',
+    note_floyd:
+      'Trois boucles imbriquées sur les nœuds, k à l’extérieur : l’ordre compte, car un chemin par k peut lui-même utiliser n’importe quel nœud avant k. Le graphe est du même genre que celui de Bellman-Ford : orienté, certains poids négatifs, sans boucle.',
+    d_shell:
+      'Le tri par insertion, mais d’abord sur des valeurs éloignées. Avec un écart de n/2, puis n/4, jusqu’à 1, chaque passe trie les valeurs séparées de cet écart, si bien qu’une petite valeur fait un grand saut en un seul échange. La dernière passe, d’écart 1, est un tri par insertion simple sur un tableau presque trié, donc rapide.',
+    use_shell:
+      'Trier sur place avec peu de code et sans récursion, sur des tableaux petits ou moyens : code embarqué, bibliothèques simples.',
+    avoid_shell: 'Il te faut un O(n log n) garanti, ou un tri stable : prends le tri fusion ou le tri par tas.',
+    note_shell:
+      'Le coût dépend des écarts. Diviser par deux depuis n/2, comme ici, est le choix d’origine de Shell et peut atteindre O(n²) ; de meilleures suites d’écarts (celle de Ciura, ou 1, 4, 13, 40…) ramènent la moyenne vers n^1,25.',
+    alg_growth: 'Comment le travail grandit (grand O)',
+    d_growth:
+      'Avant tout algorithme : ce qui rend un code lent quand les données grandissent. Trois boucles sont lancées pour n = 2 à 64, et le graphique compte combien de fois chaque corps tourne. Doubler n double une boucle, quadruple une boucle dans une boucle, et ajoute une seule étape à une boucle qui divise n par deux. Le grand O nomme cette croissance et ignore les détails constants.',
+    use_growth:
+      'Choisir entre deux façons de faire sur des données qui vont grandir : celle qui croît le moins gagne dès que n est grand, quelle que soit la machine.',
+    avoid_growth:
+      'n reste minuscule (quelques éléments) : les coûts constants dominent, et le code le plus simple est souvent le meilleur choix.',
+    note_growth:
+      'Les comptes sont réels : la page exécute chaque boucle et compte son corps. O(n²) veut dire que le travail croît comme n × n, pas qu’il vaut exactement n² ; O(log n) est le nombre de fois qu’on peut diviser n par deux.',
+    cx_loop1: 'Une boucle',
+    cx_loop2: 'Boucle dans une boucle',
+    cx_loophalf: 'Boucle qui divise',
+    legend_cx_lin: 'Une boucle : n',
+    legend_cx_quad: 'Boucle dans une boucle : n²',
+    legend_cx_log: 'Boucle qui divise : log n',
+    alg_activity: 'Sélection d’activités',
+    d_activity:
+      'Faire tenir le plus d’activités possible dans une salle, sans que deux se chevauchent. On les range par heure de fin, puis on parcourt la liste et on garde chacune qui commence une fois la dernière gardée terminée. Le trait vertical marque l’heure où la salle se libère.',
+    use_activity:
+      'Réserver une seule ressource pour le plus de demandes possible : une salle, une machine, une piste, un processeur qui exécute des tâches entières.',
+    avoid_activity:
+      'Les activités n’ont pas la même valeur, ou il y a plusieurs salles : la règle « la première qui finit » ne donne plus la meilleure réponse (les intervalles pondérés demandent la programmation dynamique).',
+    note_activity:
+      'Le tri coûte O(n log n), le passage qui suit O(n). Pourquoi c’est sûr : une meilleure réponse commence par l’activité qui finit en premier, car la mettre à la place de la première activité de cette réponse libère la salle au plus tard au même moment.',
+    alg_huffman: 'Codage de Huffman',
+    d_huffman:
+      'Donner à chaque lettre un code de 0 et de 1, court pour les lettres fréquentes, pour que le texte prenne le moins de bits possible. Chaque lettre commence comme un arbre qui pèse son nombre d’apparitions ; on réunit encore et encore les deux arbres les plus légers jusqu’à n’en garder qu’un. Le code d’une lettre est son chemin depuis le haut. Tape ton propre texte.',
+    use_huffman:
+      'La compression quand les lettres (ou les octets) sont loin d’être aussi fréquentes : on la trouve dans ZIP, gzip, PNG et JPEG. Aucun code n’est le début d’un autre, donc les bits se décodent sans séparateur.',
+    avoid_huffman:
+      'Toutes les lettres sont à peu près aussi fréquentes : des codes de même longueur font aussi bien. Quand les fréquences changent le long du texte, le codage adaptatif ou arithmétique fait mieux.',
+    note_huffman:
+      'n est la longueur du texte et k le nombre de lettres différentes. Un tas rend chaque choix O(log k) ; cette page retrie les arbres en attente avant chaque choix, ce qui est plus simple à suivre. Pourquoi le choix glouton est sûr : dans un meilleur arbre, les deux lettres les plus rares sont sœurs tout en bas.',
+    m_trees: 'Arbres restants',
+    m_bits: 'Bits',
+    legend_hf_pick: 'Les deux arbres les plus légers',
+    legend_hf_made: 'Nouveau nœud',
+    m_chosen: 'Gardées',
+    m_free: 'Salle libre à',
+    legend_as_free: 'Salle libre à partir de',
     alg_queens: 'N reines',
     d_queens:
       'Placer n reines sur un échiquier n × n sans qu’aucune ne puisse en attaquer une autre : jamais deux sur la même ligne, colonne ou diagonale. On avance ligne par ligne et on pose chaque reine dans la première colonne sûre. Quand une ligne n’a plus de colonne sûre, on reprend la reine du dessus et on la décale à droite.',

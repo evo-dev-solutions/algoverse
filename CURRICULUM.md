@@ -55,24 +55,29 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## E. Graphes
 
-| Algorithme                                                           | Niveau        | Statut                                               |
-| -------------------------------------------------------------------- | ------------- | ---------------------------------------------------- |
-| Parcours en largeur, en profondeur                                   | Fondamental   | Visualized (héritage 1.0.0, sur grille)              |
-| Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille)              |
-| Bellman-Ford, Floyd-Warshall, A\*                                    | Intermédiaire | Not started                                          |
-| Tri topologique, Kruskal, Prim                                       | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find) |
-| Bellman-Ford (poids négatifs)                                        | Avancé        | Visualized, Tested (contre Floyd-Warshall)           |
-| Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                                          |
+| Algorithme                                                           | Niveau        | Statut                                                  |
+| -------------------------------------------------------------------- | ------------- | ------------------------------------------------------- |
+| Parcours en largeur, en profondeur                                   | Fondamental   | Visualized (héritage 1.0.0, sur grille)                 |
+| Dijkstra                                                             | Intermédiaire | Visualized (héritage 1.0.0, sur grille)                 |
+| Floyd-Warshall (toutes les paires, tableau)                          | Avancé        | Visualized, Tested (contre Bellman-Ford de chaque nœud) |
+| A\*                                                                  | Intermédiaire | Not started                                             |
+| Tri topologique, Kruskal, Prim                                       | Intermédiaire | Visualized, Tested (graphe nœuds-arêtes, union-find)    |
+| Codage de Huffman (glouton)                                          | Avancé        | Visualized, Tested (codes sans préfixe, coût minimal)   |
+| Croissance du travail, grand O (fondamentaux)                        | Débutant      | Visualized, Tested (comptes réels des boucles)          |
+| Tri de Shell                                                         | Intermédiaire | Visualized, Tested (comparaisons et échanges)           |
+| Sélection d’activités (glouton)                                      | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)     |
+| Bellman-Ford (poids négatifs)                                        | Avancé        | Visualized, Tested (contre Floyd-Warshall)              |
+| Composantes fortement connexes, Tarjan, Kosaraju, détection de cycle | Avancé        | Not started                                             |
 
 ## F. Programmation dynamique
 
-| Problème                                            | Niveau        | Statut                                                               |
-| --------------------------------------------------- | ------------- | -------------------------------------------------------------------- |
-| Plus longue sous-suite commune (LCS)                | Intermédiaire | Visualized, Tested (tableau tracé, retour en arrière, mots au choix) |
-| Distance d'édition (Levenshtein)                    | Intermédiaire | Visualized, Tested (liste des modifications rejouée dans les tests)  |
-| Sac à dos 0/1                                       | Avancé        | Visualized, Tested (comparé à toutes les combinaisons d'objets)      |
-| Fibonacci (mémoïsation et tabulation)               | Fondamental   | Not started                                                          |
-| Rendu de monnaie, plus longue sous-suite croissante | Intermédiaire | Not started                                                          |
+| Problème                                              | Niveau        | Statut                                                               |
+| ----------------------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| Plus longue sous-suite commune (LCS)                  | Intermédiaire | Visualized, Tested (tableau tracé, retour en arrière, mots au choix) |
+| Distance d'édition (Levenshtein)                      | Intermédiaire | Visualized, Tested (liste des modifications rejouée dans les tests)  |
+| Sac à dos 0/1                                         | Avancé        | Visualized, Tested (comparé à toutes les combinaisons d'objets)      |
+| Fibonacci (tabulation, appels de la récursion simple) | Fondamental   | Visualized, Tested (valeurs et nombre d’appels comptés)              |
+| Rendu de monnaie, plus longue sous-suite croissante   | Intermédiaire | Not started                                                          |
 
 ## H. Retour arrière
 
