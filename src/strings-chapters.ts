@@ -42,6 +42,15 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Learning the idea every table here uses: name the smaller answers, find the order that has them ready, store each once. The same shape counts ways to climb stairs or tile a strip.',
     avoid_fib:
       'You only need the last value: keep two numbers instead of a table, O(1) space. For huge n, matrix powers reach F(n) in O(log n) steps.',
+    alg_kadane: 'Maximum subarray (Kadane)',
+    d_kadane:
+      'The run of neighbouring values with the largest sum, say the best stretch of days in a list of gains and losses. One pass is enough: the best run ending at a value either extends the best run ending just before, if that run sums to more than 0, or starts again from the value. The largest of these cells is the answer.',
+    use_kadane:
+      'The best stretch in a series of gains and losses: profit over consecutive days, the brightest strip of an image row, a signal’s strongest burst.',
+    avoid_kadane:
+      'The values need not be neighbours: then take every value above 0. Or you need the best stretch of a fixed length: use a sliding window.',
+    note_kadane:
+      'The page keeps the whole row so you can see it; the algorithm itself needs only two numbers, the best run ending here and the best seen so far, so it runs in O(1) extra memory.',
     alg_lis: 'Longest increasing subsequence',
     d_lis:
       'Keep as many values as possible, in their order, so that each kept value is larger than the one before. Cell i holds the longest such run ending with value i: it extends the longest run ending on a smaller earlier value. The longest cell, traced back, gives the values.',
@@ -68,6 +77,19 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Large graphs, or one start only: V³ grows fast. Run Dijkstra (no negative weights) or Bellman-Ford from the start you need.',
     note_floyd:
       'Three nested loops over the nodes, k outermost: the order matters, because a path through k may itself use any node before k. The graph here is the same kind as Bellman-Ford’s: directed, some weights negative, no loop.',
+    d_intro:
+      'What C++’s std::sort does. Quicksort is fast on average but quadratic when its pivots keep landing at one end, as on sorted input with the last value as pivot. IntroSort gives quicksort a budget of 2·⌊log2 n⌋ splits; a range still unsorted when the budget runs out is finished by heap sort, which is n log n whatever the order. Ranges of four values or fewer go to insertion sort. Try the “sorted” values to see heap sort take over.',
+    use_intro: 'A fast general sort in place, with a guaranteed worst case: the default sort of C++, and of .NET’s Array.Sort.',
+    avoid_intro: 'Equal values must keep their order: it is not stable. Use merge sort or Timsort.',
+    note_intro:
+      'Real implementations pick the pivot as the median of three values and use insertion sort on ranges of about 16; here the pivot is the last value, as in the quicksort topic, so that sorted input shows the switch to heap sort.',
+    d_tim:
+      'What Python and Java use to sort objects. Insertion sort is quick on a few values, merge sort on many, so Timsort does both: it sorts short runs of 4 values by insertion, then merges neighbouring runs, 4 + 4 into 8, 8 + 8 into 16, until one run is left. Watch the first phase swap inside small blocks, then the second write values back in order.',
+    use_tim:
+      'General-purpose sorting where equal values must keep their order, and where real data often arrives partly sorted: it is the default sort of Python, Java (for objects) and V8.',
+    avoid_tim: 'Memory is tight: the merges need a buffer up to half the array. Heap sort sorts in place.',
+    note_tim:
+      'Simplified here: runs have a fixed size of 4 and are merged in fixed pairs. Real Timsort uses runs of 32 to 64, first looks for runs already in order (so a sorted array costs only n − 1 comparisons, O(n), where this version still merges), keeps a stack of runs with balance rules, and “gallops” when one side keeps winning a merge.',
     d_shell:
       'Insertion sort, but first on values far apart. With a gap of n/2, then n/4, down to 1, each pass sorts the values that are gap places apart, so small values jump a long way in one swap. The last pass, with gap 1, is a plain insertion sort on an almost sorted array, which is fast.',
     use_shell: 'Sorting in place with little code and no recursion, on small or medium arrays: embedded code, simple libraries.',
@@ -182,6 +204,27 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_prim:
       'O(E log V) needs a binary heap. This page picks the cheapest waiting node by scanning all of them and scans the edge list for each node, which is simpler to follow but slower.',
     m_output: 'Output',
+    alg_flow: 'Maximum flow (Edmonds-Karp)',
+    d_flow:
+      'How much can travel from A to the far right node when each edge has a capacity? Find the shortest path that still has room, push as much as its tightest edge allows, and repeat. A path may also run backwards along an edge that already carries flow, which reroutes what was sent before. When no path has room, the flow is as large as it can be.',
+    use_flow:
+      'Capacities of pipes, roads and networks; matching people to jobs or students to projects; splitting an image into foreground and background; scheduling with limited resources.',
+    avoid_flow:
+      'Edges also have a cost per unit and the cheapest way to send a given amount matters: that is min-cost flow. Or the graph is huge and dense: push-relabel or Dinic’s algorithm are faster.',
+    note_flow:
+      'Taking the shortest path each time bounds the rounds by V·E, each found by one breadth-first search, hence O(V·E²). The edges left full at the end form a minimum cut: no cut is cheaper than the maximum flow, and this one costs exactly as much.',
+    m_flow: 'Flow',
+    m_paths: 'Paths used',
+    alg_scc: 'Strongly connected components (Kosaraju)',
+    d_scc:
+      'Split a graph of arrows into groups where every node can reach every other and come back. Pass 1 walks depth-first and numbers nodes as they finish. Pass 2 takes them from the last finished and walks the arrows backwards: whatever it reaches that is not yet placed belongs to the same group.',
+    use_scc:
+      'Finding loops of mutual dependency (modules, spreadsheets), groups of web pages or accounts that all link to each other, and shrinking any graph to a graph of groups with no cycle, which can then be sorted topologically.',
+    avoid_scc:
+      'The graph has no direction: connected components (one breadth-first or depth-first search, or union-find) answer the same question more simply.',
+    note_scc:
+      'Two depth-first passes, each O(V + E). This page scans the whole edge list at each node, hence its V·E term. Tarjan’s algorithm finds the same groups in a single pass, at the cost of a low-link number per node.',
+    m_components: 'Components',
     alg_cycle: 'Cycle detection (depth-first)',
     d_cycle:
       'Does following the arrows ever lead back where you started? Walk depth-first and keep the current path. An arrow to a new node goes deeper; an arrow to a node already finished (✓) cannot close a loop; an arrow back to a node still on the path (●) closes one, and that part of the path is the cycle.',
@@ -225,6 +268,46 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_rc_now: 'Current call',
     legend_rc_stack: 'Waiting on the stack (ringed)',
     legend_rc_done: 'Returned (value below)',
+    alg_segment: 'Segment tree (range minimum)',
+    d_segment:
+      'The smallest value in any range, still quick after values change. Each bar holds the minimum of the positions it spans and is split into two halves below it. A query takes a bar whole when it lies inside the range, skips it when it lies outside, and opens its two halves otherwise.',
+    use_segment:
+      'Range questions on changing data: the lowest price in a window, the highest load over a time span, range sums or counts, and with lazy updates, adding to a whole range at once.',
+    avoid_segment:
+      'Only sums are needed: a Fenwick tree is shorter and lighter. Or the data never changes: a sparse table answers range minimum in O(1).',
+    note_segment:
+      'A query opens at most two bars per level that are partly inside, so it visits O(log n) bars. An update rewrites one leaf and its log₂ n ancestors. The tree has fewer than 2n bars.',
+    m_visited: 'Bars visited',
+    m_best: 'Best so far',
+    legend_sg_in: 'Taken whole',
+    legend_sg_split: 'Split into halves',
+    legend_sg_out: 'Outside, skipped',
+    alg_bloom: 'Bloom filter',
+    d_bloom:
+      'A set in a few bits that can be wrong in one direction only. Adding a value sets the k bits its k hash functions point to. Asking checks those bits: one still 0 proves the value was never added, but all of them at 1 only means maybe, because other values may have set them. Here m = 16 bits and k = 3 hashes of the form (a·x + b) mod 16.',
+    use_bloom:
+      'A quick “surely not” before a slow lookup: a database skipping disk reads for keys it does not hold, a browser checking a list of bad sites, a cache avoiding misses.',
+    avoid_bloom:
+      'A wrong yes costs too much, or values must be removed: plain bits cannot be cleared safely (a counting filter can).',
+    note_bloom:
+      'With n values in m bits and k hashes, the chance of a false positive is about (1 − e^(−kn/m))^k. With 5 values in 16 bits and 3 hashes that is about 19 %; real filters use about 10 bits per value for 1 %.',
+    m_bits_on: 'Bits at 1',
+    m_added: 'Values added',
+    legend_bl_bit: 'Bit being set or checked',
+    legend_bl_hash: 'The bits of the current value',
+    alg_fenwick: 'Fenwick tree (prefix sums)',
+    d_fenwick:
+      'Sums of the first i values that stay quick to read while the values change. Cell i holds the sum of a block ending at i, as long as the lowest set bit of i. A prefix sum adds a few blocks, clearing that bit each time; an update adds to a few blocks, adding that bit each time. Each bar below the values is one cell and the block it covers.',
+    use_fenwick:
+      'Running totals that keep changing: scores and leaderboards, counting inversions, frequency tables, sums over a range of days in a live dashboard.',
+    avoid_fenwick:
+      'The values never change (a plain array of prefix sums answers in O(1)), or you need the minimum or maximum of a range: a segment tree handles those.',
+    note_fenwick:
+      'Both operations touch at most log₂ n + 1 cells, because each step clears or adds the lowest set bit. A range sum is two prefix sums: sum(1..r) − sum(1..l − 1).',
+    m_touched: 'Cells touched',
+    m_running: 'Running total',
+    legend_fw_cell: 'Cell read or written',
+    legend_fw_span: 'Positions it covers',
     alg_uf: 'Union-find (disjoint sets)',
     d_uf: 'Keep track of which items belong together as groups merge. Each group is a tree of parent links, named by its root. find(x) climbs to the root; union(a, b) hangs the smaller tree’s root under the larger one’s. Along the way, find points every node it passed straight at the root, so the trees stay almost flat.',
     use_uf:
@@ -292,6 +375,15 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Apprendre l’idée de tous les tableaux d’ici : nommer les petites réponses, trouver l’ordre où elles sont prêtes, les ranger une fois. La même forme compte les façons de monter un escalier ou de paver une bande.',
     avoid_fib:
       'Seule la dernière valeur compte : garde deux nombres au lieu d’un tableau, en O(1). Pour un n énorme, les puissances de matrice atteignent F(n) en O(log n) étapes.',
+    alg_kadane: 'Sous-tableau de somme maximale (Kadane)',
+    d_kadane:
+      'La suite de valeurs voisines dont la somme est la plus grande, par exemple la meilleure série de jours dans une liste de gains et de pertes. Un seul passage suffit : la meilleure suite qui finit sur une valeur prolonge la meilleure suite qui finit juste avant si celle-ci fait plus que 0, et repart de la valeur sinon. La plus grande de ces cases est la réponse.',
+    use_kadane:
+      'La meilleure période dans une série de gains et de pertes : bénéfice sur des jours consécutifs, bande la plus claire d’une ligne d’image, pic le plus fort d’un signal.',
+    avoid_kadane:
+      'Les valeurs n’ont pas besoin d’être voisines : prends alors toutes celles au-dessus de 0. Ou il te faut la meilleure période d’une longueur fixe : prends une fenêtre glissante.',
+    note_kadane:
+      'La page garde toute la ligne pour que tu la voies ; l’algorithme lui-même n’a besoin que de deux nombres, la meilleure suite qui finit ici et la meilleure vue jusque-là, donc O(1) de mémoire en plus.',
     alg_lis: 'Plus longue sous-suite croissante',
     d_lis:
       'Garder le plus de valeurs possible, dans leur ordre, de sorte que chacune soit plus grande que la précédente. La case i contient la plus longue telle suite qui finit par la valeur i : elle prolonge la plus longue suite qui finit sur une valeur plus petite placée avant. La case la plus longue, remontée, donne les valeurs.',
@@ -320,6 +412,20 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Grands graphes, ou un seul départ : V³ grandit vite. Lance Dijkstra (sans poids négatifs) ou Bellman-Ford depuis le départ voulu.',
     note_floyd:
       'Trois boucles imbriquées sur les nœuds, k à l’extérieur : l’ordre compte, car un chemin par k peut lui-même utiliser n’importe quel nœud avant k. Le graphe est du même genre que celui de Bellman-Ford : orienté, certains poids négatifs, sans boucle.',
+    d_intro:
+      'Ce que fait std::sort en C++. Le tri rapide est rapide en moyenne, mais quadratique quand ses pivots tombent sans cesse à un bout, comme sur une entrée triée avec la dernière valeur pour pivot. IntroSort donne au tri rapide un budget de 2·⌊log2 n⌋ découpes ; une plage pas encore triée quand le budget est épuisé est finie par le tri par tas, en n log n quel que soit l’ordre. Les plages de quatre valeurs ou moins passent au tri par insertion. Essaie les valeurs « triées » pour voir le tri par tas prendre le relais.',
+    use_intro: 'Un tri général rapide, sur place, avec un pire cas garanti : le tri par défaut de C++ et de Array.Sort en .NET.',
+    avoid_intro: 'Les valeurs égales doivent garder leur ordre : il n’est pas stable. Prends le tri fusion ou Timsort.',
+    note_intro:
+      'Les vraies versions prennent pour pivot la médiane de trois valeurs et trient par insertion les plages d’environ 16 ; ici le pivot est la dernière valeur, comme dans le sujet du tri rapide, pour que l’entrée triée montre le passage au tri par tas.',
+    d_tim:
+      'Ce que Python et Java utilisent pour trier des objets. Le tri par insertion est rapide sur peu de valeurs, le tri fusion sur beaucoup : Timsort fait les deux. Il trie par insertion de courtes séries de 4 valeurs, puis fusionne les séries voisines, 4 + 4 en 8, 8 + 8 en 16, jusqu’à n’en garder qu’une. Regarde la première phase échanger dans de petits blocs, puis la seconde réécrire les valeurs dans l’ordre.',
+    use_tim:
+      'Le tri courant, quand les valeurs égales doivent garder leur ordre et que les vraies données arrivent souvent en partie triées : c’est le tri par défaut de Python, de Java (pour les objets) et de V8.',
+    avoid_tim:
+      'La mémoire est limitée : les fusions demandent un tampon jusqu’à la moitié du tableau. Le tri par tas trie sur place.',
+    note_tim:
+      'Simplifié ici : les séries ont une taille fixe de 4 et sont fusionnées par paires fixes. Le vrai Timsort prend des séries de 32 à 64, cherche d’abord les séries déjà en ordre (un tableau trié ne coûte alors que n − 1 comparaisons, O(n), là où cette version fusionne quand même), garde une pile de séries avec des règles d’équilibre, et « galope » quand un côté gagne la fusion trop souvent.',
     d_shell:
       'Le tri par insertion, mais d’abord sur des valeurs éloignées. Avec un écart de n/2, puis n/4, jusqu’à 1, chaque passe trie les valeurs séparées de cet écart, si bien qu’une petite valeur fait un grand saut en un seul échange. La dernière passe, d’écart 1, est un tri par insertion simple sur un tableau presque trié, donc rapide.',
     use_shell:
@@ -442,6 +548,27 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_prim:
       'O(E log V) demande un tas binaire. Cette page cherche le nœud en attente le moins cher en les parcourant tous et parcourt la liste des arêtes pour chaque nœud : plus simple à suivre, mais plus lent.',
     m_output: 'Sortis',
+    alg_flow: 'Flot maximum (Edmonds-Karp)',
+    d_flow:
+      'Combien peut circuler de A jusqu’au nœud le plus à droite quand chaque arête a une capacité ? On cherche le chemin le plus court qui a encore de la marge, on y pousse autant que permet son arête la plus serrée, et on recommence. Un chemin peut aussi remonter une arête qui porte déjà du flot, ce qui réoriente ce qui avait été envoyé. Quand plus aucun chemin n’a de marge, le flot est maximal.',
+    use_flow:
+      'Capacités de tuyaux, de routes et de réseaux ; affecter des personnes à des postes ou des élèves à des projets ; séparer le premier plan et le fond d’une image ; planifier avec des ressources limitées.',
+    avoid_flow:
+      'Les arêtes ont aussi un coût par unité et il faut la façon la moins chère d’envoyer une quantité : c’est le flot de coût minimum. Ou le graphe est énorme et dense : push-relabel ou Dinic sont plus rapides.',
+    note_flow:
+      'Prendre le chemin le plus court à chaque fois borne le nombre de tours par V·E, chacun trouvé par un parcours en largeur, d’où O(V·E²). Les arêtes pleines à la fin forment une coupe minimum : aucune coupe ne coûte moins que le flot maximum, et celle-ci coûte exactement autant.',
+    m_flow: 'Flot',
+    m_paths: 'Chemins utilisés',
+    alg_scc: 'Composantes fortement connexes (Kosaraju)',
+    d_scc:
+      'Découper un graphe fléché en groupes où chaque nœud peut atteindre tous les autres et revenir. La passe 1 parcourt en profondeur et numérote les nœuds quand ils sont terminés. La passe 2 les reprend du dernier terminé et suit les flèches à l’envers : tout ce qu’elle atteint et qui n’est pas encore placé est dans le même groupe.',
+    use_scc:
+      'Trouver des boucles de dépendances mutuelles (modules, tableurs), des groupes de pages ou de comptes qui se citent tous, et réduire un graphe à un graphe de groupes sans cycle, qu’on peut ensuite trier topologiquement.',
+    avoid_scc:
+      'Le graphe n’a pas de sens : les composantes connexes (un seul parcours, ou union-find) répondent plus simplement.',
+    note_scc:
+      'Deux parcours en profondeur, chacun en O(V + E). Cette page parcourt toute la liste des arêtes à chaque nœud, d’où son terme V·E. L’algorithme de Tarjan trouve les mêmes groupes en une seule passe, au prix d’un numéro « low-link » par nœud.',
+    m_components: 'Composantes',
     alg_cycle: 'Détection de cycle (en profondeur)',
     d_cycle:
       'En suivant les flèches, peut-on revenir à son point de départ ? On avance en profondeur en gardant le chemin en cours. Une flèche vers un nœud nouveau fait descendre ; une flèche vers un nœud déjà terminé (✓) ne peut pas fermer de boucle ; une flèche vers un nœud encore sur le chemin (●) en ferme une, et ce morceau de chemin est le cycle.',
@@ -486,6 +613,46 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_rc_now: 'Appel en cours',
     legend_rc_stack: 'En attente sur la pile (cerclé)',
     legend_rc_done: 'A répondu (valeur dessous)',
+    alg_segment: 'Arbre de segments (minimum sur une plage)',
+    d_segment:
+      'La plus petite valeur de n’importe quelle plage, toujours rapide après des changements. Chaque barre contient le minimum des positions qu’elle couvre et se coupe en deux moitiés en dessous. Une requête prend une barre entière quand elle est dans la plage, l’ignore quand elle est dehors, et ouvre ses deux moitiés sinon.',
+    use_segment:
+      'Questions sur des plages de données qui changent : le prix le plus bas d’une fenêtre, la charge la plus haute sur une période, sommes ou comptes sur une plage, et avec des mises à jour paresseuses, ajouter à toute une plage d’un coup.',
+    avoid_segment:
+      'Seules des sommes sont utiles : un arbre de Fenwick est plus court et plus léger. Ou les données ne changent jamais : une table creuse répond au minimum d’une plage en O(1).',
+    note_segment:
+      'Une requête ouvre au plus deux barres par niveau en partie dedans, elle visite donc O(log n) barres. Une mise à jour réécrit une feuille et ses log₂ n ancêtres. L’arbre a moins de 2n barres.',
+    m_visited: 'Barres visitées',
+    m_best: 'Meilleur pour l’instant',
+    legend_sg_in: 'Prise entière',
+    legend_sg_split: 'Coupée en deux',
+    legend_sg_out: 'Dehors, ignorée',
+    alg_bloom: 'Filtre de Bloom',
+    d_bloom:
+      'Un ensemble en quelques bits, qui ne peut se tromper que dans un sens. Ajouter une valeur met à 1 les k bits que désignent ses k fonctions de hachage. Demander vérifie ces bits : un seul encore à 0 prouve que la valeur n’a jamais été ajoutée, mais tous à 1 veut seulement dire peut-être, car d’autres valeurs ont pu les mettre. Ici m = 16 bits et k = 3 hachages de la forme (a·x + b) mod 16.',
+    use_bloom:
+      'Un « sûrement pas » rapide avant une recherche lente : une base de données qui évite de lire le disque pour une clé absente, un navigateur qui vérifie une liste de sites dangereux, un cache qui évite les échecs.',
+    avoid_bloom:
+      'Un faux oui coûte trop cher, ou il faut retirer des valeurs : de simples bits ne peuvent pas être remis à 0 sans risque (un filtre à compteurs le peut).',
+    note_bloom:
+      'Avec n valeurs dans m bits et k hachages, la probabilité d’un faux positif vaut environ (1 − e^(−kn/m))^k. Avec 5 valeurs dans 16 bits et 3 hachages, environ 19 % ; les vrais filtres prennent environ 10 bits par valeur pour 1 %.',
+    m_bits_on: 'Bits à 1',
+    m_added: 'Valeurs ajoutées',
+    legend_bl_bit: 'Bit mis à 1 ou vérifié',
+    legend_bl_hash: 'Les bits de la valeur en cours',
+    alg_fenwick: 'Arbre de Fenwick (sommes de préfixes)',
+    d_fenwick:
+      'Des sommes des i premières valeurs qui restent rapides à lire pendant que les valeurs changent. La case i contient la somme d’un bloc qui finit en i, aussi long que le bit le plus bas de i. Une somme de préfixe additionne quelques blocs en effaçant ce bit à chaque fois ; une mise à jour ajoute à quelques blocs en ajoutant ce bit. Chaque barre sous les valeurs est une case et le bloc qu’elle couvre.',
+    use_fenwick:
+      'Des totaux qui changent sans cesse : scores et classements, compter des inversions, tables de fréquences, sommes sur une plage de jours dans un tableau de bord en direct.',
+    avoid_fenwick:
+      'Les valeurs ne changent jamais (un simple tableau de sommes de préfixes répond en O(1)), ou il faut le minimum ou le maximum d’une plage : un arbre de segments s’en charge.',
+    note_fenwick:
+      'Les deux opérations touchent au plus log₂ n + 1 cases, car chaque pas efface ou ajoute le bit le plus bas. Une somme sur une plage, ce sont deux sommes de préfixes : somme(1..r) − somme(1..l − 1).',
+    m_touched: 'Cases touchées',
+    m_running: 'Total courant',
+    legend_fw_cell: 'Case lue ou écrite',
+    legend_fw_span: 'Positions qu’elle couvre',
     alg_uf: 'Union-find (ensembles disjoints)',
     d_uf: 'Savoir quels éléments vont ensemble pendant que des groupes fusionnent. Chaque groupe est un arbre de liens vers le parent, nommé par sa racine. find(x) monte jusqu’à la racine ; union(a, b) accroche la racine du plus petit arbre sous celle du plus grand. Au passage, find fait pointer chaque nœud traversé droit sur la racine, et les arbres restent presque plats.',
     use_uf:

@@ -1281,3 +1281,37 @@ button.small {
   height: 1.1rem;
   accent-color: var(--accent);
 }
+
+/* Typed values and preset shapes for the array topics. */
+.values-block {
+  flex: 1 1 100%;
+  display: grid;
+  gap: 0.4rem;
+}
+.values-field input {
+  width: 100%;
+  font-family: var(--mono);
+}
+.values-field input[aria-invalid='true'] {
+  border-color: var(--bad);
+  outline-color: var(--bad);
+}
+.values-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.values-help[data-state='bad'] {
+  color: var(--bad);
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.presets button.small {
+  margin-left: 0;
+}

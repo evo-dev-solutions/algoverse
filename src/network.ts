@@ -36,6 +36,8 @@ export interface NetStep {
   total: number;
   /** The current pass over the edges (Bellman-Ford), or 0. */
   round: number;
+  /** Text to show on each edge instead of its weight (max flow: flow / capacity). */
+  edgeText?: readonly string[];
   action: NetAction;
   message: string;
   say: Say;
@@ -80,7 +82,7 @@ const CANDIDATES: readonly (readonly [number, number])[] = [
  * earlier to the later node of a random order, so it never has a cycle. A signed graph is directed, starts that
  * order at A so A reaches as much as it can, and shifts weights to -2 to 6.
  */
-export function makeNet(seed: number, directed: boolean, signed = false, cyclic = false): Net {
+export function makeNet(seed: number, directed: boolean, signed = false, cyclic: boolean | number = false): Net {
   const rnd = mulberry32(seed * 104729 + (signed ? 11 : directed ? 7 : 3));
   const order = CANDIDATES.map((e, i) => ({ e, i, r: rnd() })).sort((a, b) => a.r - b.r);
   const parent = PLACES.map((_, i) => i);
@@ -112,7 +114,19 @@ export function makeNet(seed: number, directed: boolean, signed = false, cyclic 
       [edges[i], edges[j]] = [edges[j] as Edge, edges[i] as Edge];
     }
   }
-  if (cyclic && rnd() < 0.6) closeLoop(edges);
+  if (cyclic === true && rnd() < 0.6) closeLoop(edges);
+  // Several loops: turn round that many arrows, picked at random among those that close one.
+  if (typeof cyclic === 'number') {
+    const turned = new Set<number>();
+    for (let i = 0; i < cyclic; i++) {
+      const options = edges.flatMap((e, k) => (!turned.has(k) && reaches(edges, e.u, e.v, k) ? [k] : []));
+      const k = options[Math.floor(rnd() * options.length)];
+      const e = k === undefined ? undefined : edges[k];
+      if (k === undefined || !e) break;
+      edges[k] = { u: e.v, v: e.u, w: e.w };
+      turned.add(k);
+    }
+  }
   return { pos: PLACES, edges, directed: directed || signed, weighted: !directed || signed };
 }
 
@@ -147,6 +161,7 @@ class Recorder {
   readonly order: number[] = [];
   total = 0;
   round = 0;
+  edgeText: string[] | null = null;
   readonly steps: NetStep[] = [];
 
   constructor(net: Net) {
@@ -163,6 +178,7 @@ class Recorder {
       order: [...this.order],
       total: this.total,
       round: this.round,
+      ...(this.edgeText ? { edgeText: [...this.edgeText] } : {}),
       action,
       ...caption(key, vars),
     });
@@ -426,6 +442,149 @@ export function findCycle(net: Net): NetTrace {
   return { net, steps: t.steps };
 }
 
+/**
+ * Strongly connected components by Kosaraju. Pass 1: depth-first along the arrows, numbering each node when it
+ * finishes. Pass 2: take nodes from the last finished down, and walk the arrows backwards from each one not yet
+ * placed: every node reached that way, and still free, is in its component. Labels: the finish number in pass 1,
+ * then the component number.
+ */
+export function kosaraju(net: Net): NetTrace {
+  const t = new Recorder(net);
+  const n = net.pos.length;
+  t.push('start', 'tr_scc_start');
+  const finished: number[] = [];
+  const visit = (u: number): void => {
+    t.nodes[u] = 'active';
+    t.push('take', 'tr_scc_enter', { u: name(u) });
+    net.edges.forEach((e, k) => {
+      if (e.u !== u || t.nodes[e.v] !== 'idle') return;
+      t.edges[k] = 'active';
+      t.push('edge', 'tr_scc_go', { u: name(u), v: name(e.v) });
+      t.edges[k] = 'idle';
+      visit(e.v);
+    });
+    t.nodes[u] = 'done';
+    finished.push(u);
+    t.labels[u] = String(finished.length);
+    t.push('update', 'tr_scc_finish', { u: name(u), k: finished.length });
+  };
+  for (let s = 0; s < n; s++) if (t.nodes[s] === 'idle') visit(s);
+  // Pass 2 on the reversed arrows.
+  const comp = new Array<number>(n).fill(-1);
+  t.nodes.fill('idle');
+  t.push('ready', 'tr_scc_pass2', { order: [...finished].reverse().map(name).join(', ') });
+  let count = 0;
+  const gather = (u: number, c: number): void => {
+    comp[u] = c;
+    t.nodes[u] = 'active';
+    t.labels[u] = String(c + 1);
+    net.edges.forEach((e, k) => {
+      if (e.v !== u || comp[e.u] !== -1) return;
+      t.edges[k] = 'kept';
+      t.push('keep', 'tr_scc_back', { u: name(u), v: name(e.u), c: c + 1 });
+      gather(e.u, c);
+    });
+  };
+  for (const s of [...finished].reverse()) {
+    if (comp[s] !== -1) continue;
+    t.labels[s] = String(count + 1);
+    t.push('take', 'tr_scc_root', { u: name(s), c: count + 1 });
+    gather(s, count);
+    const members = comp.flatMap((c, i) => (c === count ? [i] : []));
+    for (const m of members) t.nodes[m] = 'done';
+    t.order.push(members.length);
+    t.push('done', 'tr_scc_comp', { c: count + 1, nodes: members.map(name).join(', '), k: members.length });
+    count++;
+  }
+  t.total = count;
+  // Arrows between components stay grey; arrows inside one are green.
+  net.edges.forEach((e, k) => (t.edges[k] = comp[e.u] === comp[e.v] ? 'kept' : 'dropped'));
+  t.push('done', 'tr_scc_done', { k: count });
+  return { net, steps: t.steps };
+}
+
+/**
+ * Maximum flow from A to the last node by Edmonds-Karp: repeatedly find the shortest path (fewest edges) that
+ * can still carry more, along edges with room left or backwards along edges that already carry flow, and push
+ * as much as its tightest edge allows. When no path is left, the nodes still reachable from A mark a minimum cut.
+ * Capacities are the graph's weights shifted to 1..9. Edges show flow / capacity.
+ */
+export function edmondsKarp(input: Net): NetTrace {
+  const net: Net = { ...input, edges: input.edges.map((e) => ({ ...e, w: Math.max(1, e.w + 3) })) };
+  const t = new Recorder(net);
+  const n = net.pos.length;
+  const s = 0;
+  const sink = n - 1;
+  const flow = net.edges.map(() => 0);
+  const text = (): void => {
+    t.edgeText = net.edges.map((e, k) => `${flow[k] ?? 0}/${e.w}`);
+  };
+  const paint = (): void => {
+    net.edges.forEach((_, k) => (t.edges[k] = (flow[k] ?? 0) > 0 ? 'kept' : 'idle'));
+  };
+  text();
+  t.nodes[s] = 'ready';
+  t.nodes[sink] = 'ready';
+  t.push('start', 'tr_mf_start', { s: name(s), t: name(sink) });
+  const reachable = (): { seen: boolean[]; via: [number, 1 | -1][] } => {
+    const seen = new Array<boolean>(n).fill(false);
+    const via: [number, 1 | -1][] = new Array(n).fill([-1, 1]);
+    seen[s] = true;
+    const queue = [s];
+    while (queue.length) {
+      const x = queue.shift() ?? s;
+      net.edges.forEach((e, k) => {
+        if (e.u === x && !seen[e.v] && (flow[k] ?? 0) < e.w) {
+          seen[e.v] = true;
+          via[e.v] = [k, 1];
+          queue.push(e.v);
+        } else if (e.v === x && !seen[e.u] && (flow[k] ?? 0) > 0) {
+          seen[e.u] = true;
+          via[e.u] = [k, -1];
+          queue.push(e.u);
+        }
+      });
+    }
+    return { seen, via };
+  };
+  for (;;) {
+    const { seen, via } = reachable();
+    if (!seen[sink]) {
+      // The cut: edges from the reachable side to the other, every one of them full.
+      t.nodes.forEach((_, i) => (t.nodes[i] = seen[i] ? 'done' : 'idle'));
+      const cut = net.edges.flatMap((e, k) => (seen[e.u] && !seen[e.v] ? [k] : []));
+      net.edges.forEach((_, k) => (t.edges[k] = cut.includes(k) ? 'active' : (flow[k] ?? 0) > 0 ? 'kept' : 'dropped'));
+      t.push('done', 'tr_mf_done', {
+        f: t.total,
+        cut: cut.map((k) => `${name(net.edges[k]?.u ?? 0)}→${name(net.edges[k]?.v ?? 0)}`).join(', ') || '–',
+      });
+      return { net, steps: t.steps };
+    }
+    // Walk the path back from the sink and find its tightest edge.
+    const path: [number, 1 | -1][] = [];
+    for (let x = sink; x !== s; ) {
+      const [k, dir] = via[x] ?? [-1, 1];
+      const e = net.edges[k];
+      if (!e) break;
+      path.unshift([k, dir]);
+      x = dir === 1 ? e.u : e.v;
+    }
+    const room = path.map(([k, dir]) => (dir === 1 ? (net.edges[k]?.w ?? 0) - (flow[k] ?? 0) : (flow[k] ?? 0)));
+    const b = Math.min(...room);
+    paint();
+    for (const [k] of path) t.edges[k] = 'active';
+    const nodes = [s, ...path.map(([k, dir]) => (dir === 1 ? (net.edges[k]?.v ?? 0) : (net.edges[k]?.u ?? 0)))];
+    t.round++;
+    const back = path.some(([, dir]) => dir === -1);
+    t.push('take', back ? 'tr_mf_path_back' : 'tr_mf_path', { path: nodes.map(name).join(' → '), b });
+    for (const [k, dir] of path) flow[k] = (flow[k] ?? 0) + dir * b;
+    t.total += b;
+    text();
+    paint();
+    t.push('update', 'tr_mf_push', { b, f: t.total });
+  }
+}
+
 /** The topics this module draws, in learning order. */
 export const NETWORK_ALGOS = {
   topo: { directed: true, run: topoSort },
@@ -433,5 +592,7 @@ export const NETWORK_ALGOS = {
   prim: { directed: false, run: prim },
   bellman: { directed: true, signed: true, run: bellmanFord },
   cycle: { directed: true, cyclic: true, run: findCycle },
+  scc: { directed: true, cyclic: 2, run: kosaraju },
+  flow: { directed: true, signed: true, run: edmondsKarp },
 } as const;
 export type NetworkId = keyof typeof NETWORK_ALGOS;

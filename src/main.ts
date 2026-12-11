@@ -5,8 +5,10 @@ import type { Vars } from './trace-text';
 import { LINEAR_SORTS } from './sorting-linear';
 import { compareSorts, movesAt } from './compare';
 import { ADVANCED_SEARCHES } from './search-advanced';
+import { PAIR_SEARCHES } from './two-pointers';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
 import { randomArray } from './rng';
+import { parseValues, presetValues, type Preset } from './values';
 import { demoCount, runDemo, type DemoKind, type DemoStep } from './structure-demo';
 import type { TrieView } from './trie';
 import type { BstNode } from './bst';
@@ -38,6 +40,8 @@ import {
   knapsack,
   lcs,
   longestIncreasing,
+  maxSubarray,
+  randomGains,
   randomCoins,
   randomItems,
   randomSequence,
@@ -49,6 +53,9 @@ import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } fro
 import { growth, type GrowthStep, type GrowthTrace } from './growth';
 import { ufDemo, ufName, type UfStep } from './union-find';
 import { fibCalls, type RecStep, type RecTrace } from './recursion';
+import { fenwickDemo, low, type FwStep } from './fenwick';
+import { bloomDemo, type BlStep } from './bloom';
+import { segmentDemo, type SegNode, type SegStep } from './segment-tree';
 import {
   DAY,
   GREEDY_ALGOS,
@@ -68,7 +75,7 @@ import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } fr
 import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
 import { copyListing, lightStep, showListing, type Lightable } from './code-panel';
 
-type Kind = Category | 'network' | 'forest' | 'sets' | 'calls';
+type Kind = Category | 'network' | 'forest' | 'sets' | 'calls' | 'fenwick' | 'segment' | 'bloom';
 
 /** Which kind of picture each topic draws, straight from the catalog. */
 const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.view ?? tp.category]));
@@ -83,6 +90,7 @@ let rivalTrace: Trace | null = null;
 const SEARCH_ALGOS: Record<string, (input: readonly number[], target: number) => Trace> = {
   ...SEARCHES,
   ...ADVANCED_SEARCHES,
+  ...PAIR_SEARCHES,
 };
 
 const GRID_W = 12;
@@ -116,6 +124,9 @@ let growthTrace: GrowthTrace = growth();
 let huffText = HUFF_TEXTS[0] ?? 'ABRACADABRA';
 let huffTrace: HuffTrace = huffman(huffText);
 let ufSteps: UfStep[] = ufDemo(1);
+let fwSteps: FwStep[] = fenwickDemo(1);
+let blSteps: BlStep[] = bloomDemo(1);
+let segDemo: { nodes: SegNode[]; steps: SegStep[] } = segmentDemo(1);
 /** The recursion topic: n, whether results are remembered, and the call tree it builds. */
 let recN = 5;
 let recMemo = false;
@@ -149,6 +160,9 @@ const totalSteps = (): number => {
   if (kind() === 'forest') return huffTrace.steps.length;
   if (kind() === 'sets') return ufSteps.length;
   if (kind() === 'calls') return recTrace.steps.length;
+  if (kind() === 'fenwick') return fwSteps.length;
+  if (kind() === 'bloom') return blSteps.length;
+  if (kind() === 'segment') return segDemo.steps.length;
   if (kind() === 'basics') return growthTrace.steps.length;
   if (kind() === 'string') return kmpTrace.steps.length;
   if (kind() === 'network') return netTrace.steps.length;
@@ -249,7 +263,8 @@ function drawBars(
       ctx.fillText(String(v), x + slot / 2, by - 6 < 12 ? by + 14 : by - 6);
     }
   });
-  if (kind() === 'search') {
+  // The two-pointer target is a sum and the window's a width, not values to find, so no line marks them.
+  if (kind() === 'search' && targetKind(algo) === 'target') {
     const y = h - (target / max) * (h - top);
     ctx.strokeStyle = c.fg;
     ctx.lineWidth = 1.5;
@@ -879,6 +894,203 @@ function drawCalls(ctx: CanvasRenderingContext2D, w: number, h: number, step: Re
   }
 }
 
+/**
+ * Fenwick tree: the values in a row with their positions, and under them one bar per tree cell, spanning the
+ * positions it sums, on a row set by its length (1, 2, 4, 8). The cell in use is filled, its positions tinted.
+ */
+/**
+ * Segment tree: the values on top, then one row of bars per level from the whole range down to single
+ * positions. During a query, bars taken whole are green, bars split are outlined, bars outside are faded.
+ */
+function drawSegment(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: SegStep,
+  nodes: readonly SegNode[],
+  c: ReturnType<typeof colors>,
+): void {
+  const n = step.values.length - 1;
+  if (n < 1) return;
+  const levels = Math.max(1, ...nodes.map((nd) => nd.depth + 1));
+  const pad = 16;
+  const col = (w - pad * 2) / n;
+  const rowH = Math.min(40, (h - pad * 2) / (levels + 1.6));
+  const x = (i: number): number => pad + (i - 1) * col;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const box = (bx: number, by: number, bw: number, bh: number): void => {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, bw, bh, 6);
+    else ctx.rect(bx, by, bw, bh);
+  };
+  const vy = pad + 16;
+  for (let i = 1; i <= n; i++) {
+    ctx.fillStyle = c.muted;
+    ctx.font = `600 11px ${c.mono}`;
+    ctx.fillText(String(i), x(i) + col / 2, pad + 4);
+    box(x(i) + 2, vy, col - 4, rowH - 6);
+    ctx.fillStyle = c.card;
+    ctx.fill();
+    ctx.strokeStyle = c.line;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = c.fg;
+    ctx.font = `600 ${Math.round(Math.min(15, rowH * 0.42))}px ${c.mono}`;
+    ctx.fillText(String(step.values[i] ?? 0), x(i) + col / 2, vy + (rowH - 6) / 2 + 1);
+  }
+  const top = vy + rowH + 12;
+  for (const nd of nodes) {
+    const bx = x(nd.lo) + 2;
+    const bw = col * (nd.hi - nd.lo + 1) - 4;
+    const by = top + nd.depth * rowH;
+    const mark = step.marks[nd.k];
+    const current = nd.k === step.node;
+    const v = step.tree[nd.k] ?? Infinity;
+    box(bx, by, bw, rowH - 6);
+    ctx.globalAlpha = mark === 'out' ? 0.4 : 1;
+    ctx.fillStyle = current ? c.accent : mark === 'in' ? c.ok : c.card;
+    ctx.fill();
+    ctx.lineWidth = mark === 'split' ? 2.5 : 1;
+    ctx.strokeStyle = mark === 'split' || current ? c.accent : c.line;
+    if (mark === 'out') ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = current || mark === 'in' ? c.bg : c.fg;
+    ctx.font = `600 ${Math.round(Math.min(13, rowH * 0.36))}px ${c.mono}`;
+    ctx.fillText(v === Infinity ? '' : String(v), bx + bw / 2, by + (rowH - 6) / 2 + 1);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawFenwick(ctx: CanvasRenderingContext2D, w: number, h: number, step: FwStep, c: ReturnType<typeof colors>): void {
+  const n = step.values.length - 1;
+  if (n < 1) return;
+  const levels = Math.floor(Math.log2(n)) + 1;
+  const pad = 16;
+  const col = (w - pad * 2) / n;
+  const rowH = Math.min(40, (h - pad * 2) / (levels + 2));
+  const x = (i: number): number => pad + (i - 1) * col;
+  const active = new Set(step.active);
+  const [lo, hi] = step.span ?? [0, -1];
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const box = (bx: number, by: number, bw: number, bh: number, fill: string, stroke: string): void => {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, bw, bh, 6);
+    else ctx.rect(bx, by, bw, bh);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+  };
+  // The values, with their positions above.
+  const vy = pad + 16;
+  ctx.font = `600 11px ${c.mono}`;
+  for (let i = 1; i <= n; i++) {
+    ctx.fillStyle = c.muted;
+    ctx.fillText(String(i), x(i) + col / 2, pad + 4);
+    const inSpan = i >= lo && i <= hi;
+    box(x(i) + 2, vy, col - 4, rowH - 6, c.card, c.line);
+    if (inSpan) {
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = c.accent;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = c.fg;
+    ctx.font = `600 ${Math.round(Math.min(15, rowH * 0.42))}px ${c.mono}`;
+    ctx.fillText(String(step.values[i] ?? 0), x(i) + col / 2, vy + (rowH - 6) / 2 + 1);
+  }
+  // The tree cells, shortest blocks on top.
+  const top = vy + rowH + 14;
+  for (let j = 1; j <= n; j++) {
+    const len = low(j);
+    const level = Math.log2(len);
+    const by = top + level * rowH;
+    const bx = x(j - len + 1) + 2;
+    const bw = col * len - 4;
+    const on = active.has(j);
+    box(bx, by, bw, rowH - 6, on ? c.accent : c.card, on ? c.accent : c.line);
+    ctx.fillStyle = on ? c.bg : c.fg;
+    ctx.font = `600 ${Math.round(Math.min(13, rowH * 0.36))}px ${c.mono}`;
+    ctx.fillText(`[${j}] ${step.tree[j] ?? 0}`, bx + bw / 2, by + (rowH - 6) / 2 + 1);
+  }
+}
+
+/**
+ * Bloom filter: the m bits in a row with their numbers, the value being added or asked about above them with a
+ * line to each of its bits, and the values added so far underneath.
+ */
+function drawBloom(ctx: CanvasRenderingContext2D, w: number, h: number, step: BlStep, c: ReturnType<typeof colors>): void {
+  const m = step.bits.length;
+  const pad = 16;
+  const col = (w - pad * 2) / m;
+  const cell = Math.min(col - 4, 44);
+  const rowY = h * 0.55;
+  const cx = (p: number): number => pad + p * col + col / 2;
+  const mine = new Set(step.positions);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (step.value !== null) {
+    const vx = w / 2;
+    const vy = rowY - Math.min(150, h * 0.32);
+    // One line per hash, from the value down to its bit; the bit of this step drawn strongest.
+    step.positions.forEach((p) => {
+      ctx.strokeStyle = c.accent;
+      ctx.globalAlpha = p === step.active ? 1 : 0.45;
+      ctx.lineWidth = p === step.active ? 2.5 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(vx, vy + 18);
+      ctx.lineTo(cx(p), rowY - cell / 2 - 4);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(vx - 32, vy - 18, 64, 36, 8);
+    else ctx.rect(vx - 32, vy - 18, 64, 36);
+    ctx.fillStyle = c.card;
+    ctx.fill();
+    ctx.strokeStyle = c.accent;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = c.fg;
+    ctx.font = `700 16px ${c.mono}`;
+    ctx.fillText(String(step.value), vx, vy + 1);
+  }
+  for (let p = 0; p < m; p++) {
+    const x = cx(p) - cell / 2;
+    const y = rowY - cell / 2;
+    const on = step.bits[p] ?? false;
+    const now = p === step.active;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, cell, cell, 6);
+    else ctx.rect(x, y, cell, cell);
+    ctx.fillStyle = now ? c.accent : c.card;
+    ctx.fill();
+    if (!now && mine.has(p)) {
+      // The other bits of this value: the legend's "frontier" shade, accent at 45 %.
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = c.accent;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = now ? c.accent : c.line;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = now ? c.bg : on ? c.fg : c.muted;
+    ctx.font = `${on ? 700 : 400} ${Math.round(Math.min(18, cell * 0.45))}px ${c.mono}`;
+    ctx.fillText(on ? '1' : '0', cx(p), rowY + 1);
+    ctx.fillStyle = c.muted;
+    ctx.font = `500 11px ${c.mono}`;
+    ctx.fillText(String(p), cx(p), rowY + cell / 2 + 12);
+  }
+  ctx.fillStyle = c.fg;
+  ctx.font = `600 13px ${c.mono}`;
+  ctx.fillText(step.added.length ? `{ ${step.added.join(', ')} }` : '{ }', w / 2, Math.min(h - 18, rowY + cell / 2 + 44));
+}
+
 function drawSets(ctx: CanvasRenderingContext2D, w: number, h: number, step: UfStep, c: ReturnType<typeof colors>): void {
   const n = step.parent.length;
   const kids: number[][] = Array.from({ length: n }, () => []);
@@ -1393,7 +1605,9 @@ function drawNetwork(
       const mx = (x1 + x2) / 2;
       const my = (y1 + y2) / 2;
       ctx.font = `600 12px ${c.mono}`;
-      const tw = ctx.measureText(String(e.w)).width + 10;
+      // Max flow shows flow / capacity instead of the bare weight.
+      const text = step.edgeText?.[k] ?? String(e.w);
+      const tw = ctx.measureText(text).width + 10;
       ctx.globalAlpha = 1;
       ctx.fillStyle = c.card;
       ctx.strokeStyle = color;
@@ -1406,7 +1620,7 @@ function drawNetwork(
       ctx.fillStyle = state === 'idle' || state === 'dropped' ? c.muted : c.fg;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(e.w), mx, my + 1);
+      ctx.fillText(text, mx, my + 1);
     }
     ctx.globalAlpha = 1;
   });
@@ -1495,6 +1709,11 @@ function renderMeasures(): void {
     const step = netTrace.steps[index];
     if (algo === 'topo') {
       add(t('m_output'), String(step?.order.length ?? 0));
+    } else if (algo === 'flow') {
+      add(t('m_flow'), String(step?.total ?? 0));
+      add(t('m_paths'), String(step?.round ?? 0));
+    } else if (algo === 'scc') {
+      add(t('m_components'), String(step?.order.length ?? 0));
     } else if (algo === 'cycle') {
       add(t('m_finished'), String(step?.nodes.filter((s) => s === 'done').length ?? 0));
       add(t('m_cycle'), step?.action === 'done' ? (step.order.length > 0 ? String(step.order.length) : t('none')) : '–');
@@ -1513,6 +1732,20 @@ function renderMeasures(): void {
     const last = growthTrace.steps[index]?.points.at(-1);
     add('n', String(last?.n ?? '–'));
     add(t('cx_loop2'), String(last?.quadratic ?? '–'));
+  } else if (kind() === 'segment') {
+    const step = segDemo.steps[index];
+    add(t('m_visited'), String(Object.keys(step?.marks ?? {}).length));
+    add(t('m_best'), step?.best === null || step === undefined ? '–' : String(step.best));
+  } else if (kind() === 'bloom') {
+    const step = blSteps[index];
+    add(t('m_bits_on'), `${step?.bits.filter(Boolean).length ?? 0} / ${step?.bits.length ?? 0}`);
+    add(t('m_added'), String(step?.added.length ?? 0));
+  } else if (kind() === 'fenwick') {
+    const step = fwSteps[index];
+    let touched = 0;
+    for (let k = 0; k <= index; k++) touched += fwSteps[k]?.active.length ?? 0;
+    add(t('m_touched'), String(touched));
+    add(t('m_running'), step?.total === null || step === undefined ? '–' : String(step.total));
   } else if (kind() === 'calls') {
     const step = recTrace.steps[index];
     add(t('m_calls'), String(step?.calls.length ?? 0));
@@ -1611,6 +1844,15 @@ function render(): void {
     } else if (kind() === 'calls') {
       const step = recTrace.steps[index];
       if (step) drawCalls(ctx, w, h, step, c);
+    } else if (kind() === 'fenwick') {
+      const step = fwSteps[index];
+      if (step) drawFenwick(ctx, w, h, step, c);
+    } else if (kind() === 'bloom') {
+      const step = blSteps[index];
+      if (step) drawBloom(ctx, w, h, step, c);
+    } else if (kind() === 'segment') {
+      const step = segDemo.steps[index];
+      if (step) drawSegment(ctx, w, h, step, segDemo.nodes, c);
     } else if (kind() === 'forest') {
       const step = huffTrace.steps[index];
       if (step) drawForest(ctx, w, h, step, c);
@@ -1671,6 +1913,12 @@ function currentStep(): Lightable | undefined {
       return ufSteps[index];
     case 'calls':
       return recTrace.steps[index];
+    case 'fenwick':
+      return fwSteps[index];
+    case 'bloom':
+      return blSteps[index];
+    case 'segment':
+      return segDemo.steps[index];
     case 'basics':
       return growthTrace.steps[index];
     case 'string':
@@ -1692,10 +1940,15 @@ function captionText(): string {
     forest: () => huffTrace.steps[index]?.say,
     sets: () => ufSteps[index]?.say,
     calls: () => recTrace.steps[index]?.say,
+    fenwick: () => fwSteps[index]?.say,
+    bloom: () => blSteps[index]?.say,
+    segment: () => segDemo.steps[index]?.say,
     basics: () => growthTrace.steps[index]?.say,
     string: () => kmpTrace.steps[index]?.say,
     network: () => netTrace.steps[index]?.say,
   };
+  const own = kind() === 'sort' || kind() === 'search' ? arrayTrace.steps[index]?.say : undefined;
+  if (own) return t(own.key, own.vars);
   const read = recorded[kind()];
   if (!read) return t(explainKey());
   const said = read();
@@ -1724,7 +1977,8 @@ function build(): void {
   if (kind() === 'sort') {
     arrayTrace = (SORT_ALGOS[algo] ?? SORTS.bubble)(values);
   } else if (kind() === 'search') {
-    arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(sorted, target);
+    // The window works on the values as they are; the other searches need them sorted.
+    arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(algo === 'window' ? values : sorted, target);
   } else if (kind() === 'structure') {
     demoSteps = runDemo(algo as DemoKind, values, target);
   } else if (kind() === 'basics') {
@@ -1733,6 +1987,12 @@ function build(): void {
     ufSteps = ufDemo(seed);
   } else if (kind() === 'calls') {
     recTrace = fibCalls(recN, recMemo);
+  } else if (kind() === 'fenwick') {
+    fwSteps = fenwickDemo(seed);
+  } else if (kind() === 'bloom') {
+    blSteps = bloomDemo(seed);
+  } else if (kind() === 'segment') {
+    segDemo = segmentDemo(seed);
   } else if (kind() === 'forest') {
     huffTrace = huffman(huffText);
   } else if (kind() === 'greedy') {
@@ -1750,6 +2010,8 @@ function build(): void {
       dpTrace = knapsack(items, capacity);
     } else if (algo === 'lis') {
       dpTrace = longestIncreasing(randomSequence(seed));
+    } else if (algo === 'kadane') {
+      dpTrace = maxSubarray(randomGains(seed));
     } else if (algo === 'coins') {
       const { coins, amount } = randomCoins(seed);
       dpTrace = coinChange(coins, amount);
@@ -1796,9 +2058,10 @@ function renderLesson(): void {
   btn.textContent = next ? t('next', { name: t('alg_' + next.id) }) : t('lastTopic');
   btn.dataset['topic'] = next?.id ?? '';
   for (const li of $('legend').querySelectorAll<HTMLElement>('li')) {
-    // An entry names kinds of topic, or single topics (the trie's word mark).
+    // An entry names kinds of topic, or single topics (the trie's word mark), and may leave some topics out.
     const kinds = (li.dataset['kinds'] ?? '').split(' ');
-    li.hidden = !kinds.includes(kind()) && !kinds.includes(algo);
+    const except = (li.dataset['except'] ?? '').split(' ');
+    li.hidden = (!kinds.includes(kind()) && !kinds.includes(algo)) || except.includes(algo);
   }
 }
 
@@ -2160,6 +2423,12 @@ const narrow = (): boolean => matchMedia('(max-width: 880px)').matches;
 /** Switches to a topic: rebuilds its trace, updates the lesson and the address bar. */
 function selectTopic(id: string): void {
   if (!KIND[id]) return;
+  // Two pointers look for a sum, the window has a width, the other searches look for a value: each kind of
+  // target gets its own default.
+  if (targetKind(algo) !== targetKind(id)) {
+    algo = id;
+    target = defaultTarget();
+  }
   algo = id;
   const url = new URL(location.href);
   url.searchParams.set('alg', algo);
@@ -2245,6 +2514,9 @@ function syncControls(): void {
     kind() === 'greedy' ||
     kind() === 'forest' ||
     kind() === 'sets' ||
+    kind() === 'fenwick' ||
+    kind() === 'bloom' ||
+    kind() === 'segment' ||
     kind() === 'basics';
   const board = kind() === 'backtrack';
   const rec = kind() === 'calls';
@@ -2255,6 +2527,11 @@ function syncControls(): void {
   $input('size').max = String(board ? MAX_QUEENS : rec ? 7 : 40);
   $('size-label').textContent = t(board ? 'boardSize' : rec ? 'recN' : 'size');
   $('memo-field').hidden = !rec;
+  // Typed values and presets: for the topics drawn as bars.
+  const arrays = kind() === 'sort' || kind() === 'search';
+  $('values-block').hidden = !arrays;
+  const valuesIn = $input('values-in');
+  if (document.activeElement !== valuesIn && valuesIn.getAttribute('aria-invalid') !== 'true') valuesIn.value = values.join(', ');
   $input('memo').checked = recMemo;
   // The two text fields hold two words for the string tables, or a text and a pattern for KMP.
   const text = algo === 'kmp';
@@ -2283,9 +2560,21 @@ function syncControls(): void {
   $input('target').disabled = !usesTarget;
   $('target-field').hidden = !usesTarget;
   $input('target').value = String(target);
+  $('target-label').dataset['i18n'] = targetKind(algo);
+  $('target-label').textContent = t(targetKind(algo));
   $input('size').value = String(board ? queensN : rec ? recN : size);
   $('size-out').textContent =
     kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : board ? `${queensN} × ${queensN}` : String(rec ? recN : size);
+}
+
+const targetKind = (id: string): string => (id === 'pair' ? 'targetSum' : id === 'window' ? 'targetWidth' : 'target');
+
+/** The median for a search; for two pointers, the sum of the second smallest and second largest values. */
+function defaultTarget(): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  if (algo === 'pair' && sorted.length >= 2) return (sorted[1] ?? 0) + (sorted.at(-2) ?? 0);
+  if (algo === 'window') return Math.min(3, values.length);
+  return sorted[Math.floor(sorted.length / 2)] ?? 1;
 }
 
 function newData(): void {
@@ -2295,7 +2584,19 @@ function newData(): void {
   huffText = HUFF_TEXTS[(seed - 1) % HUFF_TEXTS.length] ?? huffText;
   values = randomArray(size, seed);
   grid = makeGrid(GRID_W, GRID_H, seed);
-  target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? values[0] ?? 1;
+  target = defaultTarget();
+  syncControls();
+  build();
+}
+
+/** Uses these values for the array topics: the size follows them, and the search target is their median. */
+function useValues(next: number[]): void {
+  $input('values-in').setAttribute('aria-invalid', 'false');
+  $('values-help').textContent = t('valuesHelp');
+  delete $('values-help').dataset['state'];
+  values = next;
+  size = next.length;
+  target = defaultTarget();
   syncControls();
   build();
 }
@@ -2323,7 +2624,18 @@ function askQuestion(): void {
       };
       question = nextKeyedQuestion(spec, dpTrace.steps, from, cellOf);
     } else {
-      const steps = kind() === 'network' ? netTrace.steps : kind() === 'greedy' ? greedyTrace.steps : demoSteps;
+      const steps =
+        kind() === 'network'
+          ? netTrace.steps
+          : kind() === 'greedy'
+            ? greedyTrace.steps
+            : kind() === 'sets'
+              ? ufSteps
+              : kind() === 'calls'
+                ? recTrace.steps
+                : kind() === 'search'
+                  ? arrayTrace.steps
+                  : demoSteps;
       question = nextKeyedQuestion(spec, steps, from);
     }
   } else {
@@ -2426,7 +2738,7 @@ function boot(): void {
   setLang(detectLang());
   const want = new URLSearchParams(location.search).get('alg');
   if (want && KIND[want]) algo = want;
-  target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? 1;
+  target = defaultTarget();
   applyStatic();
   buildNav();
   applyTheme();
@@ -2463,10 +2775,30 @@ function boot(): void {
     }
     size = Number((ev.target as HTMLInputElement).value);
     values = randomArray(size, seed);
-    target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? 1;
+    target = defaultTarget();
     syncControls();
     build();
   });
+  const valuesIn = $input('values-in');
+  valuesIn.addEventListener('change', () => {
+    const parsed = parseValues(valuesIn.value);
+    const help = $('values-help');
+    valuesIn.setAttribute('aria-invalid', String(parsed === null));
+    help.textContent = t(parsed === null ? 'valuesBad' : 'valuesHelp');
+    if (parsed === null) help.dataset['state'] = 'bad';
+    else delete help.dataset['state'];
+    if (parsed) useValues(parsed);
+  });
+  // Once the learner leaves the field, it shows the values in use, tidied.
+  valuesIn.addEventListener('blur', () => {
+    if (valuesIn.getAttribute('aria-invalid') !== 'true') valuesIn.value = values.join(', ');
+  });
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+    button.addEventListener('click', () => {
+      if (button.dataset['preset'] === 'random') seed++;
+      useValues(presetValues((button.dataset['preset'] ?? 'random') as Preset, Math.max(5, size), seed));
+    });
+  }
   $input('memo').addEventListener('change', (ev) => {
     recMemo = (ev.target as HTMLInputElement).checked;
     build();

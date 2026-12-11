@@ -1,15 +1,30 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KEYED_QUIZZES, followers, nextKeyedQuestion, nextQuestion, record } from '../../src/quiz';
-import { bellmanFord, kruskal, makeNet } from '../../src/network';
+import { bellmanFord, findCycle, kruskal, makeNet, prim } from '../../src/network';
+import { ufDemo } from '../../src/union-find';
+import { fibCalls } from '../../src/recursion';
 import { runDemo } from '../../src/structure-demo';
 import { activitySelection, makeActivities } from '../../src/greedy';
-import { editDistance, knapsack, lcs, randomItems } from '../../src/dp';
+import {
+  coinChange,
+  editDistance,
+  knapsack,
+  lcs,
+  longestIncreasing,
+  maxSubarray,
+  randomGains,
+  randomCoins,
+  randomItems,
+  randomSequence,
+} from '../../src/dp';
 import { DICTS } from '../../src/strings';
 import { format, type Say } from '../../src/trace-text';
 import { SEARCHES, SORTS } from '../../src/sorting';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
+import { bestWindow, pairSum } from '../../src/two-pointers';
+import { randomArray } from '../../src/rng';
 
 const DATA = [42, 7, 93, 18, 64, 3, 77, 51, 29, 86, 12, 55];
 const SORTED = [...DATA].sort((a, b) => a - b);
@@ -71,9 +86,15 @@ test('the score counts questions asked and answered right', () => {
 });
 
 test('keyed quizzes ask about real decisions, and the answer is the step that follows', () => {
-  const runs: [string, { say: Say }[]][] = [];
+  const runs: [string, { say?: Say }[]][] = [];
   for (let seed = 1; seed <= 20; seed++) {
     runs.push(['kruskal', kruskal(makeNet(seed, false)).steps]);
+    runs.push(['prim', prim(makeNet(seed, false)).steps]);
+    {
+      const v = randomArray(10, seed).sort((a, b) => a - b);
+      runs.push(['pair', pairSum(v, (v[2] ?? 0) + (v[6] ?? 0)).steps]);
+      runs.push(['window', bestWindow(randomArray(10, seed), 3).steps]);
+    }
     runs.push(['bellman', bellmanFord(makeNet(seed, true, true)).steps]);
     const values = Array.from({ length: 12 }, (_, i) => ((seed * 37 + i * 53) % 97) + 1);
     runs.push(['avl', runDemo('avl', values, values[3] ?? 1)]);
@@ -84,6 +105,13 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
     runs.push(['knapsack', knapsack(items, capacity).steps]);
     runs.push(['activity', activitySelection(makeActivities(seed)).steps]);
     runs.push(['bst', runDemo('bst', values, seed % 2 ? (values[5] ?? 1) : 100)]);
+    runs.push(['cycle', findCycle(makeNet(seed, true, false, true)).steps]);
+    const { coins, amount } = randomCoins(seed);
+    runs.push(['coins', coinChange(coins, amount).steps]);
+    runs.push(['lis', longestIncreasing(randomSequence(seed)).steps]);
+    runs.push(['kadane', maxSubarray(randomGains(seed)).steps]);
+    runs.push(['uf', ufDemo(seed)]);
+    runs.push(['recursion', fibCalls(2 + (seed % 6), seed % 2 === 0).steps]);
   }
   const answers = new Map<string, Set<string>>();
   for (const [id, steps] of runs) {
@@ -93,16 +121,16 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
     for (let k = 0; k < 40; k++) {
       const q = nextKeyedQuestion(spec, steps, from);
       if (!q) break;
-      const next = steps[q.at + 1];
-      assert.ok(next);
-      if (spec.on) assert.equal(steps[q.at]?.say.key, spec.on, `${id}: asked on the right kind of step`);
-      const key: string = spec.alias?.[next.say.key] ?? next.say.key;
+      const next = steps[q.at + 1]?.say;
+      assert.ok(next, `${id}: a question is answered by a captioned step`);
+      if (spec.on) assert.equal(steps[q.at]?.say?.key, spec.on, `${id}: asked on the right kind of step`);
+      const key: string = spec.alias?.[next.key] ?? next.key;
       const real: string | undefined = spec.keys.includes(key) ? key : spec.other;
       assert.equal(q.answer, real, `${id}: the answer is what really happens`);
       assert.ok(q.options.includes(q.answer));
       // The prompt's values name what the question is about: for an edge, the edge the next step looks at.
-      if (spec.vars === 'next') assert.deepEqual(q.vars, next.say.vars);
-      else assert.deepEqual(q.vars, steps[q.at]?.say.vars);
+      if (spec.vars === 'next') assert.deepEqual(q.vars, next.vars);
+      else assert.deepEqual(q.vars, steps[q.at]?.say?.vars);
       if (!answers.has(id)) answers.set(id, new Set());
       answers.get(id)?.add(q.answer);
       if (q.at + 1 <= from) break;
@@ -117,6 +145,15 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
   assert.deepEqual([...(answers.get('lcs') ?? [])].sort(), ['tr_dp_lcs_match', 'tr_dp_lcs_skip']);
   assert.deepEqual([...(answers.get('edit') ?? [])].sort(), ['tr_dp_ed_diff', 'tr_dp_ed_same']);
   assert.deepEqual([...(answers.get('knapsack') ?? [])].sort(), ['tr_dp_ks_best', 'tr_dp_ks_nofit']);
+  assert.deepEqual([...(answers.get('cycle') ?? [])].sort(), ['tr_cy_finished', 'tr_cy_found', 'tr_cy_tree']);
+  assert.deepEqual([...(answers.get('coins') ?? [])].sort(), ['tr_dp_cc_fill', 'tr_dp_cc_none']);
+  assert.deepEqual([...(answers.get('lis') ?? [])].sort(), ['tr_dp_lis_alone', 'tr_dp_lis_fill']);
+  assert.deepEqual([...(answers.get('kadane') ?? [])].sort(), ['tr_dp_ka_extend', 'tr_dp_ka_restart']);
+  assert.deepEqual([...(answers.get('uf') ?? [])].sort(), ['tr_uf_same', 'tr_uf_union']);
+  assert.deepEqual([...(answers.get('prim') ?? [])].sort(), ['prim_on', 'tr_pr_update']);
+  assert.deepEqual([...(answers.get('pair') ?? [])].sort(), ['tr_tp_found', 'tr_tp_less', 'tr_tp_more']);
+  assert.deepEqual([...(answers.get('window') ?? [])].sort(), ['tr_sw_better', 'tr_sw_worse']);
+  assert.deepEqual([...(answers.get('recursion') ?? [])].sort(), ['tr_rc_base', 'tr_rc_call']);
   assert.deepEqual([...(answers.get('bst') ?? [])].sort(), ['bst_down', 'bst_eq', 'tr_b_left', 'tr_b_miss', 'tr_b_right']);
 });
 

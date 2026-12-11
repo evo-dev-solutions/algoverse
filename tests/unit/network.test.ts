@@ -1,6 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bellmanFord, findCycle, kruskal, makeNet, prim, topoSort, type Edge, type NetTrace } from '../../src/network';
+import {
+  bellmanFord,
+  edmondsKarp,
+  findCycle,
+  kosaraju,
+  kruskal,
+  makeNet,
+  prim,
+  topoSort,
+  type Edge,
+  type NetTrace,
+} from '../../src/network';
 import { TRACE_STRINGS, format } from '../../src/trace-text';
 
 const N = 7;
@@ -179,4 +190,61 @@ test('cycle detection returns a real loop exactly when the topological sort cann
   assert.ok(loops > 20 && loops < 70, `both outcomes are common (${loops} loops in 80)`);
   // Without the option the graphs stay acyclic, as the topological sort needs.
   for (let seed = 1; seed <= 40; seed++) assert.equal(findCycle(makeNet(seed, true)).steps.at(-1)?.order.length, 0);
+});
+
+test('Kosaraju groups exactly the nodes that reach each other both ways', () => {
+  let several = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const net = makeNet(seed, true, false, 2);
+    const n = net.pos.length;
+    const reach = Array.from({ length: n }, (_, s) => {
+      const seen = new Set([s]);
+      const todo = [s];
+      while (todo.length) {
+        const x = todo.pop() ?? s;
+        for (const e of net.edges) {
+          if (e.u !== x || seen.has(e.v)) continue;
+          seen.add(e.v);
+          todo.push(e.v);
+        }
+      }
+      return seen;
+    });
+    const labels = kosaraju(net).steps.at(-1)?.labels ?? [];
+    for (let a = 0; a < n; a++) {
+      for (let b = 0; b < n; b++) {
+        const both = (reach[a]?.has(b) ?? false) && (reach[b]?.has(a) ?? false);
+        assert.equal(labels[a] === labels[b], both, `seed ${seed}: ${a} and ${b}`);
+      }
+    }
+    if (new Set(labels).size < n) several++;
+  }
+  assert.ok(several > 40, `most graphs have a component bigger than one node (${several})`);
+});
+
+test('Edmonds-Karp sends a valid flow whose value equals the capacity of a cut, so it is maximum', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const trace = edmondsKarp(makeNet(seed, true, true));
+    const { net } = trace;
+    const n = net.pos.length;
+    const last = trace.steps.at(-1);
+    const flow = (last?.edgeText ?? []).map((txt) => Number(txt.split('/')[0]));
+    net.edges.forEach((e, k) =>
+      assert.ok((flow[k] ?? 0) >= 0 && (flow[k] ?? 0) <= e.w, `seed ${seed}: edge ${k} within capacity`),
+    );
+    for (let x = 1; x < n - 1; x++) {
+      const inflow = net.edges.reduce((s, e, k) => s + (e.v === x ? (flow[k] ?? 0) : 0), 0);
+      const outflow = net.edges.reduce((s, e, k) => s + (e.u === x ? (flow[k] ?? 0) : 0), 0);
+      assert.equal(inflow, outflow, `seed ${seed}: what enters ${x} leaves it`);
+    }
+    const out = net.edges.reduce((s, e, k) => s + (e.u === 0 ? (flow[k] ?? 0) : 0) - (e.v === 0 ? (flow[k] ?? 0) : 0), 0);
+    assert.equal(out, last?.total, `seed ${seed}: the flow leaving A is the total`);
+    // The cut lit at the end: full edges from A's side, and their capacities add up to the flow.
+    const cut = net.edges.filter((_, k) => last?.edges[k] === 'active');
+    assert.equal(
+      cut.reduce((s, e) => s + e.w, 0),
+      last?.total,
+      `seed ${seed}: max flow = min cut`,
+    );
+  }
 });

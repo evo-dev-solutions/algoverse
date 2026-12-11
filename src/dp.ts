@@ -397,6 +397,74 @@ export function longestIncreasing(values: readonly number[]): DpTrace {
   return { rows: ['len'], cols: a.map(String), steps: t.steps, answer, cells: t.cells };
 }
 
+/**
+ * Ten whole numbers from -9 to 9, reproducible from the seed. Draws again until the run both extends and starts
+ * again at least twice each (and so has a gain), so every seed shows both choices.
+ */
+export function randomGains(seed: number): number[] {
+  const rnd = mulberry32(seed * 7919 + 13);
+  for (;;) {
+    const a = Array.from({ length: 10 }, () => Math.floor(rnd() * 19) - 9);
+    let run = a[0] ?? 0;
+    let extend = 0;
+    let restart = 0;
+    for (const x of a.slice(1)) {
+      if (run > 0) {
+        extend++;
+        run += x;
+      } else {
+        restart++;
+        run = x;
+      }
+    }
+    if (extend >= 2 && restart >= 2) return a;
+  }
+}
+
+/**
+ * Maximum subarray (Kadane): cell i holds the largest sum of a run of consecutive values that ends at value i.
+ * It extends the run ending just before when that run's sum is above 0, and starts again from value i otherwise.
+ * The answer is the largest cell; the traceback walks its run back to where it started.
+ */
+export function maxSubarray(values: readonly number[]): DpTrace {
+  const a = values.length > 0 ? [...values] : [0];
+  const n = a.length;
+  const t = new Table(1, n);
+  const from = new Array<number>(n).fill(0);
+  t.push('start', null, [], 'tr_dp_ka_start', { n });
+  for (let i = 0; i < n; i++) {
+    const x = a[i] ?? 0;
+    if (i === 0) {
+      t.set(0, 0, x);
+      t.push('fill', [0, 0], [], 'tr_dp_ka_first', { x });
+      continue;
+    }
+    // p, not k: a table quiz adds the column label as k.
+    const p = t.get(0, i - 1);
+    if (p > 0) {
+      from[i] = from[i - 1] ?? 0;
+      t.set(0, i, p + x);
+      t.push('fill', [0, i], [[0, i - 1]], 'tr_dp_ka_extend', { x, p, v: p + x });
+    } else {
+      from[i] = i;
+      t.set(0, i, x);
+      t.push('fill', [0, i], [[0, i - 1]], 'tr_dp_ka_restart', { x, p });
+    }
+  }
+  let end = 0;
+  for (let i = 1; i < n; i++) if (t.get(0, i) > t.get(0, end)) end = i;
+  const answer = t.get(0, end);
+  const start = from[end] ?? 0;
+  for (let i = end; i >= start; i--) {
+    t.path.push([0, i]);
+    t.picks.push([0, i]);
+    t.push('trace', [0, i], i > start ? [[0, i - 1]] : [], 'tr_dp_ka_take', { x: a[i] ?? 0 });
+  }
+  const run = a.slice(start, end + 1).map((x) => (x < 0 ? `(${x})` : String(x)));
+  t.push('done', null, [], 'tr_dp_ka_done', { v: answer, list: run.join(' + ') });
+  return { rows: ['best'], cols: a.map(String), steps: t.steps, answer, cells: t.cells };
+}
+
 /** The coin systems the page draws from: most of them make "largest coin first" give more coins than needed. */
 export const COIN_SETS: readonly (readonly number[])[] = [
   [1, 3, 4],
@@ -474,7 +542,7 @@ export function coinChange(coinsIn: readonly number[], amount: number): DpTrace 
 }
 
 /** The dynamic-programming topics, in learning order. */
-export const DP_IDS = ['fib', 'coins', 'lis', 'lcs', 'edit', 'knapsack', 'floyd'] as const;
+export const DP_IDS = ['fib', 'coins', 'lis', 'kadane', 'lcs', 'edit', 'knapsack', 'floyd'] as const;
 export type DpId = (typeof DP_IDS)[number];
 
 /** Word pairs for the string tables, chosen so each one teaches something (shared runs, reordering, no overlap). */

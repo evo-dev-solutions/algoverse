@@ -12,6 +12,7 @@ import { Trie } from '../../src/trie';
 import { runDemo, type DemoStep } from '../../src/structure-demo';
 import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
+import { bestWindow, pairSum } from '../../src/two-pointers';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
 import {
   WORD_PAIRS,
@@ -22,6 +23,8 @@ import {
   knapsack,
   lcs,
   longestIncreasing,
+  maxSubarray,
+  randomGains,
   randomCoins,
   randomItems,
   randomSequence,
@@ -34,6 +37,9 @@ import { NETWORK_ALGOS, makeNet, name, type NetStep } from '../../src/network';
 import { growth, type GrowthStep } from '../../src/growth';
 import { UnionFind, ufDemo, type UfStep } from '../../src/union-find';
 import { fibCalls, type RecStep } from '../../src/recursion';
+import { FenwickTree, fenwickDemo, type FwStep } from '../../src/fenwick';
+import { BloomFilter, bloomDemo, type BlStep } from '../../src/bloom';
+import { SegmentTree, segmentDemo, type SegStep } from '../../src/segment-tree';
 import { GREEDY_ALGOS, huffman, makeActivities, type GreedyStep, type HuffStep } from '../../src/greedy';
 import { mulberry32 } from '../../src/rng';
 import { TOPICS } from '../../src/catalog';
@@ -55,7 +61,10 @@ type AnyStep =
   | HuffStep
   | GrowthStep
   | UfStep
-  | RecStep;
+  | RecStep
+  | FwStep
+  | BlStep
+  | SegStep;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fn = (...args: any[]) => unknown;
 
@@ -123,7 +132,9 @@ const count = (steps: readonly ArrayStep[], action: ArrayStep['action']): number
 for (const id of Object.keys(SORTS) as (keyof typeof SORTS)[]) {
   test(`listing ${id} sorts like the traced ${id}, with the same comparisons and moves`, () => {
     const run = load(id);
-    for (const values of arrays(80)) {
+    // Sorted and reversed runs too: they are where quicksort's pivots go bad and IntroSort switches to heap sort.
+    const ramp = Array.from({ length: 12 }, (_, i) => i + 1);
+    for (const values of [...arrays(80), ramp, [...ramp].reverse()]) {
       const trace = SORTS[id](values);
       const w = watched(values);
       run(w.array);
@@ -132,6 +143,9 @@ for (const id of Object.keys(SORTS) as (keyof typeof SORTS)[]) {
       assert.equal(w.counts.compares, count(trace.steps, 'compare'), `comparisons, ${what}`);
       // Merge sort writes values back one at a time; the others swap pairs (a swap of a value with itself is no step).
       if (id === 'merge') assert.equal(w.counts.writes, count(trace.steps, 'write'), `writes, ${what}`);
+      // Timsort does both: each swap writes two places, each merge write one.
+      else if (id === 'tim')
+        assert.equal(w.counts.writes, 2 * count(trace.steps, 'swap') + count(trace.steps, 'write'), `moves, ${what}`);
       else assert.equal(w.counts.changes / 2, count(trace.steps, 'swap'), `swaps, ${what}`);
       record(id, trace.steps);
     }
@@ -178,6 +192,47 @@ for (const id of Object.keys(ALL_SEARCHES) as (keyof typeof ALL_SEARCHES)[]) {
     }
   });
 }
+
+test('listing pair finds the pair the traced two pointers find, reading two values per look', () => {
+  const run = load('pair');
+  for (const raw of arrays(120)) {
+    const values = [...raw].sort((x, y) => x - y);
+    const target = rnd() < 0.7 && values.length > 1 ? (values[0] ?? 0) + (values[int(1, values.length - 1)] ?? 0) : int(2, 40);
+    const trace = pairSum(values, target);
+    let reads = 0;
+    const array = new Proxy([...values], {
+      get(t, k, r) {
+        if (isIndex(k)) reads++;
+        return Reflect.get(t, k, r);
+      },
+    });
+    const what = `pair for ${target} in ${values.join(',')}`;
+    assert.equal(run(array, target), trace.result, what);
+    const looks = trace.steps.filter((s) => s.action === 'compare' || s.action === 'found').length;
+    assert.equal(reads, 2 * looks, `values read, ${what}`);
+    record('pair', trace.steps);
+  }
+});
+
+test('listing window finds the window the traced slide finds, reading k values then two per slide', () => {
+  const run = load('window');
+  for (const values of arrays(120)) {
+    const k = int(1, 6);
+    const trace = bestWindow(values, k);
+    let reads = 0;
+    const array = new Proxy([...values], {
+      get(t, key, r) {
+        if (isIndex(key)) reads++;
+        return Reflect.get(t, key, r);
+      },
+    });
+    const what = `window of ${k} in ${values.join(',')}`;
+    assert.equal(run(array, k), trace.result, what);
+    const w = Math.min(k, values.length);
+    assert.equal(reads, values.length ? w + 2 * (values.length - w) : 0, `values read, ${what}`);
+    record('window', trace.steps);
+  }
+});
 
 const wordPairs = (): [string, string][] => [
   ...WORD_PAIRS.map(([a, b]): [string, string] => [a, b]),
@@ -261,6 +316,21 @@ test('listing lis returns the values the traced table walks back through', () =>
     assert.deepEqual(run([...a]), picked, a.join(','));
     assert.equal(picked.length, trace.answer);
     record('lis', trace.steps);
+  }
+});
+
+test('listing kadane returns the run the traced table walks back through', () => {
+  const run = load('kadane');
+  const cases = [...Array.from({ length: 60 }, (_, seed) => randomGains(seed + 1)), [5], [-4, -2, -7], [3, -3, 3], [0, 0]];
+  for (const a of cases) {
+    const trace = maxSubarray(a);
+    const picked = (trace.steps.at(-1)?.picks ?? []).map(([, i]) => a[i]).reverse();
+    assert.deepEqual(run([...a]), picked, a.join(','));
+    assert.equal(
+      picked.reduce((s: number, x) => s + (x ?? 0), 0),
+      trace.answer,
+    );
+    record('kadane', trace.steps);
   }
 });
 
@@ -517,13 +587,17 @@ for (const id of Object.keys(NETWORK_ALGOS) as (keyof typeof NETWORK_ALGOS)[]) {
       const expected =
         id === 'topo' || id === 'cycle'
           ? last?.order
-          : id === 'bellman'
-            ? last?.labels.map((l) => (l === '∞' ? Infinity : Number(l)))
-            : last?.order.map((k) => net.edges[k]);
+          : id === 'scc'
+            ? last?.labels.map((l) => Number(l) - 1)
+            : id === 'flow'
+              ? last?.total
+              : id === 'bellman'
+                ? last?.labels.map((l) => (l === '∞' ? Infinity : Number(l)))
+                : last?.order.map((k) => net.edges[k]);
       assert.deepEqual(
         run(
           net.pos.length,
-          net.edges.map((e) => ({ ...e })),
+          trace.net.edges.map((e) => ({ ...e })),
         ),
         expected,
         `${id}, seed ${seed}`,
@@ -568,6 +642,72 @@ test('listing recursion makes the calls the traced call tree shows, with and wit
       record('recursion', trace.steps);
     }
   }
+});
+
+test('listing fenwick answers every operation as the traced Fenwick tree does, with the same cells', () => {
+  const Listing = loadClass('fenwick');
+  for (let run = 0; run < 40; run++) {
+    const n = int(1, 16);
+    const mine = new Listing(n);
+    const traced = new FenwickTree(n);
+    for (let k = 0; k < 20; k++) {
+      const r = rnd();
+      const i = int(1, n);
+      const j = int(i, n);
+      const [op, args] = r < 0.5 ? ['add', [i, int(-5, 9)]] : r < 0.75 ? ['prefix', [i]] : ['rangeSum', [i, j]];
+      const theirs = (traced as unknown as Record<string, Fn>)[op as string]?.(...(args as number[]));
+      assert.deepEqual(mine[op as string]?.(...(args as number[])), theirs, `${op}(${(args as number[]).join(', ')})`);
+      assert.deepEqual(
+        (mine as unknown as Record<string, unknown>)['tree'],
+        (traced as unknown as Record<string, unknown>)['tree'],
+        `tree after ${op}`,
+      );
+    }
+    record('fenwick', traced.trace());
+  }
+  for (let seed = 1; seed <= 10; seed++) record('fenwick', fenwickDemo(seed));
+});
+
+test('listing bloom answers every add and has as the traced filter does, with the same bits', () => {
+  const Listing = loadClass('bloom');
+  for (let run = 0; run < 40; run++) {
+    const m = int(4, 24);
+    const mine = new Listing(m);
+    const traced = new BloomFilter(m);
+    for (let k = 0; k < 20; k++) {
+      const op = rnd() < 0.5 ? 'add' : 'has';
+      const x = int(0, 120);
+      const theirs = (traced as unknown as Record<string, Fn>)[op]?.(x);
+      assert.deepEqual(mine[op]?.(x), theirs, `${op}(${x})`);
+      assert.deepEqual((mine as unknown as Record<string, unknown>)['bits'], traced.bits, `bits after ${op}(${x})`);
+    }
+    record('bloom', traced.trace());
+  }
+  for (let seed = 1; seed <= 10; seed++) record('bloom', bloomDemo(seed));
+});
+
+test('listing segment answers every operation as the traced segment tree does, with the same nodes', () => {
+  const Listing = loadClass('segment');
+  for (let run = 0; run < 40; run++) {
+    const values = Array.from({ length: int(1, 13) }, () => int(-5, 30));
+    const n = values.length;
+    const mine = new Listing([...values]);
+    const traced = new SegmentTree(values);
+    for (let k = 0; k < 20; k++) {
+      const i = int(1, n);
+      const j = int(i, n);
+      const [op, args] = rnd() < 0.4 ? ['set', [i, int(-5, 30)]] : ['min', [i, j]];
+      const theirs = (traced as unknown as Record<string, Fn>)[op as string]?.(...(args as number[]));
+      assert.deepEqual(mine[op as string]?.(...(args as number[])), theirs, `${op}(${(args as number[]).join(', ')})`);
+      assert.deepEqual(
+        (mine as unknown as Record<string, unknown>)['tree'],
+        (traced as unknown as Record<string, unknown>)['tree'],
+        `tree after ${op}`,
+      );
+    }
+    record('segment', traced.trace());
+  }
+  for (let seed = 1; seed <= 10; seed++) record('segment', segmentDemo(seed).steps);
 });
 
 test('listing uf answers every operation as the traced union-find does, with the same parent links', () => {
@@ -650,7 +790,11 @@ test('every traced step lights a line, and every marker is used by some step', (
         // A tag exists to point at one particular line, so it must not fall back to the general one.
         if ('tag' in step && step.tag) assert.ok(parsed.marks.has(step.tag), `${id}: no line marked @${step.tag}`);
         // The first step sets the scene and a structure's last step sums up the run: neither is a line of code.
-        if (step.action === 'start' || ((id in STRUCTURES || id === 'uf') && step.action === 'done')) continue;
+        if (
+          step.action === 'start' ||
+          ((id in STRUCTURES || id === 'uf' || id === 'bloom' || id === 'fenwick' || id === 'segment') && step.action === 'done')
+        )
+          continue;
         assert.notEqual(lineFor(parsed, keys), null, `${id}: no line for ${keys.filter(Boolean).join(' / ')}`);
       }
     }
