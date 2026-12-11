@@ -42,6 +42,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'Smaller keys go left, larger keys go right, so an in-order walk visits them sorted. Search, insert and delete follow one path from the root: fast when the tree is balanced, slow when it degenerates into a line.',
     size: 'Array size',
     target: 'Value to find',
+    targetSum: 'Sum to find',
+    targetWidth: 'Window width',
     newData: 'New data',
     play: 'Play',
     pause: 'Pause',
@@ -100,6 +102,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     alg_exponential: 'Exponential search',
     alg_ternary: 'Ternary search',
     alg_pair: 'Two pointers (pair sum)',
+    alg_window: 'Sliding window (best k in a row)',
     alg_bfs: 'Breadth-first search',
     alg_dfs: 'Depth-first search',
     alg_dijkstra: 'Dijkstra',
@@ -131,6 +134,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'On sorted data, guess the position from the value itself, as you would in a phone book. Very fast when values are spread evenly; slow in the worst case.',
     d_exponential:
       'On sorted data, double an index until it passes the value, then binary search that range. Useful when the value is near the start of a long or unbounded list.',
+    d_window:
+      'The k neighbouring values with the largest sum, say the best k days in a row. Summing every window again costs k reads each. A sliding window sums the first one, then moves one place at a time: the value coming in is added and the value going out taken off, so each move costs two reads, whatever k is. Here the values are not sorted, and the window width is set in the field.',
     d_pair:
       'Find two values that add up to the target, in a sorted array. One pointer starts at each end. If the pair is too small, the left value is too small even with the largest partner left, so it can never be in a pair: the left pointer moves right. If it is too big, the right pointer moves left for the same reason. Each look rules out one value, so at most n − 1 looks instead of trying every pair.',
     d_ternary:
@@ -197,6 +202,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'Les clés plus petites vont à gauche, les plus grandes à droite : un parcours infixe les visite donc dans l’ordre. Chercher, insérer et supprimer suivent un seul chemin depuis la racine : rapide si l’arbre est équilibré, lent s’il dégénère en ligne.',
     size: 'Taille du tableau',
     target: 'Valeur à trouver',
+    targetSum: 'Somme à trouver',
+    targetWidth: 'Largeur de la fenêtre',
     newData: 'Nouvelles données',
     play: 'Lancer',
     pause: 'Pause',
@@ -255,6 +262,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     alg_exponential: 'Recherche exponentielle',
     alg_ternary: 'Recherche ternaire',
     alg_pair: 'Deux pointeurs (somme d’une paire)',
+    alg_window: 'Fenêtre glissante (k voisins les meilleurs)',
     alg_bfs: 'Parcours en largeur',
     alg_dfs: 'Parcours en profondeur',
     alg_dijkstra: 'Dijkstra',
@@ -286,6 +294,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
       'Sur des données triées, devine la position à partir de la valeur elle-même, comme dans un annuaire. Très rapide si les valeurs sont réparties régulièrement ; lente au pire cas.',
     d_exponential:
       'Sur des données triées, double un indice jusqu’à dépasser la valeur, puis cherche par dichotomie dans cet intervalle. Utile quand la valeur est près du début d’une liste longue ou illimitée.',
+    d_window:
+      'Les k valeurs voisines dont la somme est la plus grande, par exemple les k meilleurs jours d’affilée. Refaire la somme de chaque fenêtre coûte k lectures à chaque fois. Une fenêtre glissante additionne la première, puis avance d’une place à la fois : la valeur qui entre est ajoutée et celle qui sort retirée, donc chaque pas coûte deux lectures, quel que soit k. Ici les valeurs ne sont pas triées, et la largeur de la fenêtre se règle dans le champ.',
     d_pair:
       'Trouver deux valeurs dont la somme vaut la cible, dans un tableau trié. Un pointeur part de chaque bout. Si la paire est trop petite, la valeur de gauche est trop petite même avec le plus grand partenaire restant : elle ne peut faire partie d’aucune paire, et le pointeur de gauche avance. Si elle est trop grande, le pointeur de droite recule pour la même raison. Chaque regard écarte une valeur : au plus n − 1 regards, au lieu d’essayer toutes les paires.',
     d_ternary:

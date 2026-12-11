@@ -131,6 +131,25 @@ function exponentialSearch(values: number[], target: number): number {
   return -1; // @miss
 }`,
   },
+  window: {
+    fn: 'bestWindow',
+    args: [[4, 2, 7, 1, 8, 3], 3],
+    expected: 2,
+    source: `/** The start of the k neighbouring values with the largest sum (the first on a tie), or -1. */
+function bestWindow(a: number[], k: number): number {
+  if (a.length === 0) return -1; // @tr_sw_empty
+  k = Math.max(1, Math.min(Math.floor(k), a.length));
+  let sum = 0;
+  for (let i = 0; i < k; i++) sum += a[i]; // the first window, value by value @grow
+  let best = sum;
+  let start = 0;
+  for (let i = k; i < a.length; i++) {
+    sum += a[i] - a[i - k]; // one value in, one out: two reads per slide @worse
+    if (sum > best) [best, start] = [sum, i - k + 1]; // @better
+  }
+  return start; // @found
+}`,
+  },
   pair: {
     fn: 'pairSum',
     args: [[1, 3, 4, 6, 8, 11], 10],

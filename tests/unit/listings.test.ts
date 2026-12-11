@@ -12,7 +12,7 @@ import { Trie } from '../../src/trie';
 import { runDemo, type DemoStep } from '../../src/structure-demo';
 import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
-import { pairSum } from '../../src/two-pointers';
+import { bestWindow, pairSum } from '../../src/two-pointers';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
 import {
   WORD_PAIRS,
@@ -211,6 +211,26 @@ test('listing pair finds the pair the traced two pointers find, reading two valu
     const looks = trace.steps.filter((s) => s.action === 'compare' || s.action === 'found').length;
     assert.equal(reads, 2 * looks, `values read, ${what}`);
     record('pair', trace.steps);
+  }
+});
+
+test('listing window finds the window the traced slide finds, reading k values then two per slide', () => {
+  const run = load('window');
+  for (const values of arrays(120)) {
+    const k = int(1, 6);
+    const trace = bestWindow(values, k);
+    let reads = 0;
+    const array = new Proxy([...values], {
+      get(t, key, r) {
+        if (isIndex(key)) reads++;
+        return Reflect.get(t, key, r);
+      },
+    });
+    const what = `window of ${k} in ${values.join(',')}`;
+    assert.equal(run(array, k), trace.result, what);
+    const w = Math.min(k, values.length);
+    assert.equal(reads, values.length ? w + 2 * (values.length - w) : 0, `values read, ${what}`);
+    record('window', trace.steps);
   }
 });
 
