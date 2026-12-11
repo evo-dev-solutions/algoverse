@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bellmanFord, kruskal, makeNet, prim, topoSort, type Edge, type NetTrace } from '../../src/network';
+import { bellmanFord, findCycle, kruskal, makeNet, prim, topoSort, type Edge, type NetTrace } from '../../src/network';
 import { TRACE_STRINGS, format } from '../../src/trace-text';
 
 const N = 7;
@@ -146,4 +146,37 @@ test('Bellman-Ford finds the cheapest cost from A to every node, negative weight
   }
   assert.ok(negatives > 40, 'the demo graphs do have negative edges');
   assert.ok(laterPassHelps > 0, 'some graphs need a second pass, so the passes are worth showing');
+});
+
+test('cycle detection returns a real loop exactly when the topological sort cannot order every node', () => {
+  let loops = 0;
+  for (let seed = 1; seed <= 80; seed++) {
+    const net = makeNet(seed, true, false, true);
+    const n = net.pos.length;
+    const trace = findCycle(net);
+    const last = trace.steps.at(-1);
+    const cycle = last?.order ?? [];
+    const sortable = topoSort(net).steps.at(-1)?.order.length === n;
+    assert.equal(cycle.length === 0, sortable, `seed ${seed}`);
+    if (cycle.length > 0) {
+      loops++;
+      assert.equal(last?.say.key, 'tr_cy_found');
+      assert.equal(new Set(cycle).size, cycle.length, 'no node twice');
+      cycle.forEach((a, i) => {
+        const b = cycle[(i + 1) % cycle.length];
+        assert.ok(
+          net.edges.some((e) => e.u === a && e.v === b),
+          `seed ${seed}: arrow ${a} → ${b}`,
+        );
+      });
+      // The loop's arrows, and only those, are lit at the end.
+      assert.equal(last?.edges.filter((e) => e === 'kept').length, cycle.length, `seed ${seed}`);
+    } else {
+      assert.equal(last?.say.key, 'tr_cy_none');
+      assert.ok(last?.nodes.every((st) => st === 'done'));
+    }
+  }
+  assert.ok(loops > 20 && loops < 70, `both outcomes are common (${loops} loops in 80)`);
+  // Without the option the graphs stay acyclic, as the topological sort needs.
+  for (let seed = 1; seed <= 40; seed++) assert.equal(findCycle(makeNet(seed, true)).steps.at(-1)?.order.length, 0);
 });

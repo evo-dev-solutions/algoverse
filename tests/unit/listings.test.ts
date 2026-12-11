@@ -456,11 +456,11 @@ for (const id of Object.keys(NETWORK_ALGOS) as (keyof typeof NETWORK_ALGOS)[]) {
     const run = load(id);
     const which = NETWORK_ALGOS[id];
     for (let seed = 1; seed <= 40; seed++) {
-      const net = makeNet(seed, which.directed, 'signed' in which && which.signed);
+      const net = makeNet(seed, which.directed, 'signed' in which && which.signed, 'cyclic' in which && which.cyclic);
       const trace = which.run(net);
       const last = trace.steps.at(-1);
       const expected =
-        id === 'topo'
+        id === 'topo' || id === 'cycle'
           ? last?.order
           : id === 'bellman'
             ? last?.labels.map((l) => (l === '∞' ? Infinity : Number(l)))

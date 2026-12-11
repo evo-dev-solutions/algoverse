@@ -1314,6 +1314,44 @@ function topoSort(n: number, edges: { u: number; v: number }[]): number[] {
   return order; // @tr_topo_done
 }`,
   },
+  cycle: {
+    fn: 'findCycle',
+    args: [
+      4,
+      [
+        { u: 0, v: 1 },
+        { u: 1, v: 2 },
+        { u: 2, v: 3 },
+        { u: 3, v: 1 },
+      ],
+    ],
+    expected: [1, 2, 3],
+    source: `/** A loop of arrows among nodes 0..n-1, as the nodes along it, or [] when there is none. */
+function findCycle(n: number, edges: { u: number; v: number }[]): number[] {
+  const state = new Array<number>(n).fill(0); // 0 new, 1 on the current path, 2 finished
+  const path: number[] = [];
+  const visit = (u: number): number[] | null => {
+    state[u] = 1;
+    path.push(u); // @tr_cy_enter
+    for (const e of edges) {
+      if (e.u !== u) continue;
+      if (state[e.v] === 2) continue; // finished: no loop through it @tr_cy_finished
+      if (state[e.v] === 1) return path.slice(path.indexOf(e.v)); // back into the path @tr_cy_found
+      const found = visit(e.v); // a new node: go deeper @tr_cy_tree
+      if (found) return found;
+    }
+    state[u] = 2;
+    path.pop(); // @tr_cy_leave
+    return null;
+  };
+  for (let s = 0; s < n; s++) {
+    if (state[s] !== 0) continue;
+    const found = visit(s);
+    if (found) return found;
+  }
+  return []; // @tr_cy_none
+}`,
+  },
   kruskal: {
     fn: 'kruskal',
     args: [4, sampleEdges],

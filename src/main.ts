@@ -1290,6 +1290,9 @@ function renderMeasures(): void {
     const step = netTrace.steps[index];
     if (algo === 'topo') {
       add(t('m_output'), String(step?.order.length ?? 0));
+    } else if (algo === 'cycle') {
+      add(t('m_finished'), String(step?.nodes.filter((s) => s === 'done').length ?? 0));
+      add(t('m_cycle'), step?.action === 'done' ? (step.order.length > 0 ? String(step.order.length) : t('none')) : '–');
     } else if (algo === 'bellman') {
       add(t('m_round'), String(step?.round ?? 0));
       add(t('m_updates'), String(step?.total ?? 0));
@@ -1504,7 +1507,7 @@ function build(): void {
     kmpTrace = kmp(kmpText, kmpPattern);
   } else if (kind() === 'network') {
     const which = NETWORK_ALGOS[algo as NetworkId] ?? NETWORK_ALGOS.kruskal;
-    netTrace = which.run(makeNet(seed, which.directed, 'signed' in which && which.signed));
+    netTrace = which.run(makeNet(seed, which.directed, 'signed' in which && which.signed, 'cyclic' in which && which.cyclic));
   } else if (kind() === 'dp') {
     if (algo === 'knapsack') {
       const { items, capacity } = randomItems(seed);

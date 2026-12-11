@@ -80,7 +80,7 @@ const CANDIDATES: readonly (readonly [number, number])[] = [
  * earlier to the later node of a random order, so it never has a cycle. A signed graph is directed, starts that
  * order at A so A reaches as much as it can, and shifts weights to -2 to 6.
  */
-export function makeNet(seed: number, directed: boolean, signed = false): Net {
+export function makeNet(seed: number, directed: boolean, signed = false, cyclic = false): Net {
   const rnd = mulberry32(seed * 104729 + (signed ? 11 : directed ? 7 : 3));
   const order = CANDIDATES.map((e, i) => ({ e, i, r: rnd() })).sort((a, b) => a.r - b.r);
   const parent = PLACES.map((_, i) => i);
@@ -112,7 +112,32 @@ export function makeNet(seed: number, directed: boolean, signed = false): Net {
       [edges[i], edges[j]] = [edges[j] as Edge, edges[i] as Edge];
     }
   }
+  if (cyclic && rnd() < 0.6) closeLoop(edges);
   return { pos: PLACES, edges, directed: directed || signed, weighted: !directed || signed };
+}
+
+/** Whether v can be reached from u without using edge `skip`. */
+function reaches(edges: readonly Edge[], u: number, v: number, skip: number): boolean {
+  const seen = new Set([u]);
+  const todo = [u];
+  while (todo.length) {
+    const x = todo.pop() ?? u;
+    if (x === v) return true;
+    edges.forEach((e, k) => {
+      if (k !== skip && e.u === x && !seen.has(e.v)) {
+        seen.add(e.v);
+        todo.push(e.v);
+      }
+    });
+  }
+  return false;
+}
+
+/** Turns one arrow around where another way already leads from its start to its end, which closes a loop. */
+function closeLoop(edges: Edge[]): void {
+  const k = edges.findIndex((e, i) => reaches(edges, e.u, e.v, i));
+  const e = edges[k];
+  if (e) edges[k] = { u: e.v, v: e.u, w: e.w };
 }
 
 class Recorder {
@@ -345,11 +370,68 @@ export function bellmanFord(net: Net): NetTrace {
   return { net, steps: t.steps };
 }
 
+/**
+ * Cycle detection by depth-first search. A node is new, on the current path (grey) or finished (black). An arrow
+ * to a new node goes deeper; an arrow to a finished node cannot close a loop; an arrow back to a node still on the
+ * path closes one, and the path from that node to here is the cycle. Labels: ● on the path, ✓ finished.
+ */
+export function findCycle(net: Net): NetTrace {
+  const t = new Recorder(net);
+  const n = net.pos.length;
+  const path: number[] = [];
+  t.push('start', 'tr_cy_start');
+  const visit = (u: number): number[] | null => {
+    t.nodes[u] = 'active';
+    t.labels[u] = '●';
+    path.push(u);
+    t.push('take', 'tr_cy_enter', { u: name(u), path: path.map(name).join(' → ') });
+    for (let k = 0; k < net.edges.length; k++) {
+      const e = net.edges[k];
+      if (!e || e.u !== u) continue;
+      const vars = { u: name(u), v: name(e.v) };
+      t.edges[k] = 'active';
+      if (t.nodes[e.v] === 'idle') {
+        t.push('edge', 'tr_cy_tree', vars);
+        t.edges[k] = 'kept';
+        const found = visit(e.v);
+        if (found) return found;
+      } else if (t.nodes[e.v] === 'done') {
+        t.push('skip', 'tr_cy_finished', vars);
+        t.edges[k] = 'dropped';
+      } else {
+        const cycle = path.slice(path.indexOf(e.v));
+        // Light only the loop: its tree edges along the path, and the arrow that closes it.
+        const on = new Set<number>([k]);
+        cycle.forEach((a, i) => {
+          const b = cycle[i + 1];
+          if (b !== undefined) on.add(net.edges.findIndex((x, j) => x.u === a && x.v === b && t.edges[j] === 'kept'));
+        });
+        net.edges.forEach((_, j) => (t.edges[j] = on.has(j) ? 'kept' : 'idle'));
+        t.nodes.forEach((_, i) => (t.nodes[i] = cycle.includes(i) ? 'active' : 'idle'));
+        t.order.push(...cycle);
+        t.push('done', 'tr_cy_found', { ...vars, cycle: [...cycle, e.v].map(name).join(' → ') });
+        return cycle;
+      }
+    }
+    t.nodes[u] = 'done';
+    t.labels[u] = '✓';
+    path.pop();
+    t.push('update', 'tr_cy_leave', { u: name(u) });
+    return null;
+  };
+  for (let s = 0; s < n; s++) {
+    if (t.nodes[s] === 'idle' && visit(s)) return { net, steps: t.steps };
+  }
+  t.push('done', 'tr_cy_none', { n });
+  return { net, steps: t.steps };
+}
+
 /** The topics this module draws, in learning order. */
 export const NETWORK_ALGOS = {
   topo: { directed: true, run: topoSort },
   kruskal: { directed: false, run: kruskal },
   prim: { directed: false, run: prim },
   bellman: { directed: true, signed: true, run: bellmanFord },
+  cycle: { directed: true, cyclic: true, run: findCycle },
 } as const;
 export type NetworkId = keyof typeof NETWORK_ALGOS;
