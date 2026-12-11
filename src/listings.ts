@@ -977,6 +977,29 @@ function fib(n: number): number {
   return t[n]; // @tr_dp_fib_done
 }`,
   },
+  coins: {
+    fn: 'coinChange',
+    args: [[1, 3, 4], 6],
+    expected: [3, 3],
+    source: `/** The fewest coins (from the smallest-first list coins) that make amount, or [] if none can. */
+function coinChange(coins: number[], amount: number): number[] {
+  const best = new Array<number>(amount + 1).fill(Infinity); // best[a]: fewest coins for a
+  const last = new Array<number>(amount + 1).fill(0); // the coin that got best[a]
+  best[0] = 0; // @tr_dp_cc_base
+  for (let a = 1; a <= amount; a++) {
+    for (const c of coins) {
+      if (c <= a && best[a - c] + 1 < best[a]) {
+        best[a] = best[a - c] + 1; // a coin c after the best for a - c @tr_dp_cc_fill @tr_dp_cc_none
+        last[a] = c;
+      }
+    }
+  }
+  if (best[amount] === Infinity) return []; // @tr_dp_cc_impossible
+  const used: number[] = [];
+  for (let a = amount; a > 0; a -= last[a]) used.push(last[a]); // @tr_dp_cc_take
+  return used; // @tr_dp_cc_done
+}`,
+  },
   lcs: {
     fn: 'lcs',
     args: ['KITTEN', 'SITTING'],

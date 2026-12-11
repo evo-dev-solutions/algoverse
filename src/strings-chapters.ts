@@ -42,6 +42,15 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Learning the idea every table here uses: name the smaller answers, find the order that has them ready, store each once. The same shape counts ways to climb stairs or tile a strip.',
     avoid_fib:
       'You only need the last value: keep two numbers instead of a table, O(1) space. For huge n, matrix powers reach F(n) in O(log n) steps.',
+    alg_coins: 'Coin change (fewest coins)',
+    d_coins:
+      'Make an amount with as few coins as possible. Cell a holds the fewest coins for the amount a: try each coin as the last one and add one to the best for what is left. Then follow the chosen coins back from the full amount.',
+    use_coins:
+      'Change and payments in any coin system; more widely, the fewest steps to a target when each step has a fixed size: cutting stock, resource units, game moves.',
+    avoid_coins:
+      'The coins are like euros or dollars (1, 2, 5, 10…): there largest coin first is already optimal and needs no table.',
+    note_coins:
+      'n is the amount and k the number of coin values. With coins 1, 3, 4, largest first makes 6 as 4 + 1 + 1, while the table finds 3 + 3: a greedy choice is only safe when it can be proved, as for activity selection.',
     note_fib: 'Plain recursion makes 2·F(n+1) − 1 calls, which grows like 1.618ⁿ; the table makes n − 1 additions.',
     alg_floyd: 'Floyd-Warshall (all pairs)',
     d_floyd:
@@ -245,6 +254,15 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Apprendre l’idée de tous les tableaux d’ici : nommer les petites réponses, trouver l’ordre où elles sont prêtes, les ranger une fois. La même forme compte les façons de monter un escalier ou de paver une bande.',
     avoid_fib:
       'Seule la dernière valeur compte : garde deux nombres au lieu d’un tableau, en O(1). Pour un n énorme, les puissances de matrice atteignent F(n) en O(log n) étapes.',
+    alg_coins: 'Rendu de monnaie (le moins de pièces)',
+    d_coins:
+      'Faire un montant avec le moins de pièces possible. La case a contient le moins de pièces pour le montant a : on essaie chaque pièce comme dernière et on ajoute un au meilleur pour le reste. Puis on suit les pièces choisies depuis le montant complet.',
+    use_coins:
+      'Rendre la monnaie dans n’importe quel système de pièces ; plus largement, le moins d’étapes vers une cible quand chaque étape a une taille fixe : découpe, unités de ressources, coups d’un jeu.',
+    avoid_coins:
+      'Les pièces sont comme l’euro (1, 2, 5, 10…) : la plus grosse pièce d’abord est déjà optimale et n’a pas besoin de tableau.',
+    note_coins:
+      'n est le montant et k le nombre de valeurs de pièces. Avec 1, 3, 4, la plus grosse d’abord fait 6 = 4 + 1 + 1, alors que le tableau trouve 3 + 3 : un choix glouton n’est sûr que s’il est prouvé, comme pour la sélection d’activités.',
     note_fib: 'La récursion simple fait 2·F(n+1) − 1 appels, qui croissent comme 1,618ⁿ ; le tableau fait n − 1 additions.',
     alg_floyd: 'Floyd-Warshall (toutes les paires)',
     d_floyd:

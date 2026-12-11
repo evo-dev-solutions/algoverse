@@ -12,14 +12,14 @@
 
 ## Completed work
 
-- 43 sujets jouables pas à pas, en français et en anglais :
+- 44 sujets jouables pas à pas, en français et en anglais :
   - **Recherche** : linéaire, dichotomique, par saut, exponentielle, par interpolation, ternaire.
   - **Tri** : bulles, sélection, insertion, fusion, rapide, tas, comptage, radix, seau.
   - **Structures** : pile, file circulaire, liste chaînée, table de hachage (chaînage), table à adressage ouvert, file de priorité (tas min), arbre binaire de recherche, arbre AVL (rotations tracées), trie.
   - **Graphes** : parcours en largeur, en profondeur, Dijkstra ; tri topologique, Kruskal (union-find), Prim, Bellman-Ford, détection de cycle sur un graphe dessiné.
   - **Retour arrière** : N reines, de 4 × 4 à 8 × 8.
   - **Chaînes** : Knuth–Morris–Pratt (table des préfixes, glissements).
-  - **Programmation dynamique** : Fibonacci, plus longue sous-suite commune, distance d'édition, sac à dos 0/1, Floyd-Warshall (tableaux tracés, retour en arrière).
+  - **Programmation dynamique** : Fibonacci, rendu de monnaie, plus longue sous-suite commune, distance d'édition, sac à dos 0/1, Floyd-Warshall (tableaux tracés, retour en arrière).
 - Interface d'apprentissage :
   - barre latérale par catégorie, avec niveaux, recherche et progression mémorisée ;
   - frise des étapes, raccourcis clavier, légende des couleurs ;
@@ -95,7 +95,7 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 
 ## Testing
 
-- Unitaires (`npm test`) : 203 / 203 passent ; 29 tests de bout en bout dont un audit d’accessibilité axe-core (clair et sombre), dont 21 sur le code affiché : chaque code est compilé et exécuté sur des entrées au hasard et comparé à la trace (résultat, comparaisons, échanges, lectures).
+- Unitaires (`npm test`) : 205 / 205 passent ; 29 tests de bout en bout dont un audit d’accessibilité axe-core (clair et sombre), dont 21 sur le code affiché : chaque code est compilé et exécuté sur des entrées au hasard et comparé à la trace (résultat, comparaisons, échanges, lectures).
 - End-to-end (`npm run test:e2e`) : 22 / 22 passent. Ils couvrent la carte de code (ligne éclairée qui suit les étapes), la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, le quiz, et chacun des 33 sujets joué jusqu'à sa dernière étape sans erreur console.
 - Typecheck, lint, build, `prettier --check` : passent.
 - Bugs corrigés dans ce lot : bouton Lecture resté sur « Pause » un temps après la dernière étape ; tiroir fermé encore atteignable au clavier.

@@ -15,11 +15,13 @@ import { ADVANCED_SEARCHES } from '../../src/search-advanced';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
 import {
   WORD_PAIRS,
+  coinChange,
   editDistance,
   fibonacci,
   floydWarshall,
   knapsack,
   lcs,
+  randomCoins,
   randomItems,
   type DpStep,
   type Item,
@@ -215,6 +217,22 @@ test('listing knapsack takes the items the traced table walks back to', () => {
       trace.answer,
     );
     record('knapsack', trace.steps);
+  }
+});
+
+test('listing coins returns the coins the traced table walks back through', () => {
+  const run = load('coins');
+  const cases = [
+    ...Array.from({ length: 60 }, (_, seed) => randomCoins(seed + 1)),
+    { coins: [2, 5], amount: 3 },
+    { coins: [4], amount: 9 },
+  ];
+  for (const { coins, amount } of cases) {
+    const trace = coinChange(coins, amount);
+    const cols = (trace.steps.at(-1)?.picks ?? []).map(([, a]) => a);
+    const used = cols.map((a, i) => a - (cols[i + 1] ?? 0));
+    assert.deepEqual(run(coins, amount), used, `${coins.join(',')} / ${amount}`);
+    record('coins', trace.steps);
   }
 });
 
