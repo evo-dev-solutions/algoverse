@@ -199,6 +199,16 @@ const EN = {
   tr_rc_return_memo: 'fib({n}) = {a} + {b} = {v}: remember it, then return it',
   tr_rc_memo: 'fib({n}) is already remembered: reuse {v}, no new calls',
   tr_rc_done: 'fib({n}) = {v}, after {calls} call(s) in all',
+  tr_sg_start:
+    'A segment tree over {n} values: each bar holds the minimum of the positions it spans, built from the bars below it',
+  tr_sg_build: '{lo}..{hi}: the smaller of {a} and {b} is {v}',
+  tr_sg_split: '{lo}..{hi} is partly inside {l}..{r}: look at both halves',
+  tr_sg_in: '{lo}..{hi} lies inside: take its minimum {v} whole. Best so far {best}',
+  tr_sg_out: '{lo}..{hi} lies outside {l}..{r}: skip it and everything under it',
+  tr_sg_answer: 'Minimum of positions {l}..{r}: {v}',
+  tr_sg_set: 'Set position {i} to {v}',
+  tr_sg_up: 'Recompute {lo}..{hi} from its two halves: {v}',
+  tr_sg_done: 'Each query and update visited a few bars per level: O(log {n}) work instead of scanning the range',
   tr_fw_start:
     'A Fenwick tree over {n} positions. Cell i sums the values from i − low(i) + 1 to i, where low(i) is the lowest set bit of i',
   tr_fw_add: 'Add {d} at position {i}: cell {j} covers {lo}..{j}, so it grows by {d}. Next cell: {j} + low({j}) = {next}',
@@ -469,6 +479,17 @@ const FR: Record<TraceKey, string> = {
   tr_rc_return_memo: 'fib({n}) = {a} + {b} = {v} : on le retient, puis on le rend',
   tr_rc_memo: 'fib({n}) est déjà retenu : on réutilise {v}, sans nouvel appel',
   tr_rc_done: 'fib({n}) = {v}, après {calls} appel(s) en tout',
+  tr_sg_start:
+    'Un arbre de segments sur {n} valeurs : chaque barre contient le minimum des positions qu’elle couvre, calculé à partir des barres du dessous',
+  tr_sg_build: '{lo}..{hi} : le plus petit de {a} et {b} est {v}',
+  tr_sg_split: '{lo}..{hi} est en partie dans {l}..{r} : on regarde les deux moitiés',
+  tr_sg_in: '{lo}..{hi} est entièrement dedans : on prend son minimum {v} tel quel. Meilleur pour l’instant {best}',
+  tr_sg_out: '{lo}..{hi} est hors de {l}..{r} : on l’ignore, avec tout ce qui est dessous',
+  tr_sg_answer: 'Minimum des positions {l}..{r} : {v}',
+  tr_sg_set: 'La position {i} passe à {v}',
+  tr_sg_up: 'On recalcule {lo}..{hi} à partir de ses deux moitiés : {v}',
+  tr_sg_done:
+    'Chaque requête et chaque mise à jour a visité quelques barres par niveau : O(log {n}) au lieu de parcourir la plage',
   tr_fw_start:
     'Un arbre de Fenwick sur {n} positions. La case i somme les valeurs de i − low(i) + 1 à i, où low(i) est le bit le plus bas de i',
   tr_fw_add:
