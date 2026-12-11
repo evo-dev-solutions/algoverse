@@ -13,10 +13,20 @@ import { runDemo, type DemoStep } from '../../src/structure-demo';
 import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
-import { WORD_PAIRS, editDistance, knapsack, lcs, randomItems, type DpStep, type Item } from '../../src/dp';
+import {
+  WORD_PAIRS,
+  editDistance,
+  fibonacci,
+  floydWarshall,
+  knapsack,
+  lcs,
+  randomItems,
+  type DpStep,
+  type Item,
+} from '../../src/dp';
 import { queens, type QueensStep } from '../../src/backtracking';
 import { KMP_PAIRS, kmp, type KmpStep } from '../../src/text-search';
-import { NETWORK_ALGOS, makeNet, type NetStep } from '../../src/network';
+import { NETWORK_ALGOS, makeNet, name, type NetStep } from '../../src/network';
 import { growth, type GrowthStep } from '../../src/growth';
 import { GREEDY_ALGOS, huffman, makeActivities, type GreedyStep, type HuffStep } from '../../src/greedy';
 import { mulberry32 } from '../../src/rng';
@@ -205,6 +215,26 @@ test('listing knapsack takes the items the traced table walks back to', () => {
       trace.answer,
     );
     record('knapsack', trace.steps);
+  }
+});
+
+test('listing fib returns the last cell of the traced table', () => {
+  const run = load('fib');
+  for (let n = 2; n <= 30; n++) {
+    const trace = fibonacci(n);
+    assert.equal(run(n), trace.answer, `n = ${n}`);
+    record('fib', trace.steps);
+  }
+});
+
+test('listing floyd returns the traced final table', () => {
+  const run = load('floyd');
+  for (let seed = 1; seed <= 40; seed++) {
+    const net = makeNet(seed, true, true);
+    const n = net.pos.length;
+    const trace = floydWarshall(n, net.edges, name);
+    assert.deepEqual(run(n, net.edges), trace.steps.at(-1)?.table, `seed ${seed}`);
+    record('floyd', trace.steps);
   }
 });
 

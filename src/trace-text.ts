@@ -310,11 +310,13 @@ const FR: Record<TraceKey, string> = {
   tr_t_prefix: 'Des mots commencent par {p}',
   tr_t_done: 'Terminé : {n} mots dans {k} nœuds',
 
-  tr_dp_fib_start: 'La case i contiendra F(i), le i-ème nombre de Fibonacci, jusqu’à F({n}). Chacun est la somme des deux précédents',
+  tr_dp_fib_start:
+    'La case i contiendra F(i), le i-ème nombre de Fibonacci, jusqu’à F({n}). Chacun est la somme des deux précédents',
   tr_dp_fib_base: 'Les deux valeurs de départ : F(0) = 0 et F(1) = 1',
   tr_dp_fib_fill: 'F({i}) = F({i}−1) + F({i}−2) = {a} + {b} = {v}',
   tr_dp_fib_done: 'F({n}) = {v} après {k} additions. La récursion simple, qui recalcule les mêmes valeurs, ferait {calls} appels',
-  tr_dp_fw_start: 'La case (ligne, colonne) contiendra le coût le plus bas du nœud de la ligne au nœud de la colonne, sur {n} nœuds',
+  tr_dp_fw_start:
+    'La case (ligne, colonne) contiendra le coût le plus bas du nœud de la ligne au nœud de la colonne, sur {n} nœuds',
   tr_dp_fw_base: 'On part des {m} arêtes directes : 0 d’un nœud vers lui-même, ∞ là où il n’y a pas d’arête',
   tr_dp_fw_via: 'Désormais chaque chemin peut aussi passer par {k} : on vérifie chaque paire une fois',
   tr_dp_fw_better: '{i} → {k} → {j} coûte {v}, moins que {old} : on écrit {v}',

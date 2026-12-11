@@ -963,6 +963,20 @@ class Trie {
   }
 }`,
   },
+  fib: {
+    fn: 'fib',
+    args: [10],
+    expected: 55,
+    source: `/** The n-th Fibonacci number, built bottom-up so each value is computed once. */
+function fib(n: number): number {
+  const t = new Array<number>(n + 1).fill(0);
+  t[1] = 1; // F(0) = 0 and F(1) = 1 @tr_dp_fib_base
+  for (let i = 2; i <= n; i++) {
+    t[i] = t[i - 1] + t[i - 2]; // @tr_dp_fib_fill
+  }
+  return t[n]; // @tr_dp_fib_done
+}`,
+  },
   lcs: {
     fn: 'lcs',
     args: ['KITTEN', 'SITTING'],
@@ -1064,6 +1078,36 @@ function knapsack(items: { w: number; v: number }[], capacity: number): number[]
     c -= items[i - 1].w; // its weight leaves less room for the rest
   }
   return chosen; // @tr_dp_ks_done @tr_dp_ks_empty
+}`,
+  },
+  floyd: {
+    fn: 'floydWarshall',
+    args: [
+      3,
+      [
+        { u: 0, v: 1, w: 4 },
+        { u: 1, v: 2, w: -2 },
+        { u: 0, v: 2, w: 5 },
+      ],
+    ],
+    expected: [
+      [0, 4, 2],
+      [Infinity, 0, -2],
+      [Infinity, Infinity, 0],
+    ],
+    source: `/** d[i][j]: the cheapest cost from node i to node j, for every pair at once. */
+function floydWarshall(n: number, edges: { u: number; v: number; w: number }[]): number[][] {
+  const d = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 0 : Infinity)));
+  for (const e of edges) d[e.u][e.v] = Math.min(d[e.u][e.v], e.w); // the direct edges @tr_dp_fw_base
+  for (let k = 0; k < n; k++) {
+    // From now on, a path may also go through node k. @tr_dp_fw_via
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        if (d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j]; // @tr_dp_fw_better
+      }
+    }
+  }
+  return d; // @tr_dp_fw_done
 }`,
   },
   queens: {

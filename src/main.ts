@@ -31,6 +31,8 @@ import {
   WORD_PAIRS,
   cleanWord,
   editDistance,
+  fibonacci,
+  floydWarshall,
   knapsack,
   lcs,
   randomItems,
@@ -538,6 +540,9 @@ function drawStructure(
  * Draws one step of a dynamic-programming table: the row and column labels, the values written so far, the cell
  * being computed, the cells it reads (with arrows showing which way the answer flows) and the traceback.
  */
+/** Table values: an unreachable cost reads as ∞, not "Infinity". */
+const shownNumber = (v: number): string => (v === Infinity ? '∞' : String(v));
+
 function drawTable(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -610,7 +615,7 @@ function drawTable(
       ctx.stroke();
       if (v !== null) {
         ctx.fillStyle = current || pick ? c.bg : c.fg;
-        ctx.fillText(String(v), x + s / 2, y + s / 2 + 1);
+        ctx.fillText(shownNumber(v), x + s / 2, y + s / 2 + 1);
       }
     }),
   );
@@ -1318,7 +1323,7 @@ function renderMeasures(): void {
     const filled = step ? step.table.flat().filter((v) => v !== null).length : 0;
     add(t('m_cells'), `${filled} / ${dpTrace.cells}`);
     const known = step?.action === 'trace' || step?.action === 'done';
-    add(t('m_answer'), known ? String(dpTrace.answer) : t('none'));
+    add(t('m_answer'), known ? shownNumber(dpTrace.answer) : t('none'));
   } else if (kind() === 'graph') {
     add(t('m_visits'), String(graphTrace.visits));
     add(t('m_cost'), graphTrace.cost === null ? t('none') : String(graphTrace.cost));
@@ -1504,6 +1509,11 @@ function build(): void {
     if (algo === 'knapsack') {
       const { items, capacity } = randomItems(seed);
       dpTrace = knapsack(items, capacity);
+    } else if (algo === 'fib') {
+      dpTrace = fibonacci(8 + (seed % 8));
+    } else if (algo === 'floyd') {
+      const net = makeNet(seed, true, true);
+      dpTrace = floydWarshall(net.pos.length, net.edges, name);
     } else {
       dpTrace = (algo === 'edit' ? editDistance : lcs)(wordA, wordB);
     }
