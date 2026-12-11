@@ -55,6 +55,35 @@ export function interpolationSearch(values: readonly number[], target: number): 
   return { steps: r.steps, result: -1 };
 }
 
+/**
+ * Lower bound: the first position whose value is at least the target, or n when there is none. Binary search
+ * that keeps going after a match, so with repeated values it lands on the first one; when the target is absent,
+ * it lands where the target would be inserted to keep the order.
+ */
+export function lowerBound(values: readonly number[], target: number): Trace {
+  const r = new Recorder(values);
+  const n = r.a.length;
+  let lo = 0;
+  let hi = n;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    const v = r.get(mid);
+    if (v >= target) {
+      r.look([mid], 'left', { key: 'tr_lb_left', vars: { v, i: mid, t: target } });
+      hi = mid;
+    } else {
+      r.look([mid], 'right', { key: 'tr_lb_right', vars: { v, i: mid, t: target } });
+      lo = mid + 1;
+    }
+  }
+  if (lo === n) r.end('miss', [], undefined, { key: 'tr_lb_none', vars: { t: target, n } });
+  else {
+    const v = r.get(lo);
+    r.end('found', [lo], undefined, { key: v === target ? 'tr_lb_first' : 'tr_lb_insert', vars: { v, i: lo, t: target } });
+  }
+  return { steps: r.steps, result: lo };
+}
+
 /** Exponential search: doubles an index until it passes the value, then binary searches that range. */
 export function exponentialSearch(values: readonly number[], target: number): Trace {
   const r = new Recorder(values);
@@ -127,3 +156,6 @@ export const ADVANCED_SEARCHES = {
   exponential: exponentialSearch,
   ternary: ternarySearch,
 } as const;
+
+/** Searches that return a position rather than a match, so they are tested apart from the ones above. */
+export const BOUNDS = { lower: lowerBound } as const;

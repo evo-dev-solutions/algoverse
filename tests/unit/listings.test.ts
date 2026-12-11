@@ -11,7 +11,7 @@ import { AvlTree } from '../../src/avl';
 import { Trie } from '../../src/trie';
 import { runDemo, type DemoStep } from '../../src/structure-demo';
 import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
-import { ADVANCED_SEARCHES } from '../../src/search-advanced';
+import { ADVANCED_SEARCHES, lowerBound } from '../../src/search-advanced';
 import { bestWindow, pairSum } from '../../src/two-pointers';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
 import {
@@ -192,6 +192,26 @@ for (const id of Object.keys(ALL_SEARCHES) as (keyof typeof ALL_SEARCHES)[]) {
     }
   });
 }
+
+test('listing lower lands where the traced lower bound lands, with repeats, reading one value per step', () => {
+  const run = load('lower');
+  for (const raw of arrays(120)) {
+    const values = [...raw].sort((x, y) => x - y);
+    const target = int(0, 21);
+    const trace = lowerBound(values, target);
+    let reads = 0;
+    const array = new Proxy([...values], {
+      get(t, k, r) {
+        if (isIndex(k)) reads++;
+        return Reflect.get(t, k, r);
+      },
+    });
+    const what = `lower bound of ${target} in ${values.join(',')}`;
+    assert.equal(run(array, target), trace.result, what);
+    assert.equal(reads, count(trace.steps, 'compare'), `values read, ${what}`);
+    record('lower', trace.steps);
+  }
+});
 
 test('listing pair finds the pair the traced two pointers find, reading two values per look', () => {
   const run = load('pair');

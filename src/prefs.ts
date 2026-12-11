@@ -1,4 +1,7 @@
-// Small preferences kept in localStorage: which topics the learner has explored, and the colour theme.
+// Small preferences kept in localStorage: which topics the learner has explored, their quiz answers, the colour
+// theme, the learning path and their challenge code.
+
+import { parseHistory, type History } from './review';
 // Every access tolerates blocked storage (private mode, strict settings): the page then works without memory.
 
 export type Theme = 'auto' | 'light' | 'dark';
@@ -8,6 +11,7 @@ type Store = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'remov
 const EXPLORED = 'algoverse:explored';
 const THEME = 'algoverse:theme';
 const PATH = 'algoverse:path';
+const QUIZ = 'algoverse:quiz';
 
 function defaultStore(): Store | null {
   try {
@@ -88,4 +92,13 @@ export function forgetCode(id: string, store: Store | null = defaultStore()): vo
   } catch {
     // nothing stored, or storage blocked
   }
+}
+
+/** The quiz answers per topic, for the review list. Malformed data is dropped. */
+export function loadHistory(store: Store | null = defaultStore()): History {
+  return parseHistory(read(store, QUIZ));
+}
+
+export function saveHistory(history: History, store: Store | null = defaultStore()): void {
+  write(store, QUIZ, JSON.stringify(history));
 }

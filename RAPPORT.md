@@ -88,7 +88,7 @@ Voir `DECISIONS.md` (D1 à D8). Nouveau :
 
 ## 2026-12-11 (nuit) — fusion de la PR #7
 
-- **Livré dans la PR #7** (branche `feat/learning-depth`) : 10 sujets de plus, 59 au total.
+- **Livré dans la PR #7** (fusionnée à 21:54, CI verte, commit de fusion `e8a7be9`) : 10 sujets de plus, 59 au total.
   - Graphes : composantes fortement connexes (Kosaraju), flot maximum (Edmonds-Karp, jusqu’à la coupe minimale).
   - Structures : arbre de Fenwick, arbre de segments, filtre de Bloom.
   - Tris : Timsort simplifié, IntroSort.
@@ -98,3 +98,6 @@ Voir `DECISIONS.md` (D1 à D8). Nouveau :
 - **Quiz** : neuf de plus, chacun avec un indice : rendu de monnaie, sous-suite croissante, union-find, récursion, Prim, deux pointeurs, fenêtre glissante, Kadane et Timsort. Timsort reprend le quiz générique des tris.
 - **Choix notés dans DECISIONS (D13)** : Timsort et IntroSort sont des versions simplifiées, et la page le dit. La table des coûts donne le coût de la version montrée.
 - **Tests** : 248 unitaires, 37 de bout en bout (dont l’audit d’accessibilité).
+- **En ligne** : GitHub Pages republié à 21:55. Les dix nouveaux sujets ont été ouverts sur <https://evo-dev-solutions.github.io/algoverse/> et joués jusqu’à leur dernière étape, sans erreur ; la barre latérale compte 59 sujets.
+- **Suite** : branche `feat/practice-loop`.
+- **Toujours en attente** : la suppression du site Netlify reste à ta confirmation explicite.
