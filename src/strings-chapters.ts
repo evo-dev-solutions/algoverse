@@ -68,6 +68,13 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Large graphs, or one start only: V³ grows fast. Run Dijkstra (no negative weights) or Bellman-Ford from the start you need.',
     note_floyd:
       'Three nested loops over the nodes, k outermost: the order matters, because a path through k may itself use any node before k. The graph here is the same kind as Bellman-Ford’s: directed, some weights negative, no loop.',
+    d_tim:
+      'What Python and Java use to sort objects. Insertion sort is quick on a few values, merge sort on many, so Timsort does both: it sorts short runs of 4 values by insertion, then merges neighbouring runs, 4 + 4 into 8, 8 + 8 into 16, until one run is left. Watch the first phase swap inside small blocks, then the second write values back in order.',
+    use_tim:
+      'General-purpose sorting where equal values must keep their order, and where real data often arrives partly sorted: it is the default sort of Python, Java (for objects) and V8.',
+    avoid_tim: 'Memory is tight: the merges need a buffer up to half the array. Heap sort sorts in place.',
+    note_tim:
+      'Simplified here: runs have a fixed size of 4 and are merged in fixed pairs. Real Timsort uses runs of 32 to 64, first looks for runs already in order (so a sorted array costs only n − 1 comparisons, O(n), where this version still merges), keeps a stack of runs with balance rules, and “gallops” when one side keeps winning a merge.',
     d_shell:
       'Insertion sort, but first on values far apart. With a gap of n/2, then n/4, down to 1, each pass sorts the values that are gap places apart, so small values jump a long way in one swap. The last pass, with gap 1, is a plain insertion sort on an almost sorted array, which is fast.',
     use_shell: 'Sorting in place with little code and no recursion, on small or medium arrays: embedded code, simple libraries.',
@@ -368,6 +375,14 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Grands graphes, ou un seul départ : V³ grandit vite. Lance Dijkstra (sans poids négatifs) ou Bellman-Ford depuis le départ voulu.',
     note_floyd:
       'Trois boucles imbriquées sur les nœuds, k à l’extérieur : l’ordre compte, car un chemin par k peut lui-même utiliser n’importe quel nœud avant k. Le graphe est du même genre que celui de Bellman-Ford : orienté, certains poids négatifs, sans boucle.',
+    d_tim:
+      'Ce que Python et Java utilisent pour trier des objets. Le tri par insertion est rapide sur peu de valeurs, le tri fusion sur beaucoup : Timsort fait les deux. Il trie par insertion de courtes séries de 4 valeurs, puis fusionne les séries voisines, 4 + 4 en 8, 8 + 8 en 16, jusqu’à n’en garder qu’une. Regarde la première phase échanger dans de petits blocs, puis la seconde réécrire les valeurs dans l’ordre.',
+    use_tim:
+      'Le tri courant, quand les valeurs égales doivent garder leur ordre et que les vraies données arrivent souvent en partie triées : c’est le tri par défaut de Python, de Java (pour les objets) et de V8.',
+    avoid_tim:
+      'La mémoire est limitée : les fusions demandent un tampon jusqu’à la moitié du tableau. Le tri par tas trie sur place.',
+    note_tim:
+      'Simplifié ici : les séries ont une taille fixe de 4 et sont fusionnées par paires fixes. Le vrai Timsort prend des séries de 32 à 64, cherche d’abord les séries déjà en ordre (un tableau trié ne coûte alors que n − 1 comparaisons, O(n), là où cette version fusionne quand même), garde une pile de séries avec des règles d’équilibre, et « galope » quand un côté gagne la fusion trop souvent.',
     d_shell:
       'Le tri par insertion, mais d’abord sur des valeurs éloignées. Avec un écart de n/2, puis n/4, jusqu’à 1, chaque passe trie les valeurs séparées de cet écart, si bien qu’une petite valeur fait un grand saut en un seul échange. La dernière passe, d’écart 1, est un tri par insertion simple sur un tableau presque trié, donc rapide.',
     use_shell:
