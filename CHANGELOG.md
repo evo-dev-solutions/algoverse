@@ -6,6 +6,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ### Learning experience
 
+- Two-pointer quiz: shown the next pair and the target, say which pointer moves or whether the pair is found. Keyed quizzes now also work on array traces, where only some steps carry a caption.
 - Two pointers (`src/two-pointers.ts`): find two values adding up to a target in a sorted array, one pointer from each end. Each look is captioned with its sum and why that pointer moves; the target defaults to a sum that exists, and value searches get their median back. Array steps can now carry their own caption (`say`), which the page prefers to the generic one. Tests check it against trying every pair on 300 inputs, that the pointers only move inwards in at most n − 1 looks, and run the listing reading two values per look.
 - IntroSort (`introSort` in `src/sorting.ts`): quicksort with a budget of 2·⌊log2 n⌋ splits, heap sort on any range left when it runs out, insertion sort on ranges of four or fewer. The “sorted” preset shows the switch to heap sort. The listing runs against the trace on random, sorted and reversed input; a test checks heap sort stays inside its range, is not needed on shuffled values, and cuts the comparisons quicksort needs on sorted input.
 - Prim quiz: when a node joins the tree, does one of its edges become the cheapest known way to an outside node, or does Prim move straight on? Timsort gets the sort quiz (compare, swap or write next), since its trace has all three.

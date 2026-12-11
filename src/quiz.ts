@@ -90,6 +90,7 @@ export const KEYED_QUIZZES: Readonly<Record<string, KeyedSpec>> = {
   coins: { keys: ['tr_dp_cc_fill', 'tr_dp_cc_none'], vars: 'next' },
   lis: { keys: ['tr_dp_lis_fill', 'tr_dp_lis_alone'], vars: 'next' },
   uf: { keys: ['tr_uf_union', 'tr_uf_same'], vars: 'next' },
+  pair: { keys: ['tr_tp_less', 'tr_tp_more', 'tr_tp_found'], vars: 'next' },
   prim: { keys: ['tr_pr_update'], on: 'tr_pr_take', other: 'prim_on', vars: 'here' },
   recursion: { keys: ['tr_rc_call', 'tr_rc_base'], on: 'tr_rc_call', vars: 'here' },
   activity: { keys: ['tr_as_keep', 'tr_as_skip'], on: 'tr_as_look', vars: 'here' },
@@ -103,15 +104,16 @@ export const KEYED_QUIZZES: Readonly<Record<string, KeyedSpec>> = {
 };
 
 interface Said {
-  say: Say;
+  /** Array steps caption only some of their steps; a step without a caption is never an answer. */
+  say?: Say;
 }
 
 const answerAt = (spec: KeyedSpec, steps: readonly Said[], i: number): string | null => {
   const next = steps[i + 1];
-  if (!next) return null;
+  if (!next?.say) return null;
   const key = spec.alias?.[next.say.key] ?? next.say.key;
   if (spec.on !== undefined) {
-    if (steps[i]?.say.key !== spec.on) return null;
+    if (steps[i]?.say?.key !== spec.on) return null;
     return spec.keys.includes(key) ? key : (spec.other ?? null);
   }
   return spec.keys.includes(key) ? key : null;
@@ -141,7 +143,7 @@ export function nextKeyedQuestion(
     const answer = answerAt(spec, steps, i);
     if (answer === null) continue;
     const source = spec.vars === 'here' ? steps[i] : steps[i + 1];
-    return { at: i, answer, options, vars: { ...(source?.say.vars ?? {}), ...extra(i) } };
+    return { at: i, answer, options, vars: { ...(source?.say?.vars ?? {}), ...extra(i) } };
   }
   return null;
 }

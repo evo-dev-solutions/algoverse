@@ -79,6 +79,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qh_bellman: 'Add {w} to the cost by {u}, then compare with the cost by {v}. ∞ means not reached yet.',
     qh_avl: 'A node is rotated when its balance reaches 2 or −2. A positive balance means its left side is taller.',
     qh_bst: 'Is {v} smaller than, equal to or larger than {x}? If it differs, is that side of {x} empty?',
+    qh_pair:
+      'Add {x} and {y}, then compare with {t}. Moving the left pointer makes the sum bigger, moving the right one makes it smaller.',
     qh_prim: 'Compare each edge from {v} to a node outside the tree with the cheapest edge already known to reach that node.',
     qh_activity: 'An activity fits if it starts at or after {t}, when the room is free.',
     qh_lcs: 'Only one thing decides: are {r} and {k} the same letter?',
@@ -137,6 +139,10 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qp_knapsack: 'Next cell: item {r} (weight, value), room {k}. What goes in it?',
     qo_tr_dp_ks_nofit: 'It does not fit: copy the value above',
     qo_tr_dp_ks_best: 'It fits: the better of leaving it and taking it',
+    qp_pair: 'Next pair: {x} and {y}, looking for {t}. What happens?',
+    qo_tr_tp_less: 'Too small: the left pointer moves right',
+    qo_tr_tp_more: 'Too big: the right pointer moves left',
+    qo_tr_tp_found: 'They add up to {t}: found',
     qp_prim: '{v} just joined the tree. What does Prim do next?',
     qo_tr_pr_update: 'An edge from {v} becomes the cheapest known way to a node outside the tree',
     qo_prim_on: 'No edge from {v} beats what was known: it picks the next node',
@@ -345,6 +351,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qh_avl:
       'Un nœud est tourné quand son équilibre atteint 2 ou −2. Un équilibre positif veut dire que son côté gauche est plus haut.',
     qh_bst: '{v} est-il plus petit, égal ou plus grand que {x} ? S’il diffère, ce côté de {x} est-il vide ?',
+    qh_pair:
+      'Additionne {x} et {y}, puis compare à {t}. Avancer le pointeur de gauche agrandit la somme, reculer celui de droite la diminue.',
     qh_prim:
       'Compare chaque arête partant de {v} vers un nœud hors de l’arbre avec l’arête la moins chère déjà connue pour l’atteindre.',
     qh_activity: 'Une activité rentre si elle commence à {t} ou après, quand la salle est libre.',
@@ -404,6 +412,10 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qp_knapsack: 'Case suivante : objet {r} (poids, valeur), place {k}. Qu’y met-on ?',
     qo_tr_dp_ks_nofit: 'Il ne rentre pas : on recopie la valeur du dessus',
     qo_tr_dp_ks_best: 'Il rentre : le meilleur entre le laisser et le prendre',
+    qp_pair: 'Paire suivante : {x} et {y}, on cherche {t}. Que se passe-t-il ?',
+    qo_tr_tp_less: 'Trop petit : le pointeur de gauche avance',
+    qo_tr_tp_more: 'Trop grand : le pointeur de droite recule',
+    qo_tr_tp_found: 'Leur somme fait {t} : trouvé',
     qp_prim: '{v} vient d’entrer dans l’arbre. Que fait Prim ensuite ?',
     qo_tr_pr_update: 'Une arête partant de {v} devient le moyen connu le moins cher d’atteindre un nœud hors de l’arbre',
     qo_prim_on: 'Aucune arête partant de {v} ne bat ce qui était connu : il choisit le nœud suivant',
