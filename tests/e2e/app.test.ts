@@ -140,6 +140,35 @@ test('topic search filters the sidebar and Enter opens the first match', async (
   await page.close();
 });
 
+test('the compare card ranks every sort on the same values and races a rival step for step', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'bubble');
+  assert.equal(await page.isVisible('#compare'), true);
+  const rows = page.locator('#cmp-rows tr');
+  assert.equal(await rows.count(), 10, 'seven comparison sorts and three linear ones');
+  const steps = await page.$$eval('#cmp-rows td:nth-of-type(1)', (els) => els.map((el) => Number(el.textContent)));
+  assert.deepEqual(
+    steps,
+    [...steps].sort((a, b) => a - b),
+    'fewest steps first',
+  );
+  assert.match((await page.textContent('#cmp-rows tr[aria-current="true"] th')) ?? '', /Bubble sort \(this one\)/);
+  // The rival follows the main step number.
+  await page.selectOption('#rival', 'merge');
+  assert.match((await page.textContent('#rival-status')) ?? '', /^Merge sort: step 0 of \d+/);
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  assert.match((await page.textContent('#rival-status')) ?? '', /^Merge sort: step 2 of/);
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#rival-status')) ?? '', /^Merge sort finished in \d+ steps/);
+  await choose(page, 'bfs');
+  assert.equal(await page.isHidden('#compare'), true, 'only sorts have the card');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('graph search shows the path cost once the goal is reached', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);

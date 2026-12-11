@@ -3,6 +3,7 @@ import { applyStatic, detectLang, lang, onLang, setLang, t } from './i18n';
 import { SEARCHES, SORTS, type ArrayStep, type Trace } from './sorting';
 import type { Vars } from './trace-text';
 import { LINEAR_SORTS } from './sorting-linear';
+import { compareSorts, movesAt } from './compare';
 import { ADVANCED_SEARCHES } from './search-advanced';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
 import { randomArray } from './rng';
@@ -71,6 +72,10 @@ type Kind = Category | 'network' | 'forest';
 const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.view ?? tp.category]));
 
 const SORT_ALGOS: Record<string, (input: readonly number[]) => Trace> = { ...SORTS, ...LINEAR_SORTS };
+
+/** The sort racing beside the main view on the compare card, and its trace on the current values. */
+let rivalId = '';
+let rivalTrace: Trace | null = null;
 const SEARCH_ALGOS: Record<string, (input: readonly number[], target: number) => Trace> = {
   ...SEARCHES,
   ...ADVANCED_SEARCHES,
@@ -1413,6 +1418,7 @@ function render(): void {
     }
   }
   renderMeasures();
+  drawRival();
   lightStep(currentStep());
   $('explain').textContent = captionText();
   const total = totalSteps();
@@ -1558,6 +1564,7 @@ function renderLesson(): void {
   showListing(algo);
   renderPrereq();
   renderChallenge();
+  renderCompare();
   const next = nextTopic(algo, path || undefined);
   const btn = $<HTMLButtonElement>('next');
   btn.disabled = next === undefined;
@@ -1625,6 +1632,66 @@ async function runInSandbox(code: string, fn: string, cases: unknown[][]): Promi
 }
 
 const json = (v: unknown): string => JSON.stringify(v) ?? 'undefined';
+
+/** The compare card: every sort ranked on the current values, and a rival to race. Sorts only. */
+function renderCompare(): void {
+  const card = $('compare');
+  card.hidden = kind() !== 'sort';
+  if (card.hidden) {
+    rivalTrace = null;
+    return;
+  }
+  const rows = compareSorts(values, SORT_ALGOS);
+  const most = Math.max(1, ...rows.map((r) => r.steps));
+  const body = $('cmp-rows');
+  body.replaceChildren(
+    ...rows.map((r) => {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = r.id === algo ? t('cmpThis', { name: t('alg_' + r.id) }) : t('alg_' + r.id);
+      const bar = document.createElement('span');
+      bar.className = 'cmp-bar';
+      bar.style.width = `${Math.max(2, (100 * r.steps) / most)}%`;
+      th.append(bar);
+      if (r.id === algo) tr.setAttribute('aria-current', 'true');
+      const cells = [r.steps, r.comparisons, r.moves].map((v) => {
+        const td = document.createElement('td');
+        td.className = 'num';
+        td.textContent = String(v);
+        return td;
+      });
+      tr.append(th, ...cells);
+      return tr;
+    }),
+  );
+  // The rival: kept when it is still another sort, else the closest competitor in the ranking.
+  const others = rows.filter((r) => r.id !== algo);
+  if (!others.some((r) => r.id === rivalId)) {
+    const mine = rows.findIndex((r) => r.id === algo);
+    rivalId = (rows[mine + 1] ?? rows[mine - 1])?.id ?? others[0]?.id ?? '';
+  }
+  const select = $<HTMLSelectElement>('rival');
+  select.replaceChildren(
+    ...Object.keys(SORT_ALGOS)
+      .filter((id) => id !== algo)
+      .map((id) => new Option(t('alg_' + id), id, false, id === rivalId)),
+  );
+  rivalTrace = SORT_ALGOS[rivalId]?.(values) ?? null;
+  drawRival();
+}
+
+/** Draws the rival at the same step number as the main view, or at its end if it has finished. */
+function drawRival(): void {
+  if (!rivalTrace || kind() !== 'sort') return;
+  const last = rivalTrace.steps.length - 1;
+  const i = Math.min(index, last);
+  const step = rivalTrace.steps[i];
+  const [ctx, w, h] = fit($<HTMLCanvasElement>('rival-stage'));
+  if (ctx && step) drawBars(ctx, w, h, step, colors());
+  const vars = { name: t('alg_' + rivalId), i, n: last, c: step?.comparisons ?? 0, m: movesAt(rivalTrace.steps, i) };
+  $('rival-status').textContent = i === last ? t('cmpDone', vars) : t('cmpStatus', vars);
+}
 
 function renderChallenge(): void {
   const c = challenge(algo);
@@ -2162,6 +2229,11 @@ function boot(): void {
   $('new').addEventListener('click', newData);
   $('quiz-start').addEventListener('click', askQuestion);
   $('ch-run').addEventListener('click', () => void runChallenge());
+  $<HTMLSelectElement>('rival').addEventListener('change', (ev) => {
+    rivalId = (ev.target as HTMLSelectElement).value;
+    rivalTrace = SORT_ALGOS[rivalId]?.(values) ?? null;
+    drawRival();
+  });
   $('ch-show').addEventListener('click', () => {
     showSolution = !showSolution;
     renderSolution();
