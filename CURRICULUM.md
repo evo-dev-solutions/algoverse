@@ -41,12 +41,12 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## C. Tris
 
-| Tri                          | Niveau        | Statut                                                                  |
-| ---------------------------- | ------------- | ----------------------------------------------------------------------- |
-| Bulles, sélection, insertion | Fondamental   | Visualized (héritage 1.0.0)                                             |
-| Fusion, rapide, tas          | Intermédiaire | Visualized (héritage 1.0.0)                                             |
-| Comptage, radix, seau        | Intermédiaire | Comptage, radix, seau : Visualized (lots 4 et 7, e2e tested)            |
-| Shell, Timsort, IntroSort    | Avancé        | Shell, Timsort simplifié : Visualized, Tested ; IntroSort : Not started |
+| Tri                          | Niveau        | Statut                                                       |
+| ---------------------------- | ------------- | ------------------------------------------------------------ |
+| Bulles, sélection, insertion | Fondamental   | Visualized (héritage 1.0.0)                                  |
+| Fusion, rapide, tas          | Intermédiaire | Visualized (héritage 1.0.0)                                  |
+| Comptage, radix, seau        | Intermédiaire | Comptage, radix, seau : Visualized (lots 4 et 7, e2e tested) |
+| Shell, Timsort, IntroSort    | Avancé        | Shell, Timsort simplifié, IntroSort : Visualized, Tested     |
 
 ## D. Recherches
 
@@ -69,6 +69,7 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Croissance du travail, grand O (fondamentaux) | Débutant      | Visualized, Tested (comptes réels des boucles)                 |
 | Tri de Shell                                  | Intermédiaire | Visualized, Tested (comparaisons et échanges)                  |
 | Timsort simplifié (séries de 4, puis fusions) | Avancé        | Visualized, Tested (séries triées avant fusion, code exécuté)  |
+| IntroSort (rapide, puis tas si trop profond)  | Avancé        | Visualized, Tested (passage au tas sur entrée triée)           |
 | Sélection d’activités (glouton)               | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)            |
 | Bellman-Ford (poids négatifs)                 | Avancé        | Visualized, Tested (contre Floyd-Warshall)                     |
 | Composantes fortement connexes (Kosaraju)     | Avancé        | Visualized, Tested (contre l’accessibilité dans les deux sens) |

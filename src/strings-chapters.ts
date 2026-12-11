@@ -68,6 +68,12 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Large graphs, or one start only: V³ grows fast. Run Dijkstra (no negative weights) or Bellman-Ford from the start you need.',
     note_floyd:
       'Three nested loops over the nodes, k outermost: the order matters, because a path through k may itself use any node before k. The graph here is the same kind as Bellman-Ford’s: directed, some weights negative, no loop.',
+    d_intro:
+      'What C++’s std::sort does. Quicksort is fast on average but quadratic when its pivots keep landing at one end, as on sorted input with the last value as pivot. IntroSort gives quicksort a budget of 2·⌊log2 n⌋ splits; a range still unsorted when the budget runs out is finished by heap sort, which is n log n whatever the order. Ranges of four values or fewer go to insertion sort. Try the “sorted” values to see heap sort take over.',
+    use_intro: 'A fast general sort in place, with a guaranteed worst case: the default sort of C++, and of .NET’s Array.Sort.',
+    avoid_intro: 'Equal values must keep their order: it is not stable. Use merge sort or Timsort.',
+    note_intro:
+      'Real implementations pick the pivot as the median of three values and use insertion sort on ranges of about 16; here the pivot is the last value, as in the quicksort topic, so that sorted input shows the switch to heap sort.',
     d_tim:
       'What Python and Java use to sort objects. Insertion sort is quick on a few values, merge sort on many, so Timsort does both: it sorts short runs of 4 values by insertion, then merges neighbouring runs, 4 + 4 into 8, 8 + 8 into 16, until one run is left. Watch the first phase swap inside small blocks, then the second write values back in order.',
     use_tim:
@@ -375,6 +381,12 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Grands graphes, ou un seul départ : V³ grandit vite. Lance Dijkstra (sans poids négatifs) ou Bellman-Ford depuis le départ voulu.',
     note_floyd:
       'Trois boucles imbriquées sur les nœuds, k à l’extérieur : l’ordre compte, car un chemin par k peut lui-même utiliser n’importe quel nœud avant k. Le graphe est du même genre que celui de Bellman-Ford : orienté, certains poids négatifs, sans boucle.',
+    d_intro:
+      'Ce que fait std::sort en C++. Le tri rapide est rapide en moyenne, mais quadratique quand ses pivots tombent sans cesse à un bout, comme sur une entrée triée avec la dernière valeur pour pivot. IntroSort donne au tri rapide un budget de 2·⌊log2 n⌋ découpes ; une plage pas encore triée quand le budget est épuisé est finie par le tri par tas, en n log n quel que soit l’ordre. Les plages de quatre valeurs ou moins passent au tri par insertion. Essaie les valeurs « triées » pour voir le tri par tas prendre le relais.',
+    use_intro: 'Un tri général rapide, sur place, avec un pire cas garanti : le tri par défaut de C++ et de Array.Sort en .NET.',
+    avoid_intro: 'Les valeurs égales doivent garder leur ordre : il n’est pas stable. Prends le tri fusion ou Timsort.',
+    note_intro:
+      'Les vraies versions prennent pour pivot la médiane de trois valeurs et trient par insertion les plages d’environ 16 ; ici le pivot est la dernière valeur, comme dans le sujet du tri rapide, pour que l’entrée triée montre le passage au tri par tas.',
     d_tim:
       'Ce que Python et Java utilisent pour trier des objets. Le tri par insertion est rapide sur peu de valeurs, le tri fusion sur beaucoup : Timsort fait les deux. Il trie par insertion de courtes séries de 4 valeurs, puis fusionne les séries voisines, 4 + 4 en 8, 8 + 8 en 16, jusqu’à n’en garder qu’une. Regarde la première phase échanger dans de petits blocs, puis la seconde réécrire les valeurs dans l’ordre.',
     use_tim:

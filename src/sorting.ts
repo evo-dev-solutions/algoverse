@@ -248,6 +248,60 @@ export function quickSort(input: readonly number[]): Trace {
   return sortTrace(r);
 }
 
+/** IntroSort sorts ranges of at most this many values by insertion. */
+export const INTRO_SMALL = 4;
+
+/** The depth budget: quicksort may split this many times before heap sort takes over, 2·⌊log2 n⌋ as in C++. */
+export const introBudget = (n: number): number => 2 * Math.floor(Math.log2(Math.max(1, n)));
+
+function introHeap(r: Recorder, lo: number, hi: number): void {
+  const sift = (start: number, end: number): void => {
+    let root = start;
+    for (;;) {
+      let child = lo + 2 * (root - lo) + 1;
+      if (child > end) return;
+      if (child + 1 <= end && r.less(child, child + 1, 'heapChild')) child++;
+      if (!r.less(root, child, 'heapParent')) return;
+      r.swap(root, child, 'heapSwap');
+      root = child;
+    }
+  };
+  for (let start = lo + Math.floor((hi - lo - 1) / 2); start >= lo; start--) sift(start, hi);
+  for (let end = hi; end > lo; end--) {
+    r.swap(lo, end, 'extract');
+    r.settle(end);
+    sift(lo, end - 1);
+  }
+  r.settle(lo);
+}
+
+function introRange(r: Recorder, lo: number, hi: number, depth: number): void {
+  if (hi - lo < INTRO_SMALL) {
+    for (let i = lo + 1; i <= hi; i++) {
+      for (let j = i; j > lo && r.less(j, j - 1, 'small'); j--) r.swap(j - 1, j, 'smallSwap');
+    }
+    for (let i = lo; i <= hi; i++) r.settle(i);
+    return;
+  }
+  if (depth === 0) {
+    introHeap(r, lo, hi);
+    return;
+  }
+  const p = partition(r, lo, hi);
+  introRange(r, lo, p - 1, depth - 1);
+  introRange(r, p + 1, hi, depth - 1);
+}
+
+/**
+ * IntroSort, as in C++'s std::sort: quicksort while the depth budget lasts, heap sort on a range once it runs
+ * out (so the worst case stays n log n), and insertion sort on short ranges.
+ */
+export function introSort(input: readonly number[]): Trace {
+  const r = new Recorder(input);
+  introRange(r, 0, r.a.length - 1, introBudget(r.a.length));
+  return sortTrace(r);
+}
+
 function siftDown(r: Recorder, start: number, end: number): void {
   let root = start;
   for (;;) {
@@ -315,6 +369,7 @@ export const SORTS = {
   tim: timSort,
   quick: quickSort,
   heap: heapSort,
+  intro: introSort,
 } as const;
 
 export const SEARCHES = {
