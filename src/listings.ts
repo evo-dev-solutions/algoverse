@@ -1561,6 +1561,49 @@ function findCycle(n: number, edges: { u: number; v: number }[]): number[] {
   return []; // @tr_cy_none
 }`,
   },
+  scc: {
+    fn: 'kosaraju',
+    args: [
+      4,
+      [
+        { u: 0, v: 1 },
+        { u: 1, v: 0 },
+        { u: 1, v: 2 },
+        { u: 2, v: 3 },
+        { u: 3, v: 2 },
+      ],
+    ],
+    expected: [0, 0, 1, 1],
+    source: `/** The strongly connected component of each node 0..n-1, numbered in the order they are found (Kosaraju). */
+function kosaraju(n: number, edges: { u: number; v: number }[]): number[] {
+  // Pass 1: depth-first along the arrows; a node goes on the list when it is finished.
+  const seen = new Array<boolean>(n).fill(false);
+  const finished: number[] = [];
+  const visit = (u: number): void => {
+    seen[u] = true; // @tr_scc_enter
+    for (const e of edges) {
+      if (e.u === u && !seen[e.v]) visit(e.v); // @tr_scc_go
+    }
+    finished.push(u); // @tr_scc_finish
+  };
+  for (let s = 0; s < n; s++) if (!seen[s]) visit(s);
+  // Pass 2: from the last finished, walk the arrows backwards; free nodes reached join the component.
+  const comp = new Array<number>(n).fill(-1);
+  const gather = (u: number, c: number): void => {
+    comp[u] = c;
+    for (const e of edges) {
+      if (e.v === u && comp[e.u] === -1) gather(e.u, c); // @tr_scc_back
+    }
+  };
+  let count = 0; // @tr_scc_pass2
+  for (const s of finished.reverse()) {
+    if (comp[s] !== -1) continue;
+    gather(s, count); // a new component starts here @tr_scc_root
+    count++; // @tr_scc_comp
+  }
+  return comp; // @tr_scc_done
+}`,
+  },
   kruskal: {
     fn: 'kruskal',
     args: [4, sampleEdges],

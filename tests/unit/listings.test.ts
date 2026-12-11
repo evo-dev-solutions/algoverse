@@ -517,9 +517,11 @@ for (const id of Object.keys(NETWORK_ALGOS) as (keyof typeof NETWORK_ALGOS)[]) {
       const expected =
         id === 'topo' || id === 'cycle'
           ? last?.order
-          : id === 'bellman'
-            ? last?.labels.map((l) => (l === '∞' ? Infinity : Number(l)))
-            : last?.order.map((k) => net.edges[k]);
+          : id === 'scc'
+            ? last?.labels.map((l) => Number(l) - 1)
+            : id === 'bellman'
+              ? last?.labels.map((l) => (l === '∞' ? Infinity : Number(l)))
+              : last?.order.map((k) => net.edges[k]);
       assert.deepEqual(
         run(
           net.pos.length,

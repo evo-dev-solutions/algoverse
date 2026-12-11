@@ -31,7 +31,7 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 10. **Fait** — parcours débutant, intermédiaire et avancé, prérequis de chaque sujet.
 11. **Fait** — défis de code dans un bac à sable, audit d’accessibilité, tri de Shell, Fibonacci, Floyd-Warshall (PR #5).
 12. **Fait** — détection de cycle, rendu de monnaie, A\*, plus longue sous-suite croissante, deque, carte de comparaison des tris (PR #6).
-13. **Suivant** — composantes fortement connexes, quiz de Huffman.
+13. **Suivant** — quiz de Huffman.
 
 ## Risques techniques
 

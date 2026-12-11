@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bellmanFord, findCycle, kruskal, makeNet, prim, topoSort, type Edge, type NetTrace } from '../../src/network';
+import { bellmanFord, findCycle, kosaraju, kruskal, makeNet, prim, topoSort, type Edge, type NetTrace } from '../../src/network';
 import { TRACE_STRINGS, format } from '../../src/trace-text';
 
 const N = 7;
@@ -179,4 +179,34 @@ test('cycle detection returns a real loop exactly when the topological sort cann
   assert.ok(loops > 20 && loops < 70, `both outcomes are common (${loops} loops in 80)`);
   // Without the option the graphs stay acyclic, as the topological sort needs.
   for (let seed = 1; seed <= 40; seed++) assert.equal(findCycle(makeNet(seed, true)).steps.at(-1)?.order.length, 0);
+});
+
+test('Kosaraju groups exactly the nodes that reach each other both ways', () => {
+  let several = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const net = makeNet(seed, true, false, 2);
+    const n = net.pos.length;
+    const reach = Array.from({ length: n }, (_, s) => {
+      const seen = new Set([s]);
+      const todo = [s];
+      while (todo.length) {
+        const x = todo.pop() ?? s;
+        for (const e of net.edges) {
+          if (e.u !== x || seen.has(e.v)) continue;
+          seen.add(e.v);
+          todo.push(e.v);
+        }
+      }
+      return seen;
+    });
+    const labels = kosaraju(net).steps.at(-1)?.labels ?? [];
+    for (let a = 0; a < n; a++) {
+      for (let b = 0; b < n; b++) {
+        const both = (reach[a]?.has(b) ?? false) && (reach[b]?.has(a) ?? false);
+        assert.equal(labels[a] === labels[b], both, `seed ${seed}: ${a} and ${b}`);
+      }
+    }
+    if (new Set(labels).size < n) several++;
+  }
+  assert.ok(several > 40, `most graphs have a component bigger than one node (${several})`);
 });
