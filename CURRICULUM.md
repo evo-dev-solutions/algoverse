@@ -36,6 +36,7 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | B-arbres, B+ arbres                                                      | Avancé        | Not started                                                            |
 | Union-Find (union par taille, compression de chemin)                     | Avancé        | Visualized, Tested (contre un réétiquetage naïf, hauteur ≤ log₂ n)     |
 | Arbre de Fenwick (sommes de préfixes)                                    | Avancé        | Visualized, Tested (contre des sommes directes, log₂ n + 1 cases)      |
+| Filtre de Bloom (16 bits, 3 hachages)                                    | Avancé        | Visualized, Tested (jamais de faux non, faux oui exactement prédits)   |
 | Arbre de segments (minimum sur une plage)                                | Avancé        | Visualized, Tested (contre un parcours direct, O(log n) nœuds visités) |
 | Graphes (matrice et liste d'adjacence)                                   | Fondamental   | Partiel (grille, héritage 1.0.0)                                       |
 

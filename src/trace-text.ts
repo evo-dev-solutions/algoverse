@@ -216,6 +216,16 @@ const EN = {
   tr_sg_set: 'Set position {i} to {v}',
   tr_sg_up: 'Recompute {lo}..{hi} from its two halves: {v}',
   tr_sg_done: 'Each query and update visited a few bars per level: O(log {n}) work instead of scanning the range',
+  tr_bl_start: '{m} bits, all 0, and {k} hash functions. Each value will set {k} bits',
+  tr_bl_set: 'Add {x}: hash {i} gives ({a}·{x} + {b}) mod {m} = {p}. Bit {p} becomes 1',
+  tr_bl_already: 'Add {x}: hash {i} gives ({a}·{x} + {b}) mod {m} = {p}. Bit {p} is already 1, set by an earlier value',
+  tr_bl_on: 'Is {x} in? Hash {i} gives ({a}·{x} + {b}) mod {m} = {p}. Bit {p} is 1: keep checking',
+  tr_bl_off: 'Is {x} in? Hash {i} gives ({a}·{x} + {b}) mod {m} = {p}. Bit {p} is 0',
+  tr_bl_no: 'No: adding {x} would have set bit {p}, so {x} was surely never added',
+  tr_bl_member: 'All its bits are 1: maybe. And indeed {x} was added',
+  tr_bl_false:
+    'All its bits are 1, so the filter says maybe, but {x} was never added: a false positive. Its bits were set by {list}',
+  tr_bl_done: '{n} values added, {ones} of {m} bits at 1. The more bits at 1, the more often the filter says maybe wrongly',
   tr_fw_start:
     'A Fenwick tree over {n} positions. Cell i sums the values from i − low(i) + 1 to i, where low(i) is the lowest set bit of i',
   tr_fw_add: 'Add {d} at position {i}: cell {j} covers {lo}..{j}, so it grows by {d}. Next cell: {j} + low({j}) = {next}',
@@ -518,6 +528,17 @@ const FR: Record<TraceKey, string> = {
   tr_sg_up: 'On recalcule {lo}..{hi} à partir de ses deux moitiés : {v}',
   tr_sg_done:
     'Chaque requête et chaque mise à jour a visité quelques barres par niveau : O(log {n}) au lieu de parcourir la plage',
+  tr_bl_start: '{m} bits, tous à 0, et {k} fonctions de hachage. Chaque valeur mettra {k} bits à 1',
+  tr_bl_set: 'On ajoute {x} : le hachage {i} donne ({a}·{x} + {b}) mod {m} = {p}. Le bit {p} passe à 1',
+  tr_bl_already:
+    'On ajoute {x} : le hachage {i} donne ({a}·{x} + {b}) mod {m} = {p}. Le bit {p} est déjà à 1, mis par une valeur précédente',
+  tr_bl_on: '{x} est-il dedans ? Le hachage {i} donne ({a}·{x} + {b}) mod {m} = {p}. Le bit {p} est à 1 : on continue',
+  tr_bl_off: '{x} est-il dedans ? Le hachage {i} donne ({a}·{x} + {b}) mod {m} = {p}. Le bit {p} est à 0',
+  tr_bl_no: 'Non : ajouter {x} aurait mis le bit {p} à 1, donc {x} n’a sûrement jamais été ajouté',
+  tr_bl_member: 'Tous ses bits sont à 1 : peut-être. Et en effet, {x} a été ajouté',
+  tr_bl_false:
+    'Tous ses bits sont à 1, le filtre dit peut-être, mais {x} n’a jamais été ajouté : un faux positif. Ses bits ont été mis par {list}',
+  tr_bl_done: '{n} valeurs ajoutées, {ones} bits sur {m} à 1. Plus il y a de bits à 1, plus le filtre dit peut-être à tort',
   tr_fw_start:
     'Un arbre de Fenwick sur {n} positions. La case i somme les valeurs de i − low(i) + 1 à i, où low(i) est le bit le plus bas de i',
   tr_fw_add:

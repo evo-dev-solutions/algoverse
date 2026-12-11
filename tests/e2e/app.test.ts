@@ -259,6 +259,21 @@ test('Kadane fills one cell per value, asks whether to extend or start again, an
   await page.close();
 });
 
+test('the Bloom filter sets three bits per value, and says a sure no or a maybe', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'bloom');
+  assert.equal(await page.isHidden('#target-field'), true);
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('ArrowRight');
+  assert.match((await page.textContent('#explain')) ?? '', /^Add \d+: hash 1 gives \(7·\d+ \+ 3\) mod 16 = \d+/);
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^5 values added, \d+ of 16 bits at 1/);
+  assert.match((await page.textContent('#measures')) ?? '', /Values added\s*5/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('typed values and preset shapes drive the sort, and bad input is refused with a message', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
@@ -356,15 +371,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 57/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 58/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 57/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 58/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 57/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 58/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -505,7 +520,7 @@ test('a learning path lists its topics in order, counts its own progress and dri
   await ready(page);
   assert.equal(await page.inputValue('#path'), 'beginner', 'the path is remembered');
   await page.selectOption('#path', '');
-  assert.equal(await page.locator('#topic-list .topic-btn').count(), 57);
+  assert.equal(await page.locator('#topic-list .topic-btn').count(), 58);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -794,7 +809,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 57);
+  assert.equal(ids.length, 58);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -803,7 +818,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^57 of 57/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^58 of 58/);
   assert.deepEqual(errors, []);
   await page.close();
 });
