@@ -194,15 +194,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 42/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 43/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 42/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 43/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 42/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 43/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -342,7 +342,7 @@ test('a learning path lists its topics in order, counts its own progress and dri
   await ready(page);
   assert.equal(await page.inputValue('#path'), 'beginner', 'the path is remembered');
   await page.selectOption('#path', '');
-  assert.equal(await page.locator('#topic-list .topic-btn').count(), 42);
+  assert.equal(await page.locator('#topic-list .topic-btn').count(), 43);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -512,6 +512,12 @@ test('graph topics on nodes and edges: Kruskal and Prim agree, and the topologic
   assert.match(await end('topo'), /^Topological order: [A-G](, [A-G]){6}$/);
   await page.click('#new');
   assert.match(await end('kruskal'), /^Minimum spanning tree: 6 edges/, 'new data draws a new graph');
+  // Cycle detection ends either on the loop it found, named node by node, or on every node finished.
+  for (let i = 0; i < 4; i++) {
+    const last = await end('cycle');
+    assert.match(last, /Cycle: ([A-G] → )+[A-G]$|^All 7 nodes are finished/, last);
+    await page.click('#new');
+  }
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -617,7 +623,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 42);
+  assert.equal(ids.length, 43);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -626,7 +632,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^42 of 42/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^43 of 43/);
   assert.deepEqual(errors, []);
   await page.close();
 });

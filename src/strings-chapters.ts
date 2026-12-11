@@ -163,6 +163,17 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_prim:
       'O(E log V) needs a binary heap. This page picks the cheapest waiting node by scanning all of them and scans the edge list for each node, which is simpler to follow but slower.',
     m_output: 'Output',
+    alg_cycle: 'Cycle detection (depth-first)',
+    d_cycle:
+      'Does following the arrows ever lead back where you started? Walk depth-first and keep the current path. An arrow to a new node goes deeper; an arrow to a node already finished (✓) cannot close a loop; an arrow back to a node still on the path (●) closes one, and that part of the path is the cycle.',
+    use_cycle:
+      'Checking that tasks with dependencies can be ordered at all: build systems, spreadsheet formulas, package managers and deadlock checks all reject a dependency loop.',
+    avoid_cycle:
+      'The graph has no direction: there every edge leads back to where it came from, so use union-find or a parent check instead of the three states.',
+    note_cycle:
+      'Each node is entered once and each arrow looked at once, hence O(V + E). This page scans the whole edge list at every node, hence its V·E term. The topological sort finds a cycle too, by failing to output every node, but it cannot say which loop.',
+    m_finished: 'Finished',
+    m_cycle: 'Cycle length',
     m_kept: 'Edges kept',
     m_total: 'Total weight',
     legend_n_active: 'Being looked at',
@@ -364,6 +375,17 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_prim:
       'O(E log V) demande un tas binaire. Cette page cherche le nœud en attente le moins cher en les parcourant tous et parcourt la liste des arêtes pour chaque nœud : plus simple à suivre, mais plus lent.',
     m_output: 'Sortis',
+    alg_cycle: 'Détection de cycle (en profondeur)',
+    d_cycle:
+      'En suivant les flèches, peut-on revenir à son point de départ ? On avance en profondeur en gardant le chemin en cours. Une flèche vers un nœud nouveau fait descendre ; une flèche vers un nœud déjà terminé (✓) ne peut pas fermer de boucle ; une flèche vers un nœud encore sur le chemin (●) en ferme une, et ce morceau de chemin est le cycle.',
+    use_cycle:
+      'Vérifier que des tâches avec des dépendances peuvent être ordonnées : outils de build, formules de tableur, gestionnaires de paquets et détection d’interblocage refusent tous une boucle de dépendances.',
+    avoid_cycle:
+      'Le graphe n’a pas de sens : chaque arête y ramène d’où l’on vient, il faut alors union-find ou une vérification du parent plutôt que les trois états.',
+    note_cycle:
+      'Chaque nœud est visité une fois et chaque flèche regardée une fois, d’où O(V + E). Cette page parcourt toute la liste des arêtes à chaque nœud, d’où son terme V·E. Le tri topologique détecte aussi un cycle, en ne sortant pas tous les nœuds, mais sans dire quelle boucle.',
+    m_finished: 'Terminés',
+    m_cycle: 'Longueur du cycle',
     m_kept: 'Arêtes gardées',
     m_total: 'Poids total',
     legend_n_active: 'Regardé',
