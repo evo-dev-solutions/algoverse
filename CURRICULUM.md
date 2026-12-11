@@ -35,7 +35,8 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Trie                                                                     | Intermédiaire | Visualized, Tested, Documented (`src/trie.ts`, code testé)         |
 | B-arbres, B+ arbres                                                      | Avancé        | Not started                                                        |
 | Union-Find (union par taille, compression de chemin)                     | Avancé        | Visualized, Tested (contre un réétiquetage naïf, hauteur ≤ log₂ n) |
-| Arbres de segments, Fenwick                                              | Avancé        | Not started                                                        |
+| Arbre de Fenwick (sommes de préfixes)                                    | Avancé        | Visualized, Tested (contre des sommes directes, log₂ n + 1 cases)  |
+| Arbres de segments                                                       | Avancé        | Not started                                                        |
 | Graphes (matrice et liste d'adjacence)                                   | Fondamental   | Partiel (grille, héritage 1.0.0)                                   |
 
 ## C. Tris

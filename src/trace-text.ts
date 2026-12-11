@@ -199,6 +199,13 @@ const EN = {
   tr_rc_return_memo: 'fib({n}) = {a} + {b} = {v}: remember it, then return it',
   tr_rc_memo: 'fib({n}) is already remembered: reuse {v}, no new calls',
   tr_rc_done: 'fib({n}) = {v}, after {calls} call(s) in all',
+  tr_fw_start:
+    'A Fenwick tree over {n} positions. Cell i sums the values from i − low(i) + 1 to i, where low(i) is the lowest set bit of i',
+  tr_fw_add: 'Add {d} at position {i}: cell {j} covers {lo}..{j}, so it grows by {d}. Next cell: {j} + low({j}) = {next}',
+  tr_fw_take: 'Cell {j} holds the sum of {lo}..{j}: {v}. Running total {s}. Next: clear the lowest bit of {j}',
+  tr_fw_prefix: 'Sum of positions 1..{i} = {s}',
+  tr_fw_range: 'Sum of positions {l}..{r} = sum(1..{a}) − sum(1..{b}) = {s}',
+  tr_fw_done: 'Each prefix sum and each update touched at most log₂ {n} + 1 cells',
   tr_uf_start: '{n} nodes, each alone in its own set: every node is its own root',
   tr_uf_find: 'find({x}): follow the parent links {path}. The set is named by its root, {r}',
   tr_uf_root: 'find({x}): {x} points to itself, so it is the root and names its own set',
@@ -462,6 +469,15 @@ const FR: Record<TraceKey, string> = {
   tr_rc_return_memo: 'fib({n}) = {a} + {b} = {v} : on le retient, puis on le rend',
   tr_rc_memo: 'fib({n}) est déjà retenu : on réutilise {v}, sans nouvel appel',
   tr_rc_done: 'fib({n}) = {v}, après {calls} appel(s) en tout',
+  tr_fw_start:
+    'Un arbre de Fenwick sur {n} positions. La case i somme les valeurs de i − low(i) + 1 à i, où low(i) est le bit le plus bas de i',
+  tr_fw_add:
+    'Ajouter {d} en position {i} : la case {j} couvre {lo}..{j}, elle augmente de {d}. Case suivante : {j} + low({j}) = {next}',
+  tr_fw_take:
+    'La case {j} contient la somme de {lo}..{j} : {v}. Total courant {s}. Ensuite : on efface le bit le plus bas de {j}',
+  tr_fw_prefix: 'Somme des positions 1..{i} = {s}',
+  tr_fw_range: 'Somme des positions {l}..{r} = somme(1..{a}) − somme(1..{b}) = {s}',
+  tr_fw_done: 'Chaque somme de préfixe et chaque mise à jour a touché au plus log₂ {n} + 1 cases',
   tr_uf_start: '{n} nœuds, chacun seul dans son ensemble : chaque nœud est sa propre racine',
   tr_uf_find: 'find({x}) : on suit les liens vers le parent {path}. L’ensemble porte le nom de sa racine, {r}',
   tr_uf_root: 'find({x}) : {x} pointe sur lui-même, c’est la racine et il nomme son ensemble',
