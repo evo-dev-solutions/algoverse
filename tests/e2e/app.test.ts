@@ -156,6 +156,17 @@ test('graph search shows the path cost once the goal is reached', async () => {
     { timeout: 30000 },
   );
   assert.match((await page.textContent('#measures')) ?? '', /Path cost|Cells visited/);
+  const measure = async (label: string): Promise<string> =>
+    (await page.locator('#measures').textContent())?.match(new RegExp(`${label}\\s*(\\d+|none)`))?.[1] ?? '';
+  const dijkstraCost = await measure('Path cost');
+  const dijkstraVisits = await measure('Cells visited');
+  // A* on the same grid: the same cost, and it says how many cells Dijkstra visited, which never beat it.
+  await choose(page, 'astar');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.equal(await measure('Path cost'), dijkstraCost);
+  assert.equal(await measure('Dijkstra visits'), dijkstraVisits);
+  assert.ok(Number(await measure('Cells visited')) <= Number(dijkstraVisits));
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -194,15 +205,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 44/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 45/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 44/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 45/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 44/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 45/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -342,7 +353,7 @@ test('a learning path lists its topics in order, counts its own progress and dri
   await ready(page);
   assert.equal(await page.inputValue('#path'), 'beginner', 'the path is remembered');
   await page.selectOption('#path', '');
-  assert.equal(await page.locator('#topic-list .topic-btn').count(), 44);
+  assert.equal(await page.locator('#topic-list .topic-btn').count(), 45);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -631,7 +642,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 44);
+  assert.equal(ids.length, 45);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -640,7 +651,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^44 of 44/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^45 of 45/);
   assert.deepEqual(errors, []);
   await page.close();
 });

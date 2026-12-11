@@ -1331,6 +1331,7 @@ function renderMeasures(): void {
     add(t('m_answer'), known ? shownNumber(dpTrace.answer) : t('none'));
   } else if (kind() === 'graph') {
     add(t('m_visits'), String(graphTrace.visits));
+    if (algo === 'astar') add(t('m_dijkstra_visits'), String(GRAPHS.dijkstra(grid).visits));
     add(t('m_cost'), graphTrace.cost === null ? t('none') : String(graphTrace.cost));
     add(t('m_length'), graphTrace.path.length > 0 ? String(graphTrace.path.length - 1) : t('none'));
   } else {
