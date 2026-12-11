@@ -348,6 +348,55 @@ export function floydWarshall(n: number, edges: readonly Edge[], names: (i: numb
   return { rows: labels, cols: labels, steps: t.steps, answer, cells: t.cells };
 }
 
+/** Ten values from 1 to 30, reproducible from the seed, for the increasing-subsequence table. */
+export function randomSequence(seed: number): number[] {
+  const rnd = mulberry32(seed * 3571 + 41);
+  return Array.from({ length: 10 }, () => 1 + Math.floor(rnd() * 30));
+}
+
+/**
+ * Longest increasing subsequence: cell i holds the length of the longest one that ends with value i. It reads
+ * every earlier cell with a smaller value and extends the longest (the earliest on a tie). The traceback starts
+ * at the first longest cell and follows the cell each one extended.
+ */
+export function longestIncreasing(values: readonly number[]): DpTrace {
+  const a = values.length > 0 ? [...values] : [1];
+  const n = a.length;
+  const t = new Table(1, n);
+  const prev = new Array<number>(n).fill(-1);
+  t.push('start', null, [], 'tr_dp_lis_start', { n });
+  for (let i = 0; i < n; i++) {
+    const x = a[i] ?? 0;
+    let best = 1;
+    const reads: Cell[] = [];
+    for (let j = 0; j < i; j++) {
+      if ((a[j] ?? 0) >= x) continue;
+      reads.push([0, j]);
+      if (t.get(0, j) + 1 > best) {
+        best = t.get(0, j) + 1;
+        prev[i] = j;
+      }
+    }
+    t.set(0, i, best);
+    const p = prev[i] ?? -1;
+    if (p < 0) t.push('fill', [0, i], reads, 'tr_dp_lis_alone', { x });
+    else t.push('fill', [0, i], reads, 'tr_dp_lis_fill', { x, y: a[p] ?? 0, k: t.get(0, p), v: best });
+  }
+  let end = 0;
+  for (let i = 1; i < n; i++) if (t.get(0, i) > t.get(0, end)) end = i;
+  const answer = t.get(0, end);
+  const out: number[] = [];
+  for (let i = end; i >= 0; i = prev[i] ?? -1) {
+    t.path.push([0, i]);
+    t.picks.push([0, i]);
+    out.unshift(a[i] ?? 0);
+    const p = prev[i] ?? -1;
+    t.push('trace', [0, i], p >= 0 ? [[0, p]] : [], 'tr_dp_lis_take', { x: a[i] ?? 0 });
+  }
+  t.push('done', null, [], 'tr_dp_lis_done', { v: answer, list: out.join(' < ') });
+  return { rows: ['len'], cols: a.map(String), steps: t.steps, answer, cells: t.cells };
+}
+
 /** The coin systems the page draws from: most of them make "largest coin first" give more coins than needed. */
 export const COIN_SETS: readonly (readonly number[])[] = [
   [1, 3, 4],
@@ -425,7 +474,7 @@ export function coinChange(coinsIn: readonly number[], amount: number): DpTrace 
 }
 
 /** The dynamic-programming topics, in learning order. */
-export const DP_IDS = ['fib', 'coins', 'lcs', 'edit', 'knapsack', 'floyd'] as const;
+export const DP_IDS = ['fib', 'coins', 'lis', 'lcs', 'edit', 'knapsack', 'floyd'] as const;
 export type DpId = (typeof DP_IDS)[number];
 
 /** Word pairs for the string tables, chosen so each one teaches something (shared runs, reordering, no overlap). */

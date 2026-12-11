@@ -42,6 +42,14 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Learning the idea every table here uses: name the smaller answers, find the order that has them ready, store each once. The same shape counts ways to climb stairs or tile a strip.',
     avoid_fib:
       'You only need the last value: keep two numbers instead of a table, O(1) space. For huge n, matrix powers reach F(n) in O(log n) steps.',
+    alg_lis: 'Longest increasing subsequence',
+    d_lis:
+      'Keep as many values as possible, in their order, so that each kept value is larger than the one before. Cell i holds the longest such run ending with value i: it extends the longest run ending on a smaller earlier value. The longest cell, traced back, gives the values.',
+    use_lis:
+      'Longest trend in a series (prices, scores), the fewest moves to sort by taking items out, stacking boxes or nesting envelopes, and as a step of diff tools (patience diff).',
+    avoid_lis: 'Long inputs: the O(n log n) method keeps, for each length, the smallest value that can end a run of that length.',
+    note_lis:
+      'Each cell reads every earlier cell, hence n(n − 1)/2 reads. Keeping the smallest end for each length and searching it by halving gives O(n log n).',
     alg_coins: 'Coin change (fewest coins)',
     d_coins:
       'Make an amount with as few coins as possible. Cell a holds the fewest coins for the amount a: try each coin as the last one and add one to the best for what is left. Then follow the chosen coins back from the full amount.',
@@ -254,6 +262,15 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Apprendre l’idée de tous les tableaux d’ici : nommer les petites réponses, trouver l’ordre où elles sont prêtes, les ranger une fois. La même forme compte les façons de monter un escalier ou de paver une bande.',
     avoid_fib:
       'Seule la dernière valeur compte : garde deux nombres au lieu d’un tableau, en O(1). Pour un n énorme, les puissances de matrice atteignent F(n) en O(log n) étapes.',
+    alg_lis: 'Plus longue sous-suite croissante',
+    d_lis:
+      'Garder le plus de valeurs possible, dans leur ordre, de sorte que chacune soit plus grande que la précédente. La case i contient la plus longue telle suite qui finit par la valeur i : elle prolonge la plus longue suite qui finit sur une valeur plus petite placée avant. La case la plus longue, remontée, donne les valeurs.',
+    use_lis:
+      'Plus longue tendance d’une série (prix, scores), le moins de déplacements pour trier en retirant des éléments, empiler des boîtes ou emboîter des enveloppes, et une étape des outils de diff (patience diff).',
+    avoid_lis:
+      'Longues entrées : la méthode en O(n log n) garde, pour chaque longueur, la plus petite valeur qui peut finir une suite de cette longueur.',
+    note_lis:
+      'Chaque case lit toutes les cases précédentes, soit n(n − 1)/2 lectures. Garder la plus petite fin pour chaque longueur et la chercher par dichotomie donne O(n log n).',
     alg_coins: 'Rendu de monnaie (le moins de pièces)',
     d_coins:
       'Faire un montant avec le moins de pièces possible. La case a contient le moins de pièces pour le montant a : on essaie chaque pièce comme dernière et on ajoute un au meilleur pour le reste. Puis on suit les pièces choisies depuis le montant complet.',

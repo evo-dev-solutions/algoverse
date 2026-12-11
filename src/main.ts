@@ -36,8 +36,10 @@ import {
   floydWarshall,
   knapsack,
   lcs,
+  longestIncreasing,
   randomCoins,
   randomItems,
+  randomSequence,
   type Cell,
   type DpStep,
   type DpTrace,
@@ -1515,6 +1517,8 @@ function build(): void {
     if (algo === 'knapsack') {
       const { items, capacity } = randomItems(seed);
       dpTrace = knapsack(items, capacity);
+    } else if (algo === 'lis') {
+      dpTrace = longestIncreasing(randomSequence(seed));
     } else if (algo === 'coins') {
       const { coins, amount } = randomCoins(seed);
       dpTrace = coinChange(coins, amount);

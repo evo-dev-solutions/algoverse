@@ -21,8 +21,10 @@ import {
   floydWarshall,
   knapsack,
   lcs,
+  longestIncreasing,
   randomCoins,
   randomItems,
+  randomSequence,
   type DpStep,
   type Item,
 } from '../../src/dp';
@@ -233,6 +235,18 @@ test('listing coins returns the coins the traced table walks back through', () =
     const used = cols.map((a, i) => a - (cols[i + 1] ?? 0));
     assert.deepEqual(run(coins, amount), used, `${coins.join(',')} / ${amount}`);
     record('coins', trace.steps);
+  }
+});
+
+test('listing lis returns the values the traced table walks back through', () => {
+  const run = load('lis');
+  const cases = [...Array.from({ length: 60 }, (_, seed) => randomSequence(seed + 1)), [5], [4, 3, 2, 1], [2, 2, 2], [1, 2, 3]];
+  for (const a of cases) {
+    const trace = longestIncreasing(a);
+    const picked = (trace.steps.at(-1)?.picks ?? []).map(([, i]) => a[i]).reverse();
+    assert.deepEqual(run([...a]), picked, a.join(','));
+    assert.equal(picked.length, trace.answer);
+    record('lis', trace.steps);
   }
 });
 
