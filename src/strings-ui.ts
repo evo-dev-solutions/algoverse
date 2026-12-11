@@ -79,6 +79,7 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qh_bellman: 'Add {w} to the cost by {u}, then compare with the cost by {v}. ∞ means not reached yet.',
     qh_avl: 'A node is rotated when its balance reaches 2 or −2. A positive balance means its left side is taller.',
     qh_bst: 'Is {v} smaller than, equal to or larger than {x}? If it differs, is that side of {x} empty?',
+    qh_window: 'The sum changes by {into} − {out}. Add that to the current sum and compare with {b}.',
     qh_pair:
       'Add {x} and {y}, then compare with {t}. Moving the left pointer makes the sum bigger, moving the right one makes it smaller.',
     qh_prim: 'Compare each edge from {v} to a node outside the tree with the cheapest edge already known to reach that node.',
@@ -143,6 +144,9 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qp_knapsack: 'Next cell: item {r} (weight, value), room {k}. What goes in it?',
     qo_tr_dp_ks_nofit: 'It does not fit: copy the value above',
     qo_tr_dp_ks_best: 'It fits: the better of leaving it and taking it',
+    qp_window: 'The window slides: {into} comes in, {out} goes out. The best sum so far is {b}. Is the new window better?',
+    qo_tr_sw_better: 'Yes: it becomes the best window',
+    qo_tr_sw_worse: 'No: the best window stays where it was',
     qp_pair: 'Next pair: {x} and {y}, looking for {t}. What happens?',
     qo_tr_tp_less: 'Too small: the left pointer moves right',
     qo_tr_tp_more: 'Too big: the right pointer moves left',
@@ -192,6 +196,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
 
     note_interp:
       'The average case assumes evenly spread values. Skewed data makes the guesses land far away, and the search can become linear.',
+    note_window:
+      'The same move counts distinct values in each window with a hash map, or finds the shortest window holding all the letters of a word, when the width changes as the window grows and shrinks.',
     note_pair:
       'The same idea runs many array problems: three values that sum to zero, the closest pair, removing duplicates in place. Unsorted values must be sorted first, O(n log n), or a hash set used instead.',
     note_ternary: 'Each step makes two looks, so it uses more comparisons than binary search for the same O(log n).',
@@ -225,6 +231,9 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_exponential: 'The array is small: plain binary search is simpler.',
     use_interpolation: 'A large sorted array has evenly spread values, such as identifiers handed out in order.',
     avoid_interpolation: 'The values are clustered or skewed: the guesses miss and the search can become linear.',
+    use_window: 'A measure over every run of k neighbours: moving averages, the busiest hour of a log, the best k days of sales.',
+    avoid_window:
+      'The neighbours need not be next to each other, or the measure cannot be updated by adding one value and removing one (a median, say).',
     use_pair: 'The values are sorted and you look for a pair, or a window, that meets a condition on its two ends.',
     avoid_pair: 'The values are not sorted and sorting them would cost more than one pass with a hash set.',
     use_ternary: 'You look for the peak of something that rises then falls, such as the best price on a curve.',
@@ -355,6 +364,7 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qh_avl:
       'Un nœud est tourné quand son équilibre atteint 2 ou −2. Un équilibre positif veut dire que son côté gauche est plus haut.',
     qh_bst: '{v} est-il plus petit, égal ou plus grand que {x} ? S’il diffère, ce côté de {x} est-il vide ?',
+    qh_window: 'La somme change de {into} − {out}. Ajoute-le à la somme courante et compare à {b}.',
     qh_pair:
       'Additionne {x} et {y}, puis compare à {t}. Avancer le pointeur de gauche agrandit la somme, reculer celui de droite la diminue.',
     qh_prim:
@@ -421,6 +431,10 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     qp_knapsack: 'Case suivante : objet {r} (poids, valeur), place {k}. Qu’y met-on ?',
     qo_tr_dp_ks_nofit: 'Il ne rentre pas : on recopie la valeur du dessus',
     qo_tr_dp_ks_best: 'Il rentre : le meilleur entre le laisser et le prendre',
+    qp_window:
+      'La fenêtre glisse : {into} entre, {out} sort. La meilleure somme jusqu’ici est {b}. La nouvelle fenêtre est-elle meilleure ?',
+    qo_tr_sw_better: 'Oui : elle devient la meilleure fenêtre',
+    qo_tr_sw_worse: 'Non : la meilleure fenêtre ne bouge pas',
     qp_pair: 'Paire suivante : {x} et {y}, on cherche {t}. Que se passe-t-il ?',
     qo_tr_tp_less: 'Trop petit : le pointeur de gauche avance',
     qo_tr_tp_more: 'Trop grand : le pointeur de droite recule',
@@ -470,6 +484,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
 
     note_interp:
       'Le cas moyen suppose des valeurs réparties régulièrement. Avec des données déséquilibrées, les estimations tombent loin et la recherche peut devenir linéaire.',
+    note_window:
+      'Le même geste compte les valeurs distinctes de chaque fenêtre avec une table de hachage, ou trouve la plus courte fenêtre contenant toutes les lettres d’un mot, quand la largeur change parce que la fenêtre s’agrandit et rétrécit.',
     note_pair:
       'La même idée résout bien des problèmes de tableaux : trois valeurs de somme nulle, la paire la plus proche, retirer les doublons sur place. Des valeurs non triées doivent d’abord être triées, en O(n log n), ou rangées dans un ensemble haché.',
     note_ternary: 'Chaque étape fait deux regards : pour le même O(log n), elle compare plus que la recherche dichotomique.',
@@ -506,6 +522,10 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     use_interpolation: 'Un grand tableau trié a des valeurs bien réparties, comme des identifiants attribués dans l’ordre.',
     avoid_interpolation:
       'Les valeurs sont regroupées ou déséquilibrées : les estimations ratent et la recherche peut devenir linéaire.',
+    use_window:
+      'Une mesure sur chaque suite de k voisins : moyennes mobiles, l’heure la plus chargée d’un journal, les k meilleurs jours de ventes.',
+    avoid_window:
+      'Les valeurs n’ont pas à être voisines, ou la mesure ne se met pas à jour en ajoutant une valeur et en en retirant une (une médiane, par exemple).',
     use_pair: 'Les valeurs sont triées et tu cherches une paire, ou une fenêtre, qui respecte une condition sur ses deux bouts.',
     avoid_pair: 'Les valeurs ne sont pas triées, et les trier coûterait plus qu’un passage avec un ensemble haché.',
     use_ternary: 'Tu cherches le sommet de quelque chose qui monte puis descend, comme le meilleur prix sur une courbe.',

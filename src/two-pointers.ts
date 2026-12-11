@@ -35,4 +35,61 @@ export function pairSumBrute(values: readonly number[], target: number): number 
   return -1;
 }
 
-export const PAIR_SEARCHES = { pair: pairSum } as const;
+/**
+ * Sliding window: the start of the k neighbouring values with the largest sum (the first one on a tie). The
+ * first window is summed value by value; each slide then adds the value coming in and takes off the one going
+ * out, so the whole run costs n reads plus one per slide instead of k per window.
+ */
+export function bestWindow(values: readonly number[], width: number): Trace {
+  const r = new Recorder(values);
+  const n = r.a.length;
+  if (n === 0) {
+    r.end('miss', [], undefined, { key: 'tr_sw_empty', vars: {} });
+    return { steps: r.steps, result: -1 };
+  }
+  const k = Math.max(1, Math.min(Math.floor(width), n));
+  let sum = 0;
+  for (let i = 0; i < k; i++) {
+    sum += r.get(i);
+    r.look(
+      Array.from({ length: i + 1 }, (_, j) => j),
+      'grow',
+      { key: 'tr_sw_grow', vars: { x: r.get(i), s: sum, k } },
+    );
+  }
+  let best = sum;
+  let start = 0;
+  for (let i = k; i < n; i++) {
+    const out = r.get(i - k);
+    const into = r.get(i);
+    const before = best;
+    sum += into - out;
+    const window = Array.from({ length: k }, (_, j) => i - k + 1 + j);
+    if (sum > best) {
+      best = sum;
+      start = i - k + 1;
+      r.look(window, 'better', { key: 'tr_sw_better', vars: { out, into, s: sum, b: before } });
+    } else r.look(window, 'worse', { key: 'tr_sw_worse', vars: { out, into, s: sum, b: before } });
+  }
+  const bestRun = Array.from({ length: k }, (_, j) => start + j);
+  r.end('found', bestRun, undefined, {
+    key: 'tr_sw_done',
+    vars: { k, s: best, list: bestRun.map((i) => r.get(i)).join(' + ') },
+  });
+  return { steps: r.steps, result: start };
+}
+
+/** Every window summed from scratch, for checking. */
+export function bestWindowBrute(values: readonly number[], width: number): number {
+  if (values.length === 0) return -1;
+  const k = Math.max(1, Math.min(Math.floor(width), values.length));
+  let best = -Infinity;
+  let start = 0;
+  for (let i = 0; i + k <= values.length; i++) {
+    const s = values.slice(i, i + k).reduce((x, y) => x + y, 0);
+    if (s > best) [best, start] = [s, i];
+  }
+  return start;
+}
+
+export const PAIR_SEARCHES = { pair: pairSum, window: bestWindow } as const;

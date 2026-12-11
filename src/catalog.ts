@@ -94,6 +94,7 @@ export const TOPICS: readonly Topic[] = [
   },
   { id: 'ternary', category: 'search', level: 2, cost: searchCost('O(1)', 'O(log n)', 'O(log n)'), note: 'note_ternary' },
   { id: 'pair', category: 'search', level: 2, cost: searchCost('O(1)', 'O(n)', 'O(n)'), note: 'note_pair' },
+  { id: 'window', category: 'search', level: 2, cost: searchCost('O(n)', 'O(n)', 'O(n)'), note: 'note_window' },
 
   // Sorting: from the simple quadratic sorts to divide and conquer, then the non-comparison sorts.
   { id: 'bubble', category: 'sort', level: 1, cost: sortCost('O(n)', 'O(n²)', 'O(n²)', 'O(1)'), stable: true },
@@ -622,6 +623,7 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
   ],
   intermediate: [
     'pair',
+    'window',
     'merge',
     'quick',
     'deque',
@@ -681,6 +683,7 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   interpolation: ['binary'],
   ternary: ['binary'],
   pair: ['binary'],
+  window: ['pair'],
   bubble: ['growth'],
   merge: ['bubble'],
   shell: ['insertion'],

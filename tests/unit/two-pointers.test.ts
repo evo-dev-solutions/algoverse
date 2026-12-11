@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pairSum, pairSumBrute } from '../../src/two-pointers';
+import { bestWindow, bestWindowBrute, pairSum, pairSumBrute } from '../../src/two-pointers';
 import { randomArray } from '../../src/rng';
 
 test('two pointers find a pair exactly when one exists, the same leftmost one as trying every pair', () => {
@@ -36,4 +36,27 @@ test('every look and the end are captioned with their values', () => {
   );
   assert.deepEqual(steps.at(-1)?.say?.vars, { x: 4, y: 6, t: 10 });
   assert.deepEqual(steps.at(-1)?.active, [2, 3]);
+});
+
+test('the sliding window finds the same best window as summing every window again', () => {
+  for (let seed = 1; seed <= 300; seed++) {
+    const values = randomArray(1 + (seed % 14), seed, 30);
+    const k = 1 + (seed % 6);
+    assert.equal(bestWindow(values, k).result, bestWindowBrute(values, k), `${k} in ${values.join(',')}`);
+  }
+  assert.equal(bestWindow([], 3).result, -1);
+  assert.equal(bestWindow([5, 1], 9).result, 0, 'a width above n takes all the values');
+});
+
+test('each slide looks at exactly k values, and the end shows the best window and its sum', () => {
+  const steps = bestWindow([4, 2, 7, 1, 8, 3], 3).steps;
+  const slides = steps.filter((s) => s.tag === 'better' || s.tag === 'worse');
+  assert.equal(slides.length, 3);
+  for (const s of slides) assert.equal(s.active.length, 3);
+  assert.deepEqual(
+    slides.map((s) => s.say?.key),
+    ['tr_sw_worse', 'tr_sw_better', 'tr_sw_worse'],
+  );
+  assert.deepEqual(steps.at(-1)?.active, [2, 3, 4]);
+  assert.deepEqual(steps.at(-1)?.say?.vars, { k: 3, s: 16, list: '7 + 1 + 8' });
 });

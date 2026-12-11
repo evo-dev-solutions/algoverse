@@ -263,8 +263,8 @@ function drawBars(
       ctx.fillText(String(v), x + slot / 2, by - 6 < 12 ? by + 14 : by - 6);
     }
   });
-  // The two-pointer target is a sum of two values, not a value to find, so no line marks it.
-  if (kind() === 'search' && algo !== 'pair') {
+  // The two-pointer target is a sum and the window's a width, not values to find, so no line marks them.
+  if (kind() === 'search' && targetKind(algo) === 'target') {
     const y = h - (target / max) * (h - top);
     ctx.strokeStyle = c.fg;
     ctx.lineWidth = 1.5;
@@ -1977,7 +1977,8 @@ function build(): void {
   if (kind() === 'sort') {
     arrayTrace = (SORT_ALGOS[algo] ?? SORTS.bubble)(values);
   } else if (kind() === 'search') {
-    arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(sorted, target);
+    // The window works on the values as they are; the other searches need them sorted.
+    arrayTrace = (SEARCH_ALGOS[algo] ?? SEARCHES.linear)(algo === 'window' ? values : sorted, target);
   } else if (kind() === 'structure') {
     demoSteps = runDemo(algo as DemoKind, values, target);
   } else if (kind() === 'basics') {
@@ -2422,8 +2423,9 @@ const narrow = (): boolean => matchMedia('(max-width: 880px)').matches;
 /** Switches to a topic: rebuilds its trace, updates the lesson and the address bar. */
 function selectTopic(id: string): void {
   if (!KIND[id]) return;
-  // Two pointers look for a sum, the other searches for a value: each gets its own kind of target.
-  if ((algo === 'pair') !== (id === 'pair')) {
+  // Two pointers look for a sum, the window has a width, the other searches look for a value: each kind of
+  // target gets its own default.
+  if (targetKind(algo) !== targetKind(id)) {
     algo = id;
     target = defaultTarget();
   }
@@ -2558,15 +2560,20 @@ function syncControls(): void {
   $input('target').disabled = !usesTarget;
   $('target-field').hidden = !usesTarget;
   $input('target').value = String(target);
+  $('target-label').dataset['i18n'] = targetKind(algo);
+  $('target-label').textContent = t(targetKind(algo));
   $input('size').value = String(board ? queensN : rec ? recN : size);
   $('size-out').textContent =
     kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : board ? `${queensN} × ${queensN}` : String(rec ? recN : size);
 }
 
+const targetKind = (id: string): string => (id === 'pair' ? 'targetSum' : id === 'window' ? 'targetWidth' : 'target');
+
 /** The median for a search; for two pointers, the sum of the second smallest and second largest values. */
 function defaultTarget(): number {
   const sorted = [...values].sort((a, b) => a - b);
   if (algo === 'pair' && sorted.length >= 2) return (sorted[1] ?? 0) + (sorted.at(-2) ?? 0);
+  if (algo === 'window') return Math.min(3, values.length);
   return sorted[Math.floor(sorted.length / 2)] ?? 1;
 }
 

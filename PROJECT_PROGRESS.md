@@ -12,8 +12,8 @@
 
 ## Completed work
 
-- 58 sujets jouables pas à pas, en français et en anglais :
-  - **Recherche** : linéaire, dichotomique, par saut, exponentielle, par interpolation, ternaire, deux pointeurs (somme d’une paire).
+- 59 sujets jouables pas à pas, en français et en anglais :
+  - **Recherche** : linéaire, dichotomique, par saut, exponentielle, par interpolation, ternaire, deux pointeurs (somme d’une paire), fenêtre glissante.
   - **Tri** : bulles, sélection, insertion, Shell, fusion, rapide, tas, Timsort simplifié, IntroSort, comptage, radix, seau.
   - **Structures** : pile, file circulaire, file à double entrée, liste chaînée, table de hachage (chaînage), table à adressage ouvert, file de priorité (tas min), arbre binaire de recherche, arbre AVL (rotations tracées), trie, union-find, filtre de Bloom, arbre de Fenwick, arbre de segments.
   - **Graphes** : parcours en largeur, en profondeur, Dijkstra, A\* ; tri topologique, Kruskal (union-find), Prim, Bellman-Ford, détection de cycle, composantes fortement connexes, flot maximum sur un graphe dessiné.
@@ -96,7 +96,7 @@ Une fonctionnalité n'est marquée complète que si elle fonctionne. Détail com
 
 ## Testing
 
-- Unitaires (`npm test`) : 245 / 245 passent ; 36 tests de bout en bout dont un audit d’accessibilité axe-core (clair et sombre), dont 21 sur le code affiché : chaque code est compilé et exécuté sur des entrées au hasard et comparé à la trace (résultat, comparaisons, échanges, lectures).
+- Unitaires (`npm test`) : 248 / 248 passent ; 37 tests de bout en bout dont un audit d’accessibilité axe-core (clair et sombre), dont 21 sur le code affiché : chaque code est compilé et exécuté sur des entrées au hasard et comparé à la trace (résultat, comparaisons, échanges, lectures).
 - End-to-end (`npm run test:e2e`) : 22 / 22 passent. Ils couvrent la carte de code (ligne éclairée qui suit les étapes), la recherche de sujets, le clavier, la frise, la progression, le thème, le sujet suivant, le tiroir mobile, le quiz, et chacun des 33 sujets joué jusqu'à sa dernière étape sans erreur console.
 - Typecheck, lint, build, `prettier --check` : passent.
 - Bugs corrigés dans ce lot : bouton Lecture resté sur « Pause » un temps après la dernière étape ; tiroir fermé encore atteignable au clavier.

@@ -269,6 +269,11 @@ const EN = {
   tr_kr_start: 'Sort the {m} edges by weight, then take each one unless it closes a loop',
   tr_kr_keep: '{u}–{v} ({w}) joins two separate groups: keep it. Total {t}',
   tr_kr_skip: '{u}–{v} ({w}) would close a loop: {u} and {v} are already in the same group',
+  tr_sw_grow: 'First window of {k}: add {x}, the sum is {s}',
+  tr_sw_better: 'Slide: {into} comes in, {out} goes out, the sum is {s}. Better than {b}: this is the best window so far',
+  tr_sw_worse: 'Slide: {into} comes in, {out} goes out, the sum is {s}. Not better than {b}: keep the best window',
+  tr_sw_done: 'The best {k} neighbours sum to {s}: {list}',
+  tr_sw_empty: 'No values, no window',
   tr_tp_less:
     '{x} + {y} = {s}, less than {t}: even the largest value left is too small a partner for {x}, so the left pointer moves right',
   tr_tp_more:
@@ -585,6 +590,11 @@ const FR: Record<TraceKey, string> = {
   tr_kr_start: 'On trie les {m} arêtes par poids, puis on prend chacune sauf si elle ferme une boucle',
   tr_kr_keep: '{u}–{v} ({w}) relie deux groupes séparés : on la garde. Total {t}',
   tr_kr_skip: '{u}–{v} ({w}) fermerait une boucle : {u} et {v} sont déjà dans le même groupe',
+  tr_sw_grow: 'Première fenêtre de {k} : on ajoute {x}, la somme vaut {s}',
+  tr_sw_better: 'On glisse : {into} entre, {out} sort, la somme vaut {s}. Mieux que {b} : c’est la meilleure fenêtre jusqu’ici',
+  tr_sw_worse: 'On glisse : {into} entre, {out} sort, la somme vaut {s}. Pas mieux que {b} : on garde la meilleure fenêtre',
+  tr_sw_done: 'Les {k} meilleurs voisins font {s} : {list}',
+  tr_sw_empty: 'Pas de valeurs, pas de fenêtre',
   tr_tp_less:
     '{x} + {y} = {s}, moins que {t} : même la plus grande valeur restante est un partenaire trop petit pour {x}, donc le pointeur de gauche avance',
   tr_tp_more:
