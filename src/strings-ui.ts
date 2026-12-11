@@ -164,6 +164,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_bst: 'h is the height of the tree: about log n when it is balanced, but n when the keys arrive in sorted order.',
     note_graph:
       'V is the number of cells and E the number of moves between them. This page keeps the waiting list in a plain array so it can be drawn, and removing from it costs O(V).',
+    note_astar:
+      'The worst case is Dijkstra’s, when the estimate helps nothing. A sharper estimate that never overestimates visits fewer cells; one that overestimates is faster still but may miss the cheapest path.',
     note_dijkstra: 'This page finds the closest waiting cell by scanning the whole list. A binary heap makes each step O(log V).',
 
     use_linear: 'The data is unsorted or tiny, or you only search once.',
@@ -216,6 +218,9 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_bfs: 'Moves have different costs: the fewest steps is not the cheapest route. Use Dijkstra.',
     use_dfs: 'You explore every path: detecting cycles, ordering tasks, generating mazes.',
     avoid_dfs: 'You want the shortest route: the first path it finds can be very long.',
+    use_astar:
+      'Route finding toward one known goal with a good estimate of the distance left: maps, games, robot paths, puzzles.',
+    avoid_astar: 'No useful estimate exists, or you need the cost to every cell: then Dijkstra does the same work more simply.',
     use_dijkstra: 'You want the cheapest route and no cost is negative: maps, network routing.',
     avoid_dijkstra: 'Some costs are negative: use Bellman-Ford instead.',
   },
@@ -384,6 +389,8 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_bst: 'h est la hauteur de l’arbre : environ log n s’il est équilibré, mais n si les clés arrivent triées.',
     note_graph:
       'V est le nombre de cases et E le nombre de déplacements entre elles. Cette page garde la liste d’attente dans un simple tableau pour pouvoir la dessiner, et en retirer une case coûte O(V).',
+    note_astar:
+      'Le pire cas est celui de Dijkstra, quand l’estimation n’aide pas. Une estimation plus fine qui ne surestime jamais visite moins de cases ; une qui surestime va plus vite mais peut manquer le chemin le moins cher.',
     note_dijkstra:
       'Cette page trouve la case en attente la plus proche en parcourant toute la liste. Un tas binaire ramène chaque étape à O(log V).',
 
@@ -444,6 +451,10 @@ export const UI_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
       'Les déplacements ont des coûts différents : le moins d’étapes n’est pas le trajet le moins cher. Utilise Dijkstra.',
     use_dfs: 'Tu explores tous les chemins : détecter des cycles, ordonner des tâches, générer des labyrinthes.',
     avoid_dfs: 'Tu veux le trajet le plus court : le premier chemin trouvé peut être très long.',
+    use_astar:
+      'Chercher un trajet vers un but connu avec une bonne estimation de la distance restante : cartes, jeux, robots, casse-têtes.',
+    avoid_astar:
+      'Aucune estimation utile n’existe, ou il faut le coût de toutes les cases : Dijkstra fait alors le même travail plus simplement.',
     use_dijkstra: 'Tu veux le trajet le moins cher et aucun coût n’est négatif : cartes, routage réseau.',
     avoid_dijkstra: 'Certains coûts sont négatifs : utilise plutôt Bellman-Ford.',
   },

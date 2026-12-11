@@ -283,6 +283,17 @@ export const TOPICS: readonly Topic[] = [
     note: 'note_dijkstra',
   },
   {
+    id: 'astar',
+    category: 'graph',
+    level: 3,
+    cost: [
+      ['cx_time', 'O((V + E) log V)'],
+      ['cx_here', 'O(V² + E)'],
+      ['cx_space', 'O(V)'],
+    ],
+    note: 'note_astar',
+  },
+  {
     id: 'topo',
     category: 'graph',
     view: 'network',
@@ -498,6 +509,7 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
     'kruskal',
     'prim',
     'bellman',
+    'astar',
     'huffman',
     'knapsack',
     'floyd',
@@ -538,6 +550,7 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   kruskal: ['bfs'],
   prim: ['kruskal', 'pq'],
   bellman: ['dijkstra'],
+  astar: ['dijkstra'],
   activity: ['merge'],
   huffman: ['pq', 'activity'],
   lcs: ['fib'],

@@ -329,7 +329,7 @@ for (const id of Object.keys(GRAPHS) as (keyof typeof GRAPHS)[]) {
         const x = v % g.w;
         const inside = [x > 0, x < g.w - 1, v >= g.w, v + g.w < g.w * g.h].filter(Boolean).length;
         expected += inside;
-        if (id === 'dijkstra') {
+        if (id === 'dijkstra' || id === 'astar') {
           const near = [x > 0 ? v - 1 : -1, x < g.w - 1 ? v + 1 : -1, v - g.w, v + g.w];
           expected += near.filter((u) => u >= 0 && u < g.w * g.h && !g.wall[u] && !st.visited.includes(u)).length;
         }

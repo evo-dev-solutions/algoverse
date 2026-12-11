@@ -1314,6 +1314,53 @@ function dijkstra(rows: string[]): number[] {
   return []; // @none
 }`,
   },
+  astar: {
+    fn: 'astar',
+    args: [['121', '191', '511']],
+    expected: [0, 1, 2, 5, 8],
+    source: `/** Each digit is the cost of entering that cell and '#' is a wall. A cheapest path from the first cell to the
+ * last, or [] when there is none, found by A*. */
+function astar(rows: string[]): number[] {
+  const w = rows[0].length;
+  const n = w * rows.length;
+  const goal = n - 1;
+  const open = (c: number): boolean => rows[Math.floor(c / w)][c % w] !== '#';
+  // The open neighbours of a cell: left, right, up, down.
+  const next = (c: number): number[] =>
+    [c % w > 0 ? c - 1 : -1, c % w < w - 1 ? c + 1 : -1, c - w, c + w].filter((u) => u >= 0 && u < n && open(u));
+  const cost = (c: number): number => Number(rows[Math.floor(c / w)][c % w]);
+  // The estimate of what is left: steps to the goal ignoring walls. Every cell costs at least 1, so it never
+  // overestimates, and the first path to reach the goal is still a cheapest one.
+  const guess = (c: number): number => Math.abs((c % w) - (goal % w)) + Math.abs(Math.floor(c / w) - Math.floor(goal / w));
+  const parent = new Array<number>(n).fill(-1);
+  const dist = new Array<number>(n).fill(Infinity); // the cheapest known cost to reach each cell
+  const done = new Array<boolean>(n).fill(false);
+  const frontier = [0];
+  dist[0] = 0; // the start is free
+  while (frontier.length > 0) {
+    // Take the frontier cell with the smallest cost so far plus estimate; on a tie, the one that joined first.
+    const f = (c: number): number => dist[c] + guess(c);
+    let best = 0;
+    for (let i = 1; i < frontier.length; i++) if (f(frontier[i]) < f(frontier[best])) best = i;
+    const v = frontier.splice(best, 1)[0]; // the cheapest path to it is known @visit
+    done[v] = true;
+    if (v === goal) {
+      const path = [goal]; // walk back along the parents @found
+      while (path[0] !== 0) path.unshift(parent[path[0]]);
+      return path;
+    }
+    for (const u of next(v)) {
+      if (done[u]) continue;
+      const through = dist[v] + cost(u);
+      if (through >= dist[u]) continue; // no cheaper this way
+      dist[u] = through;
+      parent[u] = v;
+      if (!frontier.includes(u)) frontier.push(u);
+    }
+  }
+  return []; // @none
+}`,
+  },
   topo: {
     fn: 'topoSort',
     args: [4, sampleEdges.map(({ u, v }) => ({ u, v }))],

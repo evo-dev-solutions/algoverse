@@ -59,6 +59,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     m_compare: 'Comparisons or looks',
     m_swap: 'Swaps',
     m_visits: 'Cells visited',
+    m_dijkstra_visits: 'Dijkstra visits',
     m_cost: 'Path cost',
     m_length: 'Path length',
     none: '—',
@@ -87,6 +88,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     alg_bfs: 'Breadth-first search',
     alg_dfs: 'Depth-first search',
     alg_dijkstra: 'Dijkstra',
+    alg_astar: 'A* search',
     d_bubble:
       'Swap neighbours that are out of order. Each pass carries the largest unsorted value to the end. Simple, and slow on large arrays.',
     d_insertion:
@@ -121,6 +123,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     d_dfs: 'Follow one path as far as it goes, then backtrack. It finds a path quickly, but not necessarily a short one.',
     d_dijkstra:
       'Always expand the cheapest known cell next. It finds the path with the lowest total cost when entering a cell has a cost.',
+    d_astar:
+      'Dijkstra with a sense of direction: expand the cell whose cost so far plus an estimate of the cost left is smallest. The estimate here counts the steps to the goal ignoring walls; it never overestimates, so the path is still the cheapest, and the search wanders less.',
     explain_start: 'The data is ready. Press play or step forward.',
     explain_compare: 'Two positions are compared. The highlighted bars are the ones being looked at.',
     explain_swap: 'Two values swap places because they are out of order.',
@@ -193,6 +197,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     m_compare: 'Comparaisons ou lectures',
     m_swap: 'Échanges',
     m_visits: 'Cases visitées',
+    m_dijkstra_visits: 'Visites de Dijkstra',
     m_cost: 'Coût du chemin',
     m_length: 'Longueur du chemin',
     none: '—',
@@ -221,6 +226,7 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     alg_bfs: 'Parcours en largeur',
     alg_dfs: 'Parcours en profondeur',
     alg_dijkstra: 'Dijkstra',
+    alg_astar: 'Recherche A*',
     d_bubble:
       'Échange les voisins mal rangés. Chaque passage envoie la plus grande valeur non triée à la fin. Simple, mais lent sur de grands tableaux.',
     d_insertion:
@@ -255,6 +261,8 @@ const BASE: Record<'en' | 'fr', Record<string, string>> = {
     d_dfs: 'Suit un chemin aussi loin que possible, puis revient en arrière. Il trouve vite un chemin, pas forcément un court.',
     d_dijkstra:
       'Développe toujours la case la moins coûteuse connue. Il trouve le chemin de coût total minimal quand entrer dans une case a un coût.',
+    d_astar:
+      'Dijkstra avec le sens de l’orientation : on développe la case dont le coût déjà payé plus une estimation du coût restant est le plus petit. L’estimation compte ici les pas jusqu’au but sans les murs ; elle ne surestime jamais, donc le chemin reste le moins cher, et la recherche s’égare moins.',
     explain_start: 'Les données sont prêtes. Lance la lecture ou avance pas à pas.',
     explain_compare: 'Deux positions sont comparées. Les barres en surbrillance sont celles qui sont regardées.',
     explain_swap: 'Deux valeurs échangent leur place car elles sont mal rangées.',
