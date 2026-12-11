@@ -40,6 +40,7 @@
 - PR #2 (`feat/design-pass`) fusionnée dans `main` le 2026-12-06 à 21:45 (commit de fusion `137756f`).
 - PR #3 (`feat/dp-chapter`) fusionnée dans `main` le 2026-12-09 à 16:38 (commit de fusion `f42826f`) : programmation dynamique, N reines, KMP, graphes dessinés, carte de code des 33 sujets. Publication sur GitHub Pages juste après.
 - PR #4 (`feat/learning-next`) fusionnée dans `main` le 2026-12-09 à 17:03 (commit de fusion `e611867`) : arbre AVL, trie, Bellman-Ford. GitHub Pages republié et vérifié en ligne.
+- PR #5 (`feat/learning-more`) fusionnée dans `main` le 2026-12-11 à 15:45 (commit de fusion `43f3149`) : parcours, défis de code, audit d’accessibilité, Fibonacci, Floyd-Warshall. GitHub Pages republié et vérifié en ligne.
 - Branche en cours : `feat/learning-more` (PR suivante).
 
 | Commit    | Message                                                                      |
