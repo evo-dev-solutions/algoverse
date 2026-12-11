@@ -11,7 +11,22 @@ import { DP_IDS } from '../../src/dp';
 import { NETWORK_ALGOS } from '../../src/network';
 import { GREEDY_ALGOS } from '../../src/greedy';
 
-const STRUCTURES = ['stack', 'queue', 'deque', 'list', 'hash', 'pq', 'open', 'bst', 'avl', 'trie', 'uf', 'fenwick', 'segment'];
+const STRUCTURES = [
+  'stack',
+  'queue',
+  'deque',
+  'list',
+  'hash',
+  'pq',
+  'open',
+  'bst',
+  'avl',
+  'trie',
+  'uf',
+  'bloom',
+  'fenwick',
+  'segment',
+];
 
 test('the catalog lists exactly the implemented algorithms and structures, each once', () => {
   const implemented = new Map<string, string>();

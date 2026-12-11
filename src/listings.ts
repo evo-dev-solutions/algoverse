@@ -1074,6 +1074,45 @@ function fib(n: number, memo: Map<number, number> | null): number { // a new cal
   return v; // @tr_rc_return @tr_rc_done
 }`,
   },
+  bloom: {
+    fn: 'BloomFilter',
+    args: [16],
+    calls: {
+      name: 'filter',
+      steps: [
+        ['add', 12],
+        ['add', 40],
+        ['has', 12],
+        ['has', 5],
+      ],
+    },
+    expected: [undefined, undefined, true, false],
+    source: `/** A set in m bits that may say yes wrongly, but never no wrongly. */
+class BloomFilter {
+  private bits: boolean[];
+
+  constructor(private m: number) {
+    this.bits = new Array<boolean>(m).fill(false);
+  }
+
+  // k = 3 hash functions, (a·x + b) mod m, each with its own a and b.
+  private positions(x: number): number[] {
+    return [[7, 3], [11, 5], [13, 1]].map(([a, b]) => (((a * x + b) % this.m) + this.m) % this.m);
+  }
+
+  add(x: number): void {
+    for (const p of this.positions(x)) this.bits[p] = true; // @tr_bl_set @tr_bl_already
+  }
+
+  has(x: number): boolean {
+    for (const p of this.positions(x)) {
+      const on = this.bits[p]; // @tr_bl_on @tr_bl_off
+      if (!on) return false; // a bit still 0: x was never added @tr_bl_no
+    }
+    return true; // every bit is 1: added, or a false positive @tr_bl_member @tr_bl_false
+  }
+}`,
+  },
   fenwick: {
     fn: 'FenwickTree',
     args: [8],

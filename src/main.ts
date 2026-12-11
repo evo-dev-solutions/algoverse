@@ -54,6 +54,7 @@ import { growth, type GrowthStep, type GrowthTrace } from './growth';
 import { ufDemo, ufName, type UfStep } from './union-find';
 import { fibCalls, type RecStep, type RecTrace } from './recursion';
 import { fenwickDemo, low, type FwStep } from './fenwick';
+import { bloomDemo, type BlStep } from './bloom';
 import { segmentDemo, type SegNode, type SegStep } from './segment-tree';
 import {
   DAY,
@@ -74,7 +75,7 @@ import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } fr
 import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
 import { copyListing, lightStep, showListing, type Lightable } from './code-panel';
 
-type Kind = Category | 'network' | 'forest' | 'sets' | 'calls' | 'fenwick' | 'segment';
+type Kind = Category | 'network' | 'forest' | 'sets' | 'calls' | 'fenwick' | 'segment' | 'bloom';
 
 /** Which kind of picture each topic draws, straight from the catalog. */
 const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.view ?? tp.category]));
@@ -124,6 +125,7 @@ let huffText = HUFF_TEXTS[0] ?? 'ABRACADABRA';
 let huffTrace: HuffTrace = huffman(huffText);
 let ufSteps: UfStep[] = ufDemo(1);
 let fwSteps: FwStep[] = fenwickDemo(1);
+let blSteps: BlStep[] = bloomDemo(1);
 let segDemo: { nodes: SegNode[]; steps: SegStep[] } = segmentDemo(1);
 /** The recursion topic: n, whether results are remembered, and the call tree it builds. */
 let recN = 5;
@@ -159,6 +161,7 @@ const totalSteps = (): number => {
   if (kind() === 'sets') return ufSteps.length;
   if (kind() === 'calls') return recTrace.steps.length;
   if (kind() === 'fenwick') return fwSteps.length;
+  if (kind() === 'bloom') return blSteps.length;
   if (kind() === 'segment') return segDemo.steps.length;
   if (kind() === 'basics') return growthTrace.steps.length;
   if (kind() === 'string') return kmpTrace.steps.length;
@@ -1016,6 +1019,78 @@ function drawFenwick(ctx: CanvasRenderingContext2D, w: number, h: number, step: 
   }
 }
 
+/**
+ * Bloom filter: the m bits in a row with their numbers, the value being added or asked about above them with a
+ * line to each of its bits, and the values added so far underneath.
+ */
+function drawBloom(ctx: CanvasRenderingContext2D, w: number, h: number, step: BlStep, c: ReturnType<typeof colors>): void {
+  const m = step.bits.length;
+  const pad = 16;
+  const col = (w - pad * 2) / m;
+  const cell = Math.min(col - 4, 44);
+  const rowY = h * 0.55;
+  const cx = (p: number): number => pad + p * col + col / 2;
+  const mine = new Set(step.positions);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (step.value !== null) {
+    const vx = w / 2;
+    const vy = rowY - Math.min(150, h * 0.32);
+    // One line per hash, from the value down to its bit; the bit of this step drawn strongest.
+    step.positions.forEach((p) => {
+      ctx.strokeStyle = c.accent;
+      ctx.globalAlpha = p === step.active ? 1 : 0.45;
+      ctx.lineWidth = p === step.active ? 2.5 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(vx, vy + 18);
+      ctx.lineTo(cx(p), rowY - cell / 2 - 4);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(vx - 32, vy - 18, 64, 36, 8);
+    else ctx.rect(vx - 32, vy - 18, 64, 36);
+    ctx.fillStyle = c.card;
+    ctx.fill();
+    ctx.strokeStyle = c.accent;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = c.fg;
+    ctx.font = `700 16px ${c.mono}`;
+    ctx.fillText(String(step.value), vx, vy + 1);
+  }
+  for (let p = 0; p < m; p++) {
+    const x = cx(p) - cell / 2;
+    const y = rowY - cell / 2;
+    const on = step.bits[p] ?? false;
+    const now = p === step.active;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, cell, cell, 6);
+    else ctx.rect(x, y, cell, cell);
+    ctx.fillStyle = now ? c.accent : c.card;
+    ctx.fill();
+    if (!now && mine.has(p)) {
+      // The other bits of this value: the legend's "frontier" shade, accent at 45 %.
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = c.accent;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = now ? c.accent : c.line;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = now ? c.bg : on ? c.fg : c.muted;
+    ctx.font = `${on ? 700 : 400} ${Math.round(Math.min(18, cell * 0.45))}px ${c.mono}`;
+    ctx.fillText(on ? '1' : '0', cx(p), rowY + 1);
+    ctx.fillStyle = c.muted;
+    ctx.font = `500 11px ${c.mono}`;
+    ctx.fillText(String(p), cx(p), rowY + cell / 2 + 12);
+  }
+  ctx.fillStyle = c.fg;
+  ctx.font = `600 13px ${c.mono}`;
+  ctx.fillText(step.added.length ? `{ ${step.added.join(', ')} }` : '{ }', w / 2, Math.min(h - 18, rowY + cell / 2 + 44));
+}
+
 function drawSets(ctx: CanvasRenderingContext2D, w: number, h: number, step: UfStep, c: ReturnType<typeof colors>): void {
   const n = step.parent.length;
   const kids: number[][] = Array.from({ length: n }, () => []);
@@ -1661,6 +1736,10 @@ function renderMeasures(): void {
     const step = segDemo.steps[index];
     add(t('m_visited'), String(Object.keys(step?.marks ?? {}).length));
     add(t('m_best'), step?.best === null || step === undefined ? '–' : String(step.best));
+  } else if (kind() === 'bloom') {
+    const step = blSteps[index];
+    add(t('m_bits_on'), `${step?.bits.filter(Boolean).length ?? 0} / ${step?.bits.length ?? 0}`);
+    add(t('m_added'), String(step?.added.length ?? 0));
   } else if (kind() === 'fenwick') {
     const step = fwSteps[index];
     let touched = 0;
@@ -1768,6 +1847,9 @@ function render(): void {
     } else if (kind() === 'fenwick') {
       const step = fwSteps[index];
       if (step) drawFenwick(ctx, w, h, step, c);
+    } else if (kind() === 'bloom') {
+      const step = blSteps[index];
+      if (step) drawBloom(ctx, w, h, step, c);
     } else if (kind() === 'segment') {
       const step = segDemo.steps[index];
       if (step) drawSegment(ctx, w, h, step, segDemo.nodes, c);
@@ -1833,6 +1915,8 @@ function currentStep(): Lightable | undefined {
       return recTrace.steps[index];
     case 'fenwick':
       return fwSteps[index];
+    case 'bloom':
+      return blSteps[index];
     case 'segment':
       return segDemo.steps[index];
     case 'basics':
@@ -1857,6 +1941,7 @@ function captionText(): string {
     sets: () => ufSteps[index]?.say,
     calls: () => recTrace.steps[index]?.say,
     fenwick: () => fwSteps[index]?.say,
+    bloom: () => blSteps[index]?.say,
     segment: () => segDemo.steps[index]?.say,
     basics: () => growthTrace.steps[index]?.say,
     string: () => kmpTrace.steps[index]?.say,
@@ -1903,6 +1988,8 @@ function build(): void {
     recTrace = fibCalls(recN, recMemo);
   } else if (kind() === 'fenwick') {
     fwSteps = fenwickDemo(seed);
+  } else if (kind() === 'bloom') {
+    blSteps = bloomDemo(seed);
   } else if (kind() === 'segment') {
     segDemo = segmentDemo(seed);
   } else if (kind() === 'forest') {
@@ -2426,6 +2513,7 @@ function syncControls(): void {
     kind() === 'forest' ||
     kind() === 'sets' ||
     kind() === 'fenwick' ||
+    kind() === 'bloom' ||
     kind() === 'segment' ||
     kind() === 'basics';
   const board = kind() === 'backtrack';

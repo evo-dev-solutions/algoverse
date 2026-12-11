@@ -282,6 +282,19 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_sg_in: 'Taken whole',
     legend_sg_split: 'Split into halves',
     legend_sg_out: 'Outside, skipped',
+    alg_bloom: 'Bloom filter',
+    d_bloom:
+      'A set in a few bits that can be wrong in one direction only. Adding a value sets the k bits its k hash functions point to. Asking checks those bits: one still 0 proves the value was never added, but all of them at 1 only means maybe, because other values may have set them. Here m = 16 bits and k = 3 hashes of the form (a·x + b) mod 16.',
+    use_bloom:
+      'A quick “surely not” before a slow lookup: a database skipping disk reads for keys it does not hold, a browser checking a list of bad sites, a cache avoiding misses.',
+    avoid_bloom:
+      'A wrong yes costs too much, or values must be removed: plain bits cannot be cleared safely (a counting filter can).',
+    note_bloom:
+      'With n values in m bits and k hashes, the chance of a false positive is about (1 − e^(−kn/m))^k. With 5 values in 16 bits and 3 hashes that is about 19 %; real filters use about 10 bits per value for 1 %.',
+    m_bits_on: 'Bits at 1',
+    m_added: 'Values added',
+    legend_bl_bit: 'Bit being set or checked',
+    legend_bl_hash: 'The bits of the current value',
     alg_fenwick: 'Fenwick tree (prefix sums)',
     d_fenwick:
       'Sums of the first i values that stay quick to read while the values change. Cell i holds the sum of a block ending at i, as long as the lowest set bit of i. A prefix sum adds a few blocks, clearing that bit each time; an update adds to a few blocks, adding that bit each time. Each bar below the values is one cell and the block it covers.',
@@ -614,6 +627,19 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_sg_in: 'Prise entière',
     legend_sg_split: 'Coupée en deux',
     legend_sg_out: 'Dehors, ignorée',
+    alg_bloom: 'Filtre de Bloom',
+    d_bloom:
+      'Un ensemble en quelques bits, qui ne peut se tromper que dans un sens. Ajouter une valeur met à 1 les k bits que désignent ses k fonctions de hachage. Demander vérifie ces bits : un seul encore à 0 prouve que la valeur n’a jamais été ajoutée, mais tous à 1 veut seulement dire peut-être, car d’autres valeurs ont pu les mettre. Ici m = 16 bits et k = 3 hachages de la forme (a·x + b) mod 16.',
+    use_bloom:
+      'Un « sûrement pas » rapide avant une recherche lente : une base de données qui évite de lire le disque pour une clé absente, un navigateur qui vérifie une liste de sites dangereux, un cache qui évite les échecs.',
+    avoid_bloom:
+      'Un faux oui coûte trop cher, ou il faut retirer des valeurs : de simples bits ne peuvent pas être remis à 0 sans risque (un filtre à compteurs le peut).',
+    note_bloom:
+      'Avec n valeurs dans m bits et k hachages, la probabilité d’un faux positif vaut environ (1 − e^(−kn/m))^k. Avec 5 valeurs dans 16 bits et 3 hachages, environ 19 % ; les vrais filtres prennent environ 10 bits par valeur pour 1 %.',
+    m_bits_on: 'Bits à 1',
+    m_added: 'Valeurs ajoutées',
+    legend_bl_bit: 'Bit mis à 1 ou vérifié',
+    legend_bl_hash: 'Les bits de la valeur en cours',
     alg_fenwick: 'Arbre de Fenwick (sommes de préfixes)',
     d_fenwick:
       'Des sommes des i premières valeurs qui restent rapides à lire pendant que les valeurs changent. La case i contient la somme d’un bloc qui finit en i, aussi long que le bit le plus bas de i. Une somme de préfixe additionne quelques blocs en effaçant ce bit à chaque fois ; une mise à jour ajoute à quelques blocs en ajoutant ce bit. Chaque barre sous les valeurs est une case et le bloc qu’elle couvre.',
