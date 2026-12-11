@@ -22,6 +22,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ### Algorithms and structures
 
+- Union-find as its own topic (`src/union-find.ts`, advanced path, before Kruskal): a forest of parent links with roots on top and their set sizes; find lights the path it climbs and path compression then flattens it; union by size hangs the smaller root under the larger. The demo always builds a node three links deep and compresses it. Tests compare with naive relabelling on random runs, check every tree stays under log₂ n levels, and run the listing's class against the traced one, parent links included.
 - Deque (intermediate path, after the circular queue): a ring of slots open at both ends, drawn like the queue with FRONT and BACK; the demo makes FRONT wrap backwards, fills the ring and rejects a push. Random operations on the listing's class and the traced one must return the same values and leave the same slots.
 - Longest increasing subsequence (intermediate path): one cell per value, each extending the longest run that ends on a smaller earlier value; the traceback lights the values kept. Tested against every subset on 120 random sequences.
 - A\* search on the grid (advanced path): Dijkstra ordered by cost so far plus the steps left ignoring walls, an estimate that never overestimates since every cell costs at least 1. The measures show Dijkstra's visit count on the same grid. Tests check the same cost as Dijkstra on 80 grids, never more visits, and fewer on most.

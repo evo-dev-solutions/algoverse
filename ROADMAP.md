@@ -12,7 +12,7 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 | 6     | Tris et recherches complets                                                               | En grande partie (10 tris, 6 recherches, carte de comparaison)                                                                 |
 | 7     | Graphes (création, parcours, plus courts chemins, arbres couvrants)                       | En grande partie (BFS, DFS, Dijkstra, A\*, tri topologique, cycles, Kruskal, Prim, Bellman-Ford, Floyd-Warshall)               |
 | 8     | Programmation dynamique, glouton, retour arrière, chaînes                                 | En cours (Fibonacci, rendu de monnaie, LIS, LCS, distance d'édition, sac à dos, sélection d'activités, Huffman, N reines, KMP) |
-| 9     | Structures et algorithmes avancés (tas, AVL, Union-Find, flots, etc.)                     | En cours (tas, AVL, trie, union-find dans Kruskal ; flots à faire)                                                             |
+| 9     | Structures et algorithmes avancés (tas, AVL, Union-Find, flots, etc.)                     | En cours (tas, AVL, trie, union-find ; flots à faire)                                                                          |
 | 10    | Système d'apprentissage (leçons, quiz, progression)                                       | En cours (fiches, parcours, prérequis, quiz, indices, 12 défis de code, code des 47 sujets)                                    |
 | 11    | Assurance qualité (tests, performance, accessibilité)                                     | En cours (212 tests unitaires, 30 de bout en bout, audit axe-core)                                                             |
 | 12    | Finition et documentation                                                                 | Non commencé                                                                                                                   |
@@ -31,7 +31,7 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 10. **Fait** — parcours débutant, intermédiaire et avancé, prérequis de chaque sujet.
 11. **Fait** — défis de code dans un bac à sable, audit d’accessibilité, tri de Shell, Fibonacci, Floyd-Warshall (PR #5).
 12. **Fait** — détection de cycle, rendu de monnaie, A\*, plus longue sous-suite croissante, deque, carte de comparaison des tris (PR #6).
-13. **Suivant** — union-find comme sujet à part, récursivité dans les fondamentaux, composantes fortement connexes, quiz de Huffman.
+13. **Suivant** — récursivité dans les fondamentaux, composantes fortement connexes, quiz de Huffman.
 
 ## Risques techniques
 

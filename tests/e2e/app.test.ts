@@ -127,7 +127,7 @@ test('topic search filters the sidebar and Enter opens the first match', async (
   );
   assert.deepEqual(
     visible,
-    ['bst', 'avl', 'trie', 'kruskal', 'prim', 'huffman'],
+    ['bst', 'avl', 'uf', 'trie', 'kruskal', 'prim', 'huffman'],
     'the tree topics, spanning and code trees included',
   );
   await page.fill('#search', 'zzzz');
@@ -234,15 +234,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 47/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 48/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 47/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 48/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 47/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 48/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -382,7 +382,7 @@ test('a learning path lists its topics in order, counts its own progress and dri
   await ready(page);
   assert.equal(await page.inputValue('#path'), 'beginner', 'the path is remembered');
   await page.selectOption('#path', '');
-  assert.equal(await page.locator('#topic-list .topic-btn').count(), 47);
+  assert.equal(await page.locator('#topic-list .topic-btn').count(), 48);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -671,7 +671,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 47);
+  assert.equal(ids.length, 48);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -680,7 +680,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^47 of 47/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^48 of 48/);
   assert.deepEqual(errors, []);
   await page.close();
 });

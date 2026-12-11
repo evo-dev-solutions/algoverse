@@ -110,6 +110,8 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     m_bits: 'Bits',
     legend_hf_pick: 'Two lightest trees',
     legend_hf_made: 'New node',
+    legend_uf_path: 'Path climbed by find',
+    legend_uf_root: 'Root (number: set size)',
     m_chosen: 'Kept',
     m_free: 'Room free from',
     legend_as_free: 'Room free from',
@@ -204,6 +206,15 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_avl:
       'Changes are very frequent: red-black trees rotate less. Or you never need the keys in order: a hash table is simpler and faster.',
     note_avl: 'The height stays below about 1.44 log₂ n, so every path from the root is short.',
+    alg_uf: 'Union-find (disjoint sets)',
+    d_uf: 'Keep track of which items belong together as groups merge. Each group is a tree of parent links, named by its root. find(x) climbs to the root; union(a, b) hangs the smaller tree’s root under the larger one’s. Along the way, find points every node it passed straight at the root, so the trees stay almost flat.',
+    use_uf:
+      'Kruskal’s spanning tree (does this edge close a loop?), connected regions in images and maps, merging accounts that share an email, percolation, equivalence of variables in compilers.',
+    avoid_uf: 'Groups must also split apart, or you need to list a group’s members quickly: the parent links only point upwards.',
+    note_uf:
+      'With both union by size and path compression, a run of m operations costs O(m·α(n)), where α, the inverse Ackermann function, stays under 5 for any n that fits in a computer. Union by size alone already keeps every tree under log₂ n levels.',
+    m_sets: 'Sets',
+    m_links: 'Links climbed',
     alg_trie: 'Trie (prefix tree)',
     d_trie:
       'Each node is one letter and each word is a path from the root. Words that start alike share their first nodes, and a ring marks the nodes where a word ends. Searching a word or a prefix follows one letter at a time, whatever the number of words stored.',
@@ -334,6 +345,8 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     m_bits: 'Bits',
     legend_hf_pick: 'Les deux arbres les plus légers',
     legend_hf_made: 'Nouveau nœud',
+    legend_uf_path: 'Chemin monté par find',
+    legend_uf_root: 'Racine (nombre : taille de l’ensemble)',
     m_chosen: 'Gardées',
     m_free: 'Salle libre à',
     legend_as_free: 'Salle libre à partir de',
@@ -435,6 +448,16 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_avl:
       'Les modifications sont très fréquentes : un arbre rouge-noir fait moins de rotations. Ou l’ordre des clés ne sert jamais : une table de hachage est plus simple et plus rapide.',
     note_avl: 'La hauteur reste sous environ 1,44 log₂ n : tout chemin depuis la racine est court.',
+    alg_uf: 'Union-find (ensembles disjoints)',
+    d_uf: 'Savoir quels éléments vont ensemble pendant que des groupes fusionnent. Chaque groupe est un arbre de liens vers le parent, nommé par sa racine. find(x) monte jusqu’à la racine ; union(a, b) accroche la racine du plus petit arbre sous celle du plus grand. Au passage, find fait pointer chaque nœud traversé droit sur la racine, et les arbres restent presque plats.',
+    use_uf:
+      'Arbre couvrant de Kruskal (cette arête ferme-t-elle une boucle ?), zones connexes d’une image ou d’une carte, fusion de comptes qui partagent un e-mail, percolation, équivalence de variables dans un compilateur.',
+    avoid_uf:
+      'Les groupes doivent aussi se séparer, ou il faut lister vite les membres d’un groupe : les liens ne pointent que vers le haut.',
+    note_uf:
+      'Avec l’union par taille et la compression de chemin, m opérations coûtent O(m·α(n)), où α, l’inverse de la fonction d’Ackermann, reste sous 5 pour tout n qui tient dans un ordinateur. L’union par taille seule garde déjà chaque arbre sous log₂ n niveaux.',
+    m_sets: 'Ensembles',
+    m_links: 'Liens montés',
     alg_trie: 'Trie (arbre préfixe)',
     d_trie:
       'Chaque nœud est une lettre et chaque mot un chemin depuis la racine. Les mots qui commencent pareil partagent leurs premiers nœuds, et un anneau marque les nœuds où un mot finit. Chercher un mot ou un préfixe suit une lettre à la fois, quel que soit le nombre de mots rangés.',
