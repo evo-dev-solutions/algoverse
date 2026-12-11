@@ -77,7 +77,8 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Distance d'édition (Levenshtein)                      | Intermédiaire | Visualized, Tested (liste des modifications rejouée dans les tests)  |
 | Sac à dos 0/1                                         | Avancé        | Visualized, Tested (comparé à toutes les combinaisons d'objets)      |
 | Fibonacci (tabulation, appels de la récursion simple) | Fondamental   | Visualized, Tested (valeurs et nombre d’appels comptés)              |
-| Rendu de monnaie, plus longue sous-suite croissante   | Intermédiaire | Not started                                                          |
+| Rendu de monnaie (le moins de pièces)                 | Intermédiaire | Visualized, Tested (contre la recherche exhaustive, glouton comparé) |
+| Plus longue sous-suite croissante                     | Intermédiaire | Not started                                                          |
 
 ## H. Retour arrière
 
