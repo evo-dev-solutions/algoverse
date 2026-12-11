@@ -6,12 +6,13 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 
 ## A. Fondamentaux
 
-| Sujet                                                                      | Niveau      | Statut      |
-| -------------------------------------------------------------------------- | ----------- | ----------- |
-| Complexité temporelle et spatiale, Big O, Ω, Θ                             | Fondamental | Not started |
-| Meilleur, moyen, pire cas ; analyse amortie                                | Fondamental | Not started |
-| Récursion, itération, diviser pour régner                                  | Fondamental | Not started |
-| Glouton, programmation dynamique, retour arrière, force brute, mémoïsation | Fondamental | Not started |
+| Sujet                                                                      | Niveau      | Statut                                                   |
+| -------------------------------------------------------------------------- | ----------- | -------------------------------------------------------- |
+| Complexité temporelle et spatiale, Big O, Ω, Θ                             | Fondamental | Not started                                              |
+| Meilleur, moyen, pire cas ; analyse amortie                                | Fondamental | Not started                                              |
+| Récursion et pile d’appels (arbre d’appels, mémoïsation)                   | Fondamental | Visualized, Tested (nombre d’appels, profondeur de pile) |
+| Itération, diviser pour régner                                             | Fondamental | Not started                                              |
+| Glouton, programmation dynamique, retour arrière, force brute, mémoïsation | Fondamental | Not started                                              |
 
 ## B. Structures de données
 

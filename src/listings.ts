@@ -958,6 +958,19 @@ class AvlTree {
   }
 }`,
   },
+  recursion: {
+    fn: 'fib',
+    args: [6, null],
+    expected: 8,
+    source: `/** fib(n) by recursion; pass a Map as memo to remember each result once it is computed. */
+function fib(n: number, memo: Map<number, number> | null): number { // a new call goes on the stack @tr_rc_call
+  if (memo !== null && memo.has(n)) return memo.get(n)!; // already computed: reuse it @tr_rc_memo
+  if (n < 2) return n; // base case: fib(0) = 0, fib(1) = 1 @tr_rc_base
+  const v = fib(n - 1, memo) + fib(n - 2, memo); // two smaller calls; this one waits until both return
+  if (memo !== null) memo.set(n, v); // @tr_rc_return_memo
+  return v; // @tr_rc_return @tr_rc_done
+}`,
+  },
   uf: {
     fn: 'UnionFind',
     args: [4],

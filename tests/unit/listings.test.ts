@@ -33,6 +33,7 @@ import { KMP_PAIRS, kmp, type KmpStep } from '../../src/text-search';
 import { NETWORK_ALGOS, makeNet, name, type NetStep } from '../../src/network';
 import { growth, type GrowthStep } from '../../src/growth';
 import { UnionFind, ufDemo, type UfStep } from '../../src/union-find';
+import { fibCalls, type RecStep } from '../../src/recursion';
 import { GREEDY_ALGOS, huffman, makeActivities, type GreedyStep, type HuffStep } from '../../src/greedy';
 import { mulberry32 } from '../../src/rng';
 import { TOPICS } from '../../src/catalog';
@@ -53,7 +54,8 @@ type AnyStep =
   | GreedyStep
   | HuffStep
   | GrowthStep
-  | UfStep;
+  | UfStep
+  | RecStep;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fn = (...args: any[]) => unknown;
 
@@ -543,6 +545,30 @@ for (const id of Object.keys(GREEDY_ALGOS) as (keyof typeof GREEDY_ALGOS)[]) {
     }
   });
 }
+
+test('listing recursion makes the calls the traced call tree shows, with and without memo', () => {
+  const run = load('recursion');
+  for (let n = 0; n <= 7; n++) {
+    for (const memo of [false, true]) {
+      const trace = fibCalls(n, memo);
+      // Count the listing's calls by wrapping the Map it is given: every call checks it first.
+      let checks = 0;
+      const map = new Map<number, number>();
+      const counted = memo
+        ? new Proxy(map, {
+            get(t, k) {
+              if (k === 'has') checks++;
+              const v = Reflect.get(t, k, t) as unknown;
+              return typeof v === 'function' ? v.bind(t) : v;
+            },
+          })
+        : null;
+      assert.equal(run(n, counted), trace.value, `fib(${n}), memo ${memo}`);
+      if (memo) assert.equal(checks, trace.calls, `calls, fib(${n})`);
+      record('recursion', trace.steps);
+    }
+  }
+});
 
 test('listing uf answers every operation as the traced union-find does, with the same parent links', () => {
   const Listing = loadClass('uf');

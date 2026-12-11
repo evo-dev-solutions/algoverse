@@ -48,6 +48,7 @@ import {
 import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } from './backtracking';
 import { growth, type GrowthStep, type GrowthTrace } from './growth';
 import { ufDemo, ufName, type UfStep } from './union-find';
+import { fibCalls, type RecStep, type RecTrace } from './recursion';
 import {
   DAY,
   GREEDY_ALGOS,
@@ -67,7 +68,7 @@ import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } fr
 import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
 import { copyListing, lightStep, showListing, type Lightable } from './code-panel';
 
-type Kind = Category | 'network' | 'forest' | 'sets';
+type Kind = Category | 'network' | 'forest' | 'sets' | 'calls';
 
 /** Which kind of picture each topic draws, straight from the catalog. */
 const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.view ?? tp.category]));
@@ -115,6 +116,10 @@ let growthTrace: GrowthTrace = growth();
 let huffText = HUFF_TEXTS[0] ?? 'ABRACADABRA';
 let huffTrace: HuffTrace = huffman(huffText);
 let ufSteps: UfStep[] = ufDemo(1);
+/** The recursion topic: n, whether results are remembered, and the call tree it builds. */
+let recN = 5;
+let recMemo = false;
+let recTrace: RecTrace = fibCalls(recN, recMemo);
 let [kmpText, kmpPattern] = KMP_PAIRS[0] ?? ['ABABDABACDABABCABAB', 'ABABCABAB'];
 let kmpTrace: KmpTrace = kmp(kmpText, kmpPattern);
 let netTrace: NetTrace = NETWORK_ALGOS.kruskal.run(makeNet(seed, false));
@@ -143,18 +148,23 @@ const totalSteps = (): number => {
   if (kind() === 'greedy') return greedyTrace.steps.length;
   if (kind() === 'forest') return huffTrace.steps.length;
   if (kind() === 'sets') return ufSteps.length;
+  if (kind() === 'calls') return recTrace.steps.length;
   if (kind() === 'basics') return growthTrace.steps.length;
   if (kind() === 'string') return kmpTrace.steps.length;
   if (kind() === 'network') return netTrace.steps.length;
   return arrayTrace.steps.length;
 };
 
-function colors(): Record<'fg' | 'muted' | 'accent' | 'ok' | 'bad' | 'line' | 'card' | 'bg' | 'bar' | 'font' | 'mono', string> {
+function colors(): Record<
+  'fg' | 'muted' | 'accent' | 'ok' | 'bad' | 'line' | 'card' | 'bg' | 'bar' | 'stage' | 'font' | 'mono',
+  string
+> {
   const css = getComputedStyle(document.documentElement);
   const v = (n: string): string => css.getPropertyValue(n).trim();
   return {
     fg: v('--fg'),
     muted: v('--muted'),
+    stage: v('--stage'),
     accent: v('--accent'),
     ok: v('--ok'),
     bad: v('--bad'),
@@ -781,6 +791,94 @@ function drawGrowth(
  * Union-find: each set is a tree of parent links, roots on the top line with their set size, children below.
  * The nodes this step is about are lit, and the path a find walked is tinted.
  */
+/**
+ * The call tree: each call below the one that made it, left call first. Calls on the stack are ringed, the
+ * current one is filled, finished calls show their value under them and reused results are dashed.
+ */
+function drawCalls(ctx: CanvasRenderingContext2D, w: number, h: number, step: RecStep, c: ReturnType<typeof colors>): void {
+  const calls = step.calls;
+  if (calls.length === 0) {
+    ctx.fillStyle = c.muted;
+    ctx.font = `600 14px ${c.font}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('fib(…)', w / 2, h / 2);
+    return;
+  }
+  // Room for the whole finished tree from the start, so nodes never move as calls are added.
+  const full = recTrace.steps.at(-1)?.calls ?? calls;
+  const fullKids: number[][] = full.map(() => []);
+  for (const call of full) if (call.parent >= 0) fullKids[call.parent]?.push(call.id);
+  const fullLeaves = (v: number): number =>
+    Math.max(
+      1,
+      (fullKids[v] ?? []).reduce((s, k) => s + fullLeaves(k), 0),
+    );
+  const fullDepth = (v: number): number => 1 + Math.max(0, ...(fullKids[v] ?? []).map(fullDepth));
+  const pad = 24;
+  const slot = (w - pad * 2) / fullLeaves(0);
+  const gap = Math.min(72, (h - pad * 2 - 24) / Math.max(1, fullDepth(0) - 1));
+  const rw = Math.max(18, Math.min(34, slot * 0.46));
+  const rh = Math.max(12, Math.min(16, gap * 0.3));
+  const at = new Map<number, [number, number]>();
+  const place = (v: number, d: number, x0: number): void => {
+    at.set(v, [pad + slot * (x0 + fullLeaves(v) / 2), pad + rh + d * gap]);
+    let x = x0;
+    for (const k of fullKids[v] ?? []) {
+      place(k, d + 1, x);
+      x += fullLeaves(k);
+    }
+  };
+  place(0, 0, 0);
+  const onStack = new Set(step.stack);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = c.muted;
+  for (const call of calls) {
+    if (call.parent < 0) continue;
+    const [x1, y1] = at.get(call.parent) ?? [0, 0];
+    const [x2, y2] = at.get(call.id) ?? [0, 0];
+    ctx.beginPath();
+    ctx.moveTo(x1, y1 + rh);
+    ctx.lineTo(x2, y2 - rh);
+    ctx.stroke();
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const font = Math.round(Math.max(10, Math.min(13, rw * 0.42)));
+  for (const call of calls) {
+    const [x, y] = at.get(call.id) ?? [0, 0];
+    const current = call.id === step.current;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(x - rw, y - rh, rw * 2, rh * 2, rh);
+    else ctx.rect(x - rw, y - rh, rw * 2, rh * 2);
+    ctx.fillStyle = current ? c.accent : c.card;
+    ctx.fill();
+    if (!current && call.state === 'done') {
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = c.ok;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.setLineDash(call.state === 'memo' ? [4, 3] : []);
+    ctx.lineWidth = onStack.has(call.id) ? 2.5 : 1.5;
+    ctx.strokeStyle = onStack.has(call.id) || current ? c.accent : call.state === 'memo' ? c.muted : c.ok;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = current ? c.bg : c.fg;
+    ctx.font = `600 ${font}px ${c.mono}`;
+    ctx.fillText(`f(${call.n})`, x, y + 1);
+    if (call.value !== null) {
+      // A backing the colour of the stage keeps the links below from running through the value.
+      const label = `= ${call.value}`;
+      ctx.font = `600 ${Math.max(10, font - 1)}px ${c.mono}`;
+      const lw = ctx.measureText(label).width + 6;
+      ctx.fillStyle = c.stage;
+      ctx.fillRect(x - lw / 2, y + rh + 3, lw, 14);
+      ctx.fillStyle = c.muted;
+      ctx.fillText(label, x, y + rh + 10);
+    }
+  }
+}
+
 function drawSets(ctx: CanvasRenderingContext2D, w: number, h: number, step: UfStep, c: ReturnType<typeof colors>): void {
   const n = step.parent.length;
   const kids: number[][] = Array.from({ length: n }, () => []);
@@ -1415,6 +1513,11 @@ function renderMeasures(): void {
     const last = growthTrace.steps[index]?.points.at(-1);
     add('n', String(last?.n ?? '–'));
     add(t('cx_loop2'), String(last?.quadratic ?? '–'));
+  } else if (kind() === 'calls') {
+    const step = recTrace.steps[index];
+    add(t('m_calls'), String(step?.calls.length ?? 0));
+    add(t('m_stack'), String(step?.stack.length ?? 0));
+    add(t('m_reused'), String(step?.calls.filter((c) => c.state === 'memo').length ?? 0));
   } else if (kind() === 'sets') {
     const step = ufSteps[index];
     add(t('m_sets'), String(step ? step.parent.filter((p, i) => p === i).length : 0));
@@ -1505,6 +1608,9 @@ function render(): void {
     } else if (kind() === 'sets') {
       const step = ufSteps[index];
       if (step) drawSets(ctx, w, h, step, c);
+    } else if (kind() === 'calls') {
+      const step = recTrace.steps[index];
+      if (step) drawCalls(ctx, w, h, step, c);
     } else if (kind() === 'forest') {
       const step = huffTrace.steps[index];
       if (step) drawForest(ctx, w, h, step, c);
@@ -1563,6 +1669,8 @@ function currentStep(): Lightable | undefined {
       return huffTrace.steps[index];
     case 'sets':
       return ufSteps[index];
+    case 'calls':
+      return recTrace.steps[index];
     case 'basics':
       return growthTrace.steps[index];
     case 'string':
@@ -1583,6 +1691,7 @@ function captionText(): string {
     greedy: () => greedyTrace.steps[index]?.say,
     forest: () => huffTrace.steps[index]?.say,
     sets: () => ufSteps[index]?.say,
+    calls: () => recTrace.steps[index]?.say,
     basics: () => growthTrace.steps[index]?.say,
     string: () => kmpTrace.steps[index]?.say,
     network: () => netTrace.steps[index]?.say,
@@ -1622,6 +1731,8 @@ function build(): void {
     growthTrace = growth();
   } else if (kind() === 'sets') {
     ufSteps = ufDemo(seed);
+  } else if (kind() === 'calls') {
+    recTrace = fibCalls(recN, recMemo);
   } else if (kind() === 'forest') {
     huffTrace = huffman(huffText);
   } else if (kind() === 'greedy') {
@@ -2136,12 +2247,15 @@ function syncControls(): void {
     kind() === 'sets' ||
     kind() === 'basics';
   const board = kind() === 'backtrack';
+  const rec = kind() === 'calls';
   $input('size').disabled = noSize;
   $('size-field').hidden = noSize;
-  // The same slider sets the array size, or the board size for N-Queens.
-  $input('size').min = String(board ? MIN_QUEENS : 5);
-  $input('size').max = String(board ? MAX_QUEENS : 40);
-  $('size-label').textContent = t(board ? 'boardSize' : 'size');
+  // The same slider sets the array size, the board size for N-Queens, or n for the recursion.
+  $input('size').min = String(board ? MIN_QUEENS : rec ? 2 : 5);
+  $input('size').max = String(board ? MAX_QUEENS : rec ? 7 : 40);
+  $('size-label').textContent = t(board ? 'boardSize' : rec ? 'recN' : 'size');
+  $('memo-field').hidden = !rec;
+  $input('memo').checked = recMemo;
   // The two text fields hold two words for the string tables, or a text and a pattern for KMP.
   const text = algo === 'kmp';
   const huff = algo === 'huffman';
@@ -2164,13 +2278,14 @@ function syncControls(): void {
     $(`${field}-label`).textContent = t(name);
   }
   // The loop counts never change, so there is no new data to draw for them.
-  $('new').hidden = kind() === 'basics';
+  $('new').hidden = kind() === 'basics' || rec;
   const usesTarget = kind() === 'search' || kind() === 'structure';
   $input('target').disabled = !usesTarget;
   $('target-field').hidden = !usesTarget;
   $input('target').value = String(target);
-  $input('size').value = String(board ? queensN : size);
-  $('size-out').textContent = kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : board ? `${queensN} × ${queensN}` : String(size);
+  $input('size').value = String(board ? queensN : rec ? recN : size);
+  $('size-out').textContent =
+    kind() === 'graph' ? `${GRID_W} × ${GRID_H}` : board ? `${queensN} × ${queensN}` : String(rec ? recN : size);
 }
 
 function newData(): void {
@@ -2340,10 +2455,20 @@ function boot(): void {
       build();
       return;
     }
+    if (kind() === 'calls') {
+      recN = Number((ev.target as HTMLInputElement).value);
+      syncControls();
+      build();
+      return;
+    }
     size = Number((ev.target as HTMLInputElement).value);
     values = randomArray(size, seed);
     target = [...values].sort((a, b) => a - b)[Math.floor(size / 2)] ?? 1;
     syncControls();
+    build();
+  });
+  $input('memo').addEventListener('change', (ev) => {
+    recMemo = (ev.target as HTMLInputElement).checked;
     build();
   });
   $input('target').addEventListener('change', (ev) => {

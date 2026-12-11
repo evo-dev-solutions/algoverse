@@ -22,7 +22,7 @@ export interface Topic {
   /** Translation key of a note shown under the cost table, when the costs need a caveat. */
   note?: string;
   /** How the stage draws the topic, when it differs from its category: 'network' draws nodes and edges. */
-  view?: 'network' | 'forest' | 'sets';
+  view?: 'network' | 'forest' | 'sets' | 'calls';
 }
 
 /** Categories in the order a learner meets them. */
@@ -66,6 +66,18 @@ export const TOPICS: readonly Topic[] = [
       ['cx_loophalf', 'O(log n)'],
     ],
     note: 'note_growth',
+  },
+  {
+    id: 'recursion',
+    category: 'basics',
+    view: 'calls',
+    level: 1,
+    cost: [
+      ['cx_plain', 'O(φⁿ) ≈ O(1.618ⁿ)'],
+      ['cx_memo', 'O(n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_recursion',
   },
 
   // Searching: the gentlest start, one array and one question.
@@ -509,7 +521,21 @@ export type PathId = 'beginner' | 'intermediate' | 'advanced';
  * topic's prerequisites come earlier in its own path or in an easier one.
  */
 export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
-  beginner: ['growth', 'linear', 'binary', 'bubble', 'selection', 'insertion', 'stack', 'queue', 'list', 'bfs', 'dfs', 'fib'],
+  beginner: [
+    'growth',
+    'linear',
+    'binary',
+    'bubble',
+    'selection',
+    'insertion',
+    'stack',
+    'queue',
+    'list',
+    'bfs',
+    'dfs',
+    'recursion',
+    'fib',
+  ],
   intermediate: [
     'merge',
     'quick',
@@ -593,7 +619,8 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   lcs: ['fib'],
   coins: ['fib', 'activity'],
   lis: ['fib'],
-  fib: ['growth'],
+  recursion: ['growth', 'stack'],
+  fib: ['recursion'],
   floyd: ['bellman', 'lcs'],
   edit: ['lcs'],
   knapsack: ['lcs'],
