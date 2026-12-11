@@ -206,6 +206,25 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_avl:
       'Changes are very frequent: red-black trees rotate less. Or you never need the keys in order: a hash table is simpler and faster.',
     note_avl: 'The height stays below about 1.44 log₂ n, so every path from the root is short.',
+    alg_recursion: 'Recursion and the call stack',
+    d_recursion:
+      'A function that calls itself on a smaller case, until a case small enough to answer directly. Each call waits on the call stack until the calls it made return. Plain recursive Fibonacci calls itself twice per call, so the same values are computed over and over; tick “Remember results” to compute each one once (memoisation).',
+    use_recursion:
+      'Problems made of smaller copies of themselves: trees and nested data, divide and conquer (merge sort, quicksort), backtracking, parsing; memoised, the first step towards dynamic programming.',
+    avoid_recursion:
+      'Very deep chains of calls (each waits on the stack, which can overflow), or a plain loop says it as clearly.',
+    note_recursion:
+      'The plain tree for fib(n) has 2·fib(n+1) − 1 calls, which grows like 1.618ⁿ. Memoised, there are 2n − 1 calls at most. The stack never holds more than n + 1 calls either way.',
+    cx_plain: 'Plain calls',
+    cx_memo: 'Memoised calls',
+    recN: 'n',
+    memoLabel: 'Remember results (memoisation)',
+    m_calls: 'Calls',
+    m_stack: 'On the stack',
+    m_reused: 'Reused results',
+    legend_rc_now: 'Current call',
+    legend_rc_stack: 'Waiting on the stack (ringed)',
+    legend_rc_done: 'Returned (value below)',
     alg_uf: 'Union-find (disjoint sets)',
     d_uf: 'Keep track of which items belong together as groups merge. Each group is a tree of parent links, named by its root. find(x) climbs to the root; union(a, b) hangs the smaller tree’s root under the larger one’s. Along the way, find points every node it passed straight at the root, so the trees stay almost flat.',
     use_uf:
@@ -448,6 +467,25 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     avoid_avl:
       'Les modifications sont très fréquentes : un arbre rouge-noir fait moins de rotations. Ou l’ordre des clés ne sert jamais : une table de hachage est plus simple et plus rapide.',
     note_avl: 'La hauteur reste sous environ 1,44 log₂ n : tout chemin depuis la racine est court.',
+    alg_recursion: 'Récursion et pile d’appels',
+    d_recursion:
+      'Une fonction qui s’appelle sur un cas plus petit, jusqu’à un cas assez petit pour répondre directement. Chaque appel attend sur la pile d’appels que ses propres appels répondent. Fibonacci récursif s’appelle deux fois par appel : les mêmes valeurs sont recalculées encore et encore ; coche « Retenir les résultats » pour calculer chacune une seule fois (mémoïsation).',
+    use_recursion:
+      'Les problèmes faits de copies plus petites d’eux-mêmes : arbres et données imbriquées, diviser pour régner (tri fusion, tri rapide), retour arrière, analyse syntaxique ; avec mémoïsation, le premier pas vers la programmation dynamique.',
+    avoid_recursion:
+      'Des chaînes d’appels très profondes (chacun attend sur la pile, qui peut déborder), ou quand une simple boucle le dit aussi clairement.',
+    note_recursion:
+      'L’arbre simple de fib(n) a 2·fib(n+1) − 1 appels, qui croissent comme 1,618ⁿ. Avec mémoïsation, il y a au plus 2n − 1 appels. La pile ne contient jamais plus de n + 1 appels dans les deux cas.',
+    cx_plain: 'Appels simples',
+    cx_memo: 'Appels mémoïsés',
+    recN: 'n',
+    memoLabel: 'Retenir les résultats (mémoïsation)',
+    m_calls: 'Appels',
+    m_stack: 'Sur la pile',
+    m_reused: 'Résultats réutilisés',
+    legend_rc_now: 'Appel en cours',
+    legend_rc_stack: 'En attente sur la pile (cerclé)',
+    legend_rc_done: 'A répondu (valeur dessous)',
     alg_uf: 'Union-find (ensembles disjoints)',
     d_uf: 'Savoir quels éléments vont ensemble pendant que des groupes fusionnent. Chaque groupe est un arbre de liens vers le parent, nommé par sa racine. find(x) monte jusqu’à la racine ; union(a, b) accroche la racine du plus petit arbre sous celle du plus grand. Au passage, find fait pointer chaque nœud traversé droit sur la racine, et les arbres restent presque plats.',
     use_uf:

@@ -24,6 +24,7 @@ test('the catalog lists exactly the implemented algorithms and structures, each 
   for (const id of Object.keys(GREEDY_ALGOS)) implemented.set(id, 'greedy');
   implemented.set('huffman', 'greedy');
   implemented.set('growth', 'basics');
+  implemented.set('recursion', 'basics');
   for (const id of Object.keys(NETWORK_ALGOS)) implemented.set(id, 'graph');
   const ids = TOPICS.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length, 'no duplicate ids');
@@ -110,7 +111,7 @@ test('path names have translations, and the next topic follows the chosen path',
     for (const p of PATH_IDS) assert.ok(DICTS[lang][`path_${p}`], `${lang} path_${p}`);
     assert.ok(DICTS[lang]['pathAll'] && DICTS[lang]['before'] && DICTS[lang]['pathLabel'], lang);
   }
-  assert.equal(nextTopic('dfs', 'beginner')?.id, 'fib', 'the beginner path goes from DFS to Fibonacci');
+  assert.equal(nextTopic('dfs', 'beginner')?.id, 'recursion', 'the beginner path goes from DFS to recursion');
   assert.equal(nextTopic('fib', 'beginner'), undefined, 'and ends with Fibonacci');
   assert.equal(nextTopic('dfs')?.id, 'dijkstra', 'without a path, the catalog order goes on');
   assert.equal(nextTopic('binary', 'beginner')?.id, 'bubble', 'the path skips the advanced searches');

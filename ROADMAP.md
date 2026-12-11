@@ -7,7 +7,7 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 | 1     | Analyse du dépôt et architecture                                                          | Fait (ARCHITECTURE.md, DECISIONS.md)                                                                                           |
 | 2     | Système de design et fondations de l'application (navigation, thèmes, responsive)         | Fait (barre latérale, thèmes, tiroir mobile, Impeccable)                                                                       |
 | 3     | Moteur de visualisation (traces, lecture, contrôles)                                      | Fait : barres, grilles, structures, arbres, tableaux                                                                           |
-| 4     | Fondamentaux (complexité, récursion)                                                      | En cours (croissance du travail, grand O ; récursion à faire)                                                                  |
+| 4     | Fondamentaux (complexité, récursion)                                                      | En grande partie (croissance du travail, grand O, récursion et pile d’appels)                                                  |
 | 5     | Structures de données de base (tableaux, listes, piles, files, tables de hachage, arbres) | Fait (pile, file, deque, liste, deux tables de hachage, ABR)                                                                   |
 | 6     | Tris et recherches complets                                                               | En grande partie (10 tris, 6 recherches, carte de comparaison)                                                                 |
 | 7     | Graphes (création, parcours, plus courts chemins, arbres couvrants)                       | En grande partie (BFS, DFS, Dijkstra, A\*, tri topologique, cycles, Kruskal, Prim, Bellman-Ford, Floyd-Warshall)               |
@@ -31,7 +31,7 @@ Plan d'implémentation de la mission (voir `GOAL.md`). Les phases suivent celles
 10. **Fait** — parcours débutant, intermédiaire et avancé, prérequis de chaque sujet.
 11. **Fait** — défis de code dans un bac à sable, audit d’accessibilité, tri de Shell, Fibonacci, Floyd-Warshall (PR #5).
 12. **Fait** — détection de cycle, rendu de monnaie, A\*, plus longue sous-suite croissante, deque, carte de comparaison des tris (PR #6).
-13. **Suivant** — récursivité dans les fondamentaux, composantes fortement connexes, quiz de Huffman.
+13. **Suivant** — composantes fortement connexes, quiz de Huffman.
 
 ## Risques techniques
 
