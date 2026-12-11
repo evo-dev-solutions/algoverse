@@ -71,6 +71,7 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Sélection d’activités (glouton)               | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)            |
 | Bellman-Ford (poids négatifs)                 | Avancé        | Visualized, Tested (contre Floyd-Warshall)                     |
 | Composantes fortement connexes (Kosaraju)     | Avancé        | Visualized, Tested (contre l’accessibilité dans les deux sens) |
+| Flot maximum (Edmonds-Karp) et coupe minimum  | Avancé        | Visualized, Tested (conservation, flot = coupe)                |
 | Tarjan                                        | Avancé        | Not started                                                    |
 
 ## F. Programmation dynamique

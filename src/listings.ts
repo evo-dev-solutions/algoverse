@@ -1706,6 +1706,60 @@ function kosaraju(n: number, edges: { u: number; v: number }[]): number[] {
   return comp; // @tr_scc_done
 }`,
   },
+  flow: {
+    fn: 'maxFlow',
+    args: [
+      4,
+      [
+        { u: 0, v: 1, w: 3 },
+        { u: 0, v: 2, w: 2 },
+        { u: 1, v: 2, w: 5 },
+        { u: 1, v: 3, w: 2 },
+        { u: 2, v: 3, w: 3 },
+      ],
+    ],
+    expected: 5,
+    source: `/** The most that can flow from node 0 to node n - 1, each edge carrying at most w (Edmonds-Karp). */
+function maxFlow(n: number, edges: { u: number; v: number; w: number }[]): number {
+  const flow = edges.map(() => 0);
+  let total = 0;
+  for (;;) {
+    // Breadth-first search for the shortest path with room: forwards where flow < w, backwards where flow > 0.
+    const via: [number, number][] = new Array(n).fill([-1, 1]);
+    const seen = new Array<boolean>(n).fill(false);
+    seen[0] = true;
+    const queue = [0];
+    while (queue.length) {
+      const x = queue.shift()!;
+      edges.forEach((e, k) => {
+        if (e.u === x && !seen[e.v] && flow[k] < e.w) {
+          seen[e.v] = true;
+          via[e.v] = [k, 1];
+          queue.push(e.v);
+        } else if (e.v === x && !seen[e.u] && flow[k] > 0) {
+          seen[e.u] = true;
+          via[e.u] = [k, -1];
+          queue.push(e.u);
+        }
+      });
+    }
+    if (!seen[n - 1]) return total; // no path has room: this is the maximum @tr_mf_done
+    // Walk back from the sink to find the tightest edge, then push that much along the path.
+    let b = Infinity; // @tr_mf_path @tr_mf_path_back
+    for (let x = n - 1; x !== 0; ) {
+      const [k, dir] = via[x];
+      b = Math.min(b, dir === 1 ? edges[k].w - flow[k] : flow[k]);
+      x = dir === 1 ? edges[k].u : edges[k].v;
+    }
+    for (let x = n - 1; x !== 0; ) {
+      const [k, dir] = via[x];
+      flow[k] += dir * b;
+      x = dir === 1 ? edges[k].u : edges[k].v;
+    }
+    total += b; // @tr_mf_push
+  }
+}`,
+  },
   kruskal: {
     fn: 'kruskal',
     args: [4, sampleEdges],

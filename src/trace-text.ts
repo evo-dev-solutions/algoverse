@@ -225,6 +225,13 @@ const EN = {
   tr_uf_yes: '{a} and {b} have the same root: same set',
   tr_uf_no: '{a} and {b} have different roots: different sets',
   tr_uf_done: '{k} set(s) remain',
+  tr_mf_start: 'Send as much as possible from {s} to {t}. Each edge shows flow / capacity; nothing flows yet',
+  tr_mf_path: 'Shortest path with room left: {path}. Its tightest edge allows {b}',
+  tr_mf_path_back:
+    'Shortest path with room left: {path}. It runs backwards along an edge that already carries flow, taking some back. Tightest: {b}',
+  tr_mf_push: 'Push {b} along it. Total flow {f}',
+  tr_mf_done:
+    'No path has room left: the maximum flow is {f}. The highlighted edges {cut} are full and cut every path, and their capacities add up to {f} too',
   tr_scc_start:
     'Find the groups where every node can reach every other. Pass 1: walk along the arrows and number each node when it is finished',
   tr_scc_enter: 'Enter {u}',
@@ -508,6 +515,13 @@ const FR: Record<TraceKey, string> = {
   tr_uf_yes: '{a} et {b} ont la même racine : même ensemble',
   tr_uf_no: '{a} et {b} ont des racines différentes : ensembles différents',
   tr_uf_done: 'Il reste {k} ensemble(s)',
+  tr_mf_start: 'Envoyer le plus possible de {s} à {t}. Chaque arête montre flot / capacité ; rien ne circule encore',
+  tr_mf_path: 'Chemin le plus court avec de la marge : {path}. Son arête la plus serrée permet {b}',
+  tr_mf_path_back:
+    'Chemin le plus court avec de la marge : {path}. Il remonte une arête qui porte déjà du flot, pour en reprendre. La plus serrée : {b}',
+  tr_mf_push: 'On pousse {b} le long du chemin. Flot total {f}',
+  tr_mf_done:
+    'Plus aucun chemin n’a de marge : le flot maximum vaut {f}. Les arêtes en surbrillance {cut} sont pleines et coupent tous les chemins, et leurs capacités font aussi {f}',
   tr_scc_start:
     'Trouver les groupes où chaque nœud peut atteindre tous les autres. Passe 1 : on suit les flèches et on numérote chaque nœud quand il est terminé',
   tr_scc_enter: 'On entre dans {u}',
