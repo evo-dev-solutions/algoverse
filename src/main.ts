@@ -2325,7 +2325,16 @@ function askQuestion(): void {
       };
       question = nextKeyedQuestion(spec, dpTrace.steps, from, cellOf);
     } else {
-      const steps = kind() === 'network' ? netTrace.steps : kind() === 'greedy' ? greedyTrace.steps : demoSteps;
+      const steps =
+        kind() === 'network'
+          ? netTrace.steps
+          : kind() === 'greedy'
+            ? greedyTrace.steps
+            : kind() === 'sets'
+              ? ufSteps
+              : kind() === 'calls'
+                ? recTrace.steps
+                : demoSteps;
       question = nextKeyedQuestion(spec, steps, from);
     }
   } else {

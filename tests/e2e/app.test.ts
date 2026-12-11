@@ -169,6 +169,28 @@ test('the compare card ranks every sort on the same values and races a rival ste
   await page.close();
 });
 
+test('the recursion quiz asks what a fresh call does, and memoisation changes the count of calls', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'recursion');
+  await page.click('#quiz-start');
+  const prompt = (await page.textContent('#quiz-prompt')) ?? '';
+  const n = Number(prompt.match(/^fib\((\d)\) has just been called/)?.[1]);
+  assert.ok(Number.isInteger(n), prompt);
+  await page.click('.quiz-option >> nth=0');
+  const right = (await page.textContent('.quiz-option[data-state="right"]')) ?? '';
+  assert.match(right, n < 2 ? /base case/ : /Calls a smaller fib/);
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^fib\(5\) = 5, after 15 call\(s\)/);
+  await page.check('#memo');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^fib\(5\) = 5, after 9 call\(s\)/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('graph search shows the path cost once the goal is reached', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
