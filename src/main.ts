@@ -49,6 +49,7 @@ import { MAX_QUEENS, MIN_QUEENS, queens, type QueensStep, type QueensTrace } fro
 import { growth, type GrowthStep, type GrowthTrace } from './growth';
 import { ufDemo, ufName, type UfStep } from './union-find';
 import { fibCalls, type RecStep, type RecTrace } from './recursion';
+import { fenwickDemo, low, type FwStep } from './fenwick';
 import {
   DAY,
   GREEDY_ALGOS,
@@ -68,7 +69,7 @@ import { KMP_PAIRS, MAX_PATTERN, MAX_TEXT, kmp, type KmpStep, type KmpTrace } fr
 import { NETWORK_ALGOS, makeNet, name, type Net, type NetStep, type NetTrace, type NetworkId } from './network';
 import { copyListing, lightStep, showListing, type Lightable } from './code-panel';
 
-type Kind = Category | 'network' | 'forest' | 'sets' | 'calls';
+type Kind = Category | 'network' | 'forest' | 'sets' | 'calls' | 'fenwick';
 
 /** Which kind of picture each topic draws, straight from the catalog. */
 const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id, tp.view ?? tp.category]));
@@ -116,6 +117,7 @@ let growthTrace: GrowthTrace = growth();
 let huffText = HUFF_TEXTS[0] ?? 'ABRACADABRA';
 let huffTrace: HuffTrace = huffman(huffText);
 let ufSteps: UfStep[] = ufDemo(1);
+let fwSteps: FwStep[] = fenwickDemo(1);
 /** The recursion topic: n, whether results are remembered, and the call tree it builds. */
 let recN = 5;
 let recMemo = false;
@@ -149,6 +151,7 @@ const totalSteps = (): number => {
   if (kind() === 'forest') return huffTrace.steps.length;
   if (kind() === 'sets') return ufSteps.length;
   if (kind() === 'calls') return recTrace.steps.length;
+  if (kind() === 'fenwick') return fwSteps.length;
   if (kind() === 'basics') return growthTrace.steps.length;
   if (kind() === 'string') return kmpTrace.steps.length;
   if (kind() === 'network') return netTrace.steps.length;
@@ -879,6 +882,66 @@ function drawCalls(ctx: CanvasRenderingContext2D, w: number, h: number, step: Re
   }
 }
 
+/**
+ * Fenwick tree: the values in a row with their positions, and under them one bar per tree cell, spanning the
+ * positions it sums, on a row set by its length (1, 2, 4, 8). The cell in use is filled, its positions tinted.
+ */
+function drawFenwick(ctx: CanvasRenderingContext2D, w: number, h: number, step: FwStep, c: ReturnType<typeof colors>): void {
+  const n = step.values.length - 1;
+  if (n < 1) return;
+  const levels = Math.floor(Math.log2(n)) + 1;
+  const pad = 16;
+  const col = (w - pad * 2) / n;
+  const rowH = Math.min(40, (h - pad * 2) / (levels + 2));
+  const x = (i: number): number => pad + (i - 1) * col;
+  const active = new Set(step.active);
+  const [lo, hi] = step.span ?? [0, -1];
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const box = (bx: number, by: number, bw: number, bh: number, fill: string, stroke: string): void => {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, bw, bh, 6);
+    else ctx.rect(bx, by, bw, bh);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+  };
+  // The values, with their positions above.
+  const vy = pad + 16;
+  ctx.font = `600 11px ${c.mono}`;
+  for (let i = 1; i <= n; i++) {
+    ctx.fillStyle = c.muted;
+    ctx.fillText(String(i), x(i) + col / 2, pad + 4);
+    const inSpan = i >= lo && i <= hi;
+    box(x(i) + 2, vy, col - 4, rowH - 6, c.card, c.line);
+    if (inSpan) {
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = c.accent;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = c.fg;
+    ctx.font = `600 ${Math.round(Math.min(15, rowH * 0.42))}px ${c.mono}`;
+    ctx.fillText(String(step.values[i] ?? 0), x(i) + col / 2, vy + (rowH - 6) / 2 + 1);
+  }
+  // The tree cells, shortest blocks on top.
+  const top = vy + rowH + 14;
+  for (let j = 1; j <= n; j++) {
+    const len = low(j);
+    const level = Math.log2(len);
+    const by = top + level * rowH;
+    const bx = x(j - len + 1) + 2;
+    const bw = col * len - 4;
+    const on = active.has(j);
+    box(bx, by, bw, rowH - 6, on ? c.accent : c.card, on ? c.accent : c.line);
+    ctx.fillStyle = on ? c.bg : c.fg;
+    ctx.font = `600 ${Math.round(Math.min(13, rowH * 0.36))}px ${c.mono}`;
+    ctx.fillText(`[${j}] ${step.tree[j] ?? 0}`, bx + bw / 2, by + (rowH - 6) / 2 + 1);
+  }
+}
+
 function drawSets(ctx: CanvasRenderingContext2D, w: number, h: number, step: UfStep, c: ReturnType<typeof colors>): void {
   const n = step.parent.length;
   const kids: number[][] = Array.from({ length: n }, () => []);
@@ -1515,6 +1578,12 @@ function renderMeasures(): void {
     const last = growthTrace.steps[index]?.points.at(-1);
     add('n', String(last?.n ?? '–'));
     add(t('cx_loop2'), String(last?.quadratic ?? '–'));
+  } else if (kind() === 'fenwick') {
+    const step = fwSteps[index];
+    let touched = 0;
+    for (let k = 0; k <= index; k++) touched += fwSteps[k]?.active.length ?? 0;
+    add(t('m_touched'), String(touched));
+    add(t('m_running'), step?.total === null || step === undefined ? '–' : String(step.total));
   } else if (kind() === 'calls') {
     const step = recTrace.steps[index];
     add(t('m_calls'), String(step?.calls.length ?? 0));
@@ -1613,6 +1682,9 @@ function render(): void {
     } else if (kind() === 'calls') {
       const step = recTrace.steps[index];
       if (step) drawCalls(ctx, w, h, step, c);
+    } else if (kind() === 'fenwick') {
+      const step = fwSteps[index];
+      if (step) drawFenwick(ctx, w, h, step, c);
     } else if (kind() === 'forest') {
       const step = huffTrace.steps[index];
       if (step) drawForest(ctx, w, h, step, c);
@@ -1673,6 +1745,8 @@ function currentStep(): Lightable | undefined {
       return ufSteps[index];
     case 'calls':
       return recTrace.steps[index];
+    case 'fenwick':
+      return fwSteps[index];
     case 'basics':
       return growthTrace.steps[index];
     case 'string':
@@ -1694,6 +1768,7 @@ function captionText(): string {
     forest: () => huffTrace.steps[index]?.say,
     sets: () => ufSteps[index]?.say,
     calls: () => recTrace.steps[index]?.say,
+    fenwick: () => fwSteps[index]?.say,
     basics: () => growthTrace.steps[index]?.say,
     string: () => kmpTrace.steps[index]?.say,
     network: () => netTrace.steps[index]?.say,
@@ -1735,6 +1810,8 @@ function build(): void {
     ufSteps = ufDemo(seed);
   } else if (kind() === 'calls') {
     recTrace = fibCalls(recN, recMemo);
+  } else if (kind() === 'fenwick') {
+    fwSteps = fenwickDemo(seed);
   } else if (kind() === 'forest') {
     huffTrace = huffman(huffText);
   } else if (kind() === 'greedy') {
@@ -2247,6 +2324,7 @@ function syncControls(): void {
     kind() === 'greedy' ||
     kind() === 'forest' ||
     kind() === 'sets' ||
+    kind() === 'fenwick' ||
     kind() === 'basics';
   const board = kind() === 'backtrack';
   const rec = kind() === 'calls';

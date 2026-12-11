@@ -235,6 +235,19 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_rc_now: 'Current call',
     legend_rc_stack: 'Waiting on the stack (ringed)',
     legend_rc_done: 'Returned (value below)',
+    alg_fenwick: 'Fenwick tree (prefix sums)',
+    d_fenwick:
+      'Sums of the first i values that stay quick to read while the values change. Cell i holds the sum of a block ending at i, as long as the lowest set bit of i. A prefix sum adds a few blocks, clearing that bit each time; an update adds to a few blocks, adding that bit each time. Each bar below the values is one cell and the block it covers.',
+    use_fenwick:
+      'Running totals that keep changing: scores and leaderboards, counting inversions, frequency tables, sums over a range of days in a live dashboard.',
+    avoid_fenwick:
+      'The values never change (a plain array of prefix sums answers in O(1)), or you need the minimum or maximum of a range: a segment tree handles those.',
+    note_fenwick:
+      'Both operations touch at most log₂ n + 1 cells, because each step clears or adds the lowest set bit. A range sum is two prefix sums: sum(1..r) − sum(1..l − 1).',
+    m_touched: 'Cells touched',
+    m_running: 'Running total',
+    legend_fw_cell: 'Cell read or written',
+    legend_fw_span: 'Positions it covers',
     alg_uf: 'Union-find (disjoint sets)',
     d_uf: 'Keep track of which items belong together as groups merge. Each group is a tree of parent links, named by its root. find(x) climbs to the root; union(a, b) hangs the smaller tree’s root under the larger one’s. Along the way, find points every node it passed straight at the root, so the trees stay almost flat.',
     use_uf:
@@ -506,6 +519,19 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     legend_rc_now: 'Appel en cours',
     legend_rc_stack: 'En attente sur la pile (cerclé)',
     legend_rc_done: 'A répondu (valeur dessous)',
+    alg_fenwick: 'Arbre de Fenwick (sommes de préfixes)',
+    d_fenwick:
+      'Des sommes des i premières valeurs qui restent rapides à lire pendant que les valeurs changent. La case i contient la somme d’un bloc qui finit en i, aussi long que le bit le plus bas de i. Une somme de préfixe additionne quelques blocs en effaçant ce bit à chaque fois ; une mise à jour ajoute à quelques blocs en ajoutant ce bit. Chaque barre sous les valeurs est une case et le bloc qu’elle couvre.',
+    use_fenwick:
+      'Des totaux qui changent sans cesse : scores et classements, compter des inversions, tables de fréquences, sommes sur une plage de jours dans un tableau de bord en direct.',
+    avoid_fenwick:
+      'Les valeurs ne changent jamais (un simple tableau de sommes de préfixes répond en O(1)), ou il faut le minimum ou le maximum d’une plage : un arbre de segments s’en charge.',
+    note_fenwick:
+      'Les deux opérations touchent au plus log₂ n + 1 cases, car chaque pas efface ou ajoute le bit le plus bas. Une somme sur une plage, ce sont deux sommes de préfixes : somme(1..r) − somme(1..l − 1).',
+    m_touched: 'Cases touchées',
+    m_running: 'Total courant',
+    legend_fw_cell: 'Case lue ou écrite',
+    legend_fw_span: 'Positions qu’elle couvre',
     alg_uf: 'Union-find (ensembles disjoints)',
     d_uf: 'Savoir quels éléments vont ensemble pendant que des groupes fusionnent. Chaque groupe est un arbre de liens vers le parent, nommé par sa racine. find(x) monte jusqu’à la racine ; union(a, b) accroche la racine du plus petit arbre sous celle du plus grand. Au passage, find fait pointer chaque nœud traversé droit sur la racine, et les arbres restent presque plats.',
     use_uf:

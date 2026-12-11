@@ -971,6 +971,45 @@ function fib(n: number, memo: Map<number, number> | null): number { // a new cal
   return v; // @tr_rc_return @tr_rc_done
 }`,
   },
+  fenwick: {
+    fn: 'FenwickTree',
+    args: [8],
+    calls: {
+      name: 'tree',
+      steps: [
+        ['add', 1, 5],
+        ['add', 3, 2],
+        ['add', 6, 4],
+        ['prefix', 5],
+        ['rangeSum', 3, 6],
+      ],
+    },
+    expected: [undefined, undefined, undefined, 7, 6],
+    source: `/** Prefix sums over positions 1..n that stay O(log n) while the values change. */
+class FenwickTree {
+  private tree: number[];
+
+  constructor(private n: number) {
+    this.tree = new Array<number>(n + 1).fill(0); // cell i sums i - low(i) + 1 .. i
+  }
+
+  add(i: number, delta: number): void {
+    // Every cell whose block contains i: add the lowest set bit to move on.
+    for (let j = i; j <= this.n; j += j & -j) this.tree[j] += delta; // @tr_fw_add
+  }
+
+  prefix(i: number): number {
+    let s = 0;
+    // Blocks that tile 1..i: clear the lowest set bit to move on.
+    for (let j = i; j > 0; j -= j & -j) s += this.tree[j]; // @tr_fw_take
+    return s; // @tr_fw_prefix
+  }
+
+  rangeSum(l: number, r: number): number {
+    return this.prefix(r) - this.prefix(l - 1); // @tr_fw_range
+  }
+}`,
+  },
   uf: {
     fn: 'UnionFind',
     args: [4],

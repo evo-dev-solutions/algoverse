@@ -34,6 +34,7 @@ import { NETWORK_ALGOS, makeNet, name, type NetStep } from '../../src/network';
 import { growth, type GrowthStep } from '../../src/growth';
 import { UnionFind, ufDemo, type UfStep } from '../../src/union-find';
 import { fibCalls, type RecStep } from '../../src/recursion';
+import { FenwickTree, fenwickDemo, type FwStep } from '../../src/fenwick';
 import { GREEDY_ALGOS, huffman, makeActivities, type GreedyStep, type HuffStep } from '../../src/greedy';
 import { mulberry32 } from '../../src/rng';
 import { TOPICS } from '../../src/catalog';
@@ -55,7 +56,8 @@ type AnyStep =
   | HuffStep
   | GrowthStep
   | UfStep
-  | RecStep;
+  | RecStep
+  | FwStep;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fn = (...args: any[]) => unknown;
 
@@ -572,6 +574,30 @@ test('listing recursion makes the calls the traced call tree shows, with and wit
   }
 });
 
+test('listing fenwick answers every operation as the traced Fenwick tree does, with the same cells', () => {
+  const Listing = loadClass('fenwick');
+  for (let run = 0; run < 40; run++) {
+    const n = int(1, 16);
+    const mine = new Listing(n);
+    const traced = new FenwickTree(n);
+    for (let k = 0; k < 20; k++) {
+      const r = rnd();
+      const i = int(1, n);
+      const j = int(i, n);
+      const [op, args] = r < 0.5 ? ['add', [i, int(-5, 9)]] : r < 0.75 ? ['prefix', [i]] : ['rangeSum', [i, j]];
+      const theirs = (traced as unknown as Record<string, Fn>)[op as string]?.(...(args as number[]));
+      assert.deepEqual(mine[op as string]?.(...(args as number[])), theirs, `${op}(${(args as number[]).join(', ')})`);
+      assert.deepEqual(
+        (mine as unknown as Record<string, unknown>)['tree'],
+        (traced as unknown as Record<string, unknown>)['tree'],
+        `tree after ${op}`,
+      );
+    }
+    record('fenwick', traced.trace());
+  }
+  for (let seed = 1; seed <= 10; seed++) record('fenwick', fenwickDemo(seed));
+});
+
 test('listing uf answers every operation as the traced union-find does, with the same parent links', () => {
   const Listing = loadClass('uf');
   for (let run = 0; run < 40; run++) {
@@ -652,7 +678,8 @@ test('every traced step lights a line, and every marker is used by some step', (
         // A tag exists to point at one particular line, so it must not fall back to the general one.
         if ('tag' in step && step.tag) assert.ok(parsed.marks.has(step.tag), `${id}: no line marked @${step.tag}`);
         // The first step sets the scene and a structure's last step sums up the run: neither is a line of code.
-        if (step.action === 'start' || ((id in STRUCTURES || id === 'uf') && step.action === 'done')) continue;
+        if (step.action === 'start' || ((id in STRUCTURES || id === 'uf' || id === 'fenwick') && step.action === 'done'))
+          continue;
         assert.notEqual(lineFor(parsed, keys), null, `${id}: no line for ${keys.filter(Boolean).join(' / ')}`);
       }
     }

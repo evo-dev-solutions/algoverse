@@ -22,7 +22,7 @@ export interface Topic {
   /** Translation key of a note shown under the cost table, when the costs need a caveat. */
   note?: string;
   /** How the stage draws the topic, when it differs from its category: 'network' draws nodes and edges. */
-  view?: 'network' | 'forest' | 'sets' | 'calls';
+  view?: 'network' | 'forest' | 'sets' | 'calls' | 'fenwick';
 }
 
 /** Categories in the order a learner meets them. */
@@ -269,6 +269,17 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(n)'],
     ],
     note: 'note_uf',
+  },
+  {
+    id: 'fenwick',
+    category: 'structure',
+    view: 'fenwick',
+    level: 3,
+    cost: [
+      ['add / prefix', 'O(log n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_fenwick',
   },
   {
     id: 'trie',
@@ -579,6 +590,7 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
     'open',
     'avl',
     'uf',
+    'fenwick',
     'kruskal',
     'prim',
     'bellman',
@@ -625,6 +637,7 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   scc: ['cycle'],
   kruskal: ['bfs', 'uf'],
   uf: ['bst'],
+  fenwick: ['heap', 'binary'],
   prim: ['kruskal', 'pq'],
   bellman: ['dijkstra'],
   astar: ['dijkstra'],
