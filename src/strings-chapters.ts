@@ -182,6 +182,16 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_prim:
       'O(E log V) needs a binary heap. This page picks the cheapest waiting node by scanning all of them and scans the edge list for each node, which is simpler to follow but slower.',
     m_output: 'Output',
+    alg_scc: 'Strongly connected components (Kosaraju)',
+    d_scc:
+      'Split a graph of arrows into groups where every node can reach every other and come back. Pass 1 walks depth-first and numbers nodes as they finish. Pass 2 takes them from the last finished and walks the arrows backwards: whatever it reaches that is not yet placed belongs to the same group.',
+    use_scc:
+      'Finding loops of mutual dependency (modules, spreadsheets), groups of web pages or accounts that all link to each other, and shrinking any graph to a graph of groups with no cycle, which can then be sorted topologically.',
+    avoid_scc:
+      'The graph has no direction: connected components (one breadth-first or depth-first search, or union-find) answer the same question more simply.',
+    note_scc:
+      'Two depth-first passes, each O(V + E). This page scans the whole edge list at each node, hence its V·E term. Tarjan’s algorithm finds the same groups in a single pass, at the cost of a low-link number per node.',
+    m_components: 'Components',
     alg_cycle: 'Cycle detection (depth-first)',
     d_cycle:
       'Does following the arrows ever lead back where you started? Walk depth-first and keep the current path. An arrow to a new node goes deeper; an arrow to a node already finished (✓) cannot close a loop; an arrow back to a node still on the path (●) closes one, and that part of the path is the cycle.',
@@ -442,6 +452,16 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_prim:
       'O(E log V) demande un tas binaire. Cette page cherche le nœud en attente le moins cher en les parcourant tous et parcourt la liste des arêtes pour chaque nœud : plus simple à suivre, mais plus lent.',
     m_output: 'Sortis',
+    alg_scc: 'Composantes fortement connexes (Kosaraju)',
+    d_scc:
+      'Découper un graphe fléché en groupes où chaque nœud peut atteindre tous les autres et revenir. La passe 1 parcourt en profondeur et numérote les nœuds quand ils sont terminés. La passe 2 les reprend du dernier terminé et suit les flèches à l’envers : tout ce qu’elle atteint et qui n’est pas encore placé est dans le même groupe.',
+    use_scc:
+      'Trouver des boucles de dépendances mutuelles (modules, tableurs), des groupes de pages ou de comptes qui se citent tous, et réduire un graphe à un graphe de groupes sans cycle, qu’on peut ensuite trier topologiquement.',
+    avoid_scc:
+      'Le graphe n’a pas de sens : les composantes connexes (un seul parcours, ou union-find) répondent plus simplement.',
+    note_scc:
+      'Deux parcours en profondeur, chacun en O(V + E). Cette page parcourt toute la liste des arêtes à chaque nœud, d’où son terme V·E. L’algorithme de Tarjan trouve les mêmes groupes en une seule passe, au prix d’un numéro « low-link » par nœud.',
+    m_components: 'Composantes',
     alg_cycle: 'Détection de cycle (en profondeur)',
     d_cycle:
       'En suivant les flèches, peut-on revenir à son point de départ ? On avance en profondeur en gardant le chemin en cours. Une flèche vers un nœud nouveau fait descendre ; une flèche vers un nœud déjà terminé (✓) ne peut pas fermer de boucle ; une flèche vers un nœud encore sur le chemin (●) en ferme une, et ce morceau de chemin est le cycle.',

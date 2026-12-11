@@ -1495,6 +1495,8 @@ function renderMeasures(): void {
     const step = netTrace.steps[index];
     if (algo === 'topo') {
       add(t('m_output'), String(step?.order.length ?? 0));
+    } else if (algo === 'scc') {
+      add(t('m_components'), String(step?.order.length ?? 0));
     } else if (algo === 'cycle') {
       add(t('m_finished'), String(step?.nodes.filter((s) => s === 'done').length ?? 0));
       add(t('m_cycle'), step?.action === 'done' ? (step.order.length > 0 ? String(step.order.length) : t('none')) : '–');
