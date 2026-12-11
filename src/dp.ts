@@ -348,8 +348,84 @@ export function floydWarshall(n: number, edges: readonly Edge[], names: (i: numb
   return { rows: labels, cols: labels, steps: t.steps, answer, cells: t.cells };
 }
 
+/** The coin systems the page draws from: most of them make "largest coin first" give more coins than needed. */
+export const COIN_SETS: readonly (readonly number[])[] = [
+  [1, 3, 4],
+  [1, 5, 6, 9],
+  [2, 5],
+  [1, 7, 10],
+  [3, 5, 7],
+  [1, 4, 6],
+];
+
+/** A coin system and an amount, reproducible from the seed. */
+export function randomCoins(seed: number): { coins: number[]; amount: number } {
+  const rnd = mulberry32(seed * 6151 + 29);
+  const coins = [...(COIN_SETS[Math.floor(rnd() * COIN_SETS.length)] ?? [1, 3, 4])];
+  return { coins, amount: 8 + Math.floor(rnd() * 8) };
+}
+
+/** Largest coin first, as a cashier would: the count it reaches, or null when it gets stuck. */
+export function greedyCoins(coins: readonly number[], amount: number): number | null {
+  let left = amount;
+  let count = 0;
+  for (const c of [...coins].sort((a, b) => b - a)) {
+    count += Math.floor(left / c);
+    left %= c;
+  }
+  return left === 0 ? count : null;
+}
+
+/**
+ * Coin change: cell a holds the fewest coins that make the amount a. Each cell tries every coin c that fits and
+ * reads cell a − c; ∞ marks an amount no mix of coins can make. Ties go to the smaller coin. The traceback follows
+ * the coin each cell chose, and the end compares with taking the largest coin first.
+ */
+export function coinChange(coinsIn: readonly number[], amount: number): DpTrace {
+  const coins = [...new Set(coinsIn.filter((c) => c > 0).map(Math.floor))].sort((a, b) => a - b);
+  const size = Math.max(1, Math.floor(amount));
+  const t = new Table(1, size + 1);
+  const last = new Array<number>(size + 1).fill(0);
+  t.push('start', null, [], 'tr_dp_cc_start', { coins: coins.join(', '), a: size });
+  t.set(0, 0, 0);
+  t.push('base', [0, 0], [], 'tr_dp_cc_base');
+  for (let a = 1; a <= size; a++) {
+    let best = Infinity;
+    const reads: Cell[] = [];
+    for (const c of coins) {
+      if (c > a) continue;
+      reads.push([0, a - c]);
+      if (t.get(0, a - c) + 1 < best) {
+        best = t.get(0, a - c) + 1;
+        last[a] = c;
+      }
+    }
+    t.set(0, a, best);
+    if (best === Infinity) t.push('fill', [0, a], reads, 'tr_dp_cc_none', { a });
+    else t.push('fill', [0, a], reads, 'tr_dp_cc_fill', { a, c: last[a] ?? 0, from: a - (last[a] ?? 0), v: best });
+  }
+  const answer = t.get(0, size);
+  const greedy = greedyCoins(coins, size);
+  const g = greedy === null ? '–' : greedy;
+  if (answer === Infinity) {
+    t.push('done', null, [], 'tr_dp_cc_impossible', { a: size, g });
+  } else {
+    const used: number[] = [];
+    for (let a = size; a > 0; ) {
+      const c = last[a] ?? a;
+      t.path.push([0, a]);
+      t.picks.push([0, a]);
+      used.push(c);
+      t.push('trace', [0, a], [[0, a - c]], 'tr_dp_cc_take', { a, c });
+      a -= c;
+    }
+    t.push('done', null, [], 'tr_dp_cc_done', { a: size, v: answer, list: used.join(' + '), g });
+  }
+  return { rows: ['min'], cols: Array.from({ length: size + 1 }, (_, k) => String(k)), steps: t.steps, answer, cells: t.cells };
+}
+
 /** The dynamic-programming topics, in learning order. */
-export const DP_IDS = ['fib', 'lcs', 'edit', 'knapsack', 'floyd'] as const;
+export const DP_IDS = ['fib', 'coins', 'lcs', 'edit', 'knapsack', 'floyd'] as const;
 export type DpId = (typeof DP_IDS)[number];
 
 /** Word pairs for the string tables, chosen so each one teaches something (shared runs, reordering, no overlap). */

@@ -31,10 +31,12 @@ import {
   WORD_PAIRS,
   cleanWord,
   editDistance,
+  coinChange,
   fibonacci,
   floydWarshall,
   knapsack,
   lcs,
+  randomCoins,
   randomItems,
   type Cell,
   type DpStep,
@@ -1512,6 +1514,9 @@ function build(): void {
     if (algo === 'knapsack') {
       const { items, capacity } = randomItems(seed);
       dpTrace = knapsack(items, capacity);
+    } else if (algo === 'coins') {
+      const { coins, amount } = randomCoins(seed);
+      dpTrace = coinChange(coins, amount);
     } else if (algo === 'fib') {
       dpTrace = fibonacci(8 + (seed % 8));
     } else if (algo === 'floyd') {
