@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SEARCHES, SORTS, TIM_RUN, binarySearch, linearSearch, timSort } from '../../src/sorting';
+import { SEARCHES, SORTS, TIM_RUN, binarySearch, introBudget, introSort, linearSearch, timSort } from '../../src/sorting';
 import { randomArray } from '../../src/rng';
 
 const sizes = [0, 1, 2, 3, 5, 8, 13, 20];
@@ -125,5 +125,30 @@ test('Timsort first sorts every run by insertion, then only merges', () => {
       const [i = 0, j = 0] = s.active;
       assert.equal(Math.floor(i / TIM_RUN), Math.floor(j / TIM_RUN), `seed ${seed}: swap across runs`);
     }
+  }
+});
+
+test('IntroSort switches to heap sort only when quicksort runs out of depth', () => {
+  const ramp = Array.from({ length: 12 }, (_, i) => i + 1);
+  const tags = (values: number[]): Set<string> => new Set(introSort(values).steps.flatMap((s) => (s.tag ? [s.tag] : [])));
+  // Sorted input with the last value as pivot: every split peels off one value, so the budget runs out.
+  assert.equal(introBudget(12), 6);
+  assert.ok(tags(ramp).has('extract'), 'sorted input ends in heap sort');
+  // Each tagged phase sorts its range: on sorted input, heap sort takes the first 12 − 6 = 6 values.
+  const heapSteps = introSort(ramp).steps.filter((s) => s.tag?.startsWith('heap') || s.tag === 'extract');
+  assert.ok(
+    heapSteps.every((s) => s.active.every((i) => i < 6)),
+    'heap sort stays inside its range',
+  );
+  // On shuffled values the pivots split well and heap sort is never needed.
+  let heaped = 0;
+  for (let seed = 1; seed <= 40; seed++) if (tags(randomArray(12, seed)).has('extract')) heaped++;
+  assert.ok(heaped < 10, `heap sort ran on ${heaped} of 40 shuffled inputs`);
+  // On sorted input quicksort needs n(n − 1)/2 comparisons; IntroSort's heap sort fallback cuts that, more as n grows.
+  for (const n of [40, 200]) {
+    const ramp = Array.from({ length: n }, (_, i) => i);
+    const intro = introSort(ramp).steps.at(-1)?.comparisons ?? 0;
+    assert.equal(SORTS.quick(ramp).steps.at(-1)?.comparisons, (n * (n - 1)) / 2);
+    assert.ok(intro * (n >= 200 ? 3 : 1) < (n * (n - 1)) / 2, `n = ${n}: ${intro} comparisons`);
   }
 });

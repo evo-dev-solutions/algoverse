@@ -127,7 +127,9 @@ const count = (steps: readonly ArrayStep[], action: ArrayStep['action']): number
 for (const id of Object.keys(SORTS) as (keyof typeof SORTS)[]) {
   test(`listing ${id} sorts like the traced ${id}, with the same comparisons and moves`, () => {
     const run = load(id);
-    for (const values of arrays(80)) {
+    // Sorted and reversed runs too: they are where quicksort's pivots go bad and IntroSort switches to heap sort.
+    const ramp = Array.from({ length: 12 }, (_, i) => i + 1);
+    for (const values of [...arrays(80), ramp, [...ramp].reverse()]) {
       const trace = SORTS[id](values);
       const w = watched(values);
       run(w.array);

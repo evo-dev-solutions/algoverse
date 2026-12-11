@@ -325,6 +325,58 @@ function siftDown(a: number[], root: number, end: number): void {
   }
 }`,
   },
+  intro: {
+    fn: 'introSort',
+    args: [[5, 2, 9, 1, 7, 3, 8, 6]],
+    expected: [1, 2, 3, 5, 6, 7, 8, 9],
+    source: `function introSort(a: number[]): number[] {
+  // Quicksort may split 2·⌊log2 n⌋ times; past that, heap sort finishes the range.
+  sortRange(a, 0, a.length - 1, 2 * Math.floor(Math.log2(Math.max(1, a.length))));
+  return a; // @done
+}
+
+function sortRange(a: number[], lo: number, hi: number, depth: number): void {
+  if (hi - lo < 4) {
+    // Four values or fewer: insertion sort beats more splitting.
+    for (let i = lo + 1; i <= hi; i++) {
+      for (let j = i; j > lo && a[j] < a[j - 1]; j--) { // @small
+        [a[j - 1], a[j]] = [a[j], a[j - 1]]; // @smallSwap
+      }
+    }
+    return;
+  }
+  if (depth === 0) return heapRange(a, lo, hi); // too deep: bad pivots, so switch to heap sort
+  const pivot = a[hi];
+  let i = lo;
+  for (let j = lo; j < hi; j++) {
+    if (a[j] < pivot) { // @compare
+      [a[i], a[j]] = [a[j], a[i]]; // @swap
+      i++;
+    }
+  }
+  [a[i], a[hi]] = [a[hi], a[i]]; // the pivot lands in its final place @pivot
+  sortRange(a, lo, i - 1, depth - 1);
+  sortRange(a, i + 1, hi, depth - 1);
+}
+
+function heapRange(a: number[], lo: number, hi: number): void {
+  const sift = (root: number, end: number): void => {
+    for (;;) {
+      let child = lo + 2 * (root - lo) + 1; // children counted from lo
+      if (child > end) return;
+      if (child + 1 <= end && a[child] < a[child + 1]) child++; // @heapChild
+      if (a[root] >= a[child]) return; // @heapParent
+      [a[root], a[child]] = [a[child], a[root]]; // @heapSwap
+      root = child;
+    }
+  };
+  for (let start = lo + Math.floor((hi - lo - 1) / 2); start >= lo; start--) sift(start, hi);
+  for (let end = hi; end > lo; end--) {
+    [a[lo], a[end]] = [a[end], a[lo]]; // the largest goes to the end of the range @extract
+    sift(lo, end - 1);
+  }
+}`,
+  },
   counting: {
     fn: 'countingSort',
     args: [[4, 1, 3, 1, 2]],
