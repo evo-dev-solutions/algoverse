@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { transformSync } from 'esbuild';
 import { LISTINGS, exampleLines, lineFor, parseListing, show, stepKeys, tokenize } from '../../src/listings';
-import { CircularQueue, LinkedList, Stack } from '../../src/structures';
+import { CircularQueue, Deque, LinkedList, Stack } from '../../src/structures';
 import { ChainedHashTable } from '../../src/hashtable';
 import { OpenHashTable } from '../../src/hashtable-open';
 import { MinHeap } from '../../src/priority-queue';
@@ -369,6 +369,14 @@ const STRUCTURES = {
     args: [4],
     ops: (): [string, ...unknown[]] => (rnd() < 0.55 ? ['enqueue', int(1, 9)] : ['dequeue']),
   },
+  deque: {
+    make: () => new Deque(4),
+    args: [4],
+    ops: (): [string, ...unknown[]] => {
+      const r = rnd();
+      return r < 0.3 ? ['pushFront', int(1, 9)] : r < 0.6 ? ['pushBack', int(1, 9)] : r < 0.8 ? ['popFront'] : ['popBack'];
+    },
+  },
   list: {
     make: () => new LinkedList(),
     args: [],
@@ -445,6 +453,7 @@ const SCRIPTS: Partial<Record<keyof typeof STRUCTURES, [string, ...unknown[]][][
 const SAME_STATE: Partial<Record<keyof typeof STRUCTURES, readonly string[]>> = {
   stack: ['values'],
   queue: ['slots', 'front', 'count'],
+  deque: ['slots', 'front', 'count'],
   hash: ['buckets', 'size'],
   open: ['slots', 'dead', 'count'],
   pq: ['heap'],

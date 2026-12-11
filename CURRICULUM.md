@@ -22,7 +22,8 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | File circulaire                                                          | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)         |
 | Liste chaînée simple                                                     | Fondamental   | Visualized (lot 2 ; dessinée dans l'interface, e2e tested)         |
 | Tableau, tableau dynamique, chaînes                                      | Fondamental   | Not started                                                        |
-| Liste doublement chaînée, circulaire, deque                              | Fondamental   | Not started                                                        |
+| File à double entrée (deque, anneau)                                     | Intermédiaire | Visualized, Tested (opérations au hasard contre le code)           |
+| Liste doublement chaînée, circulaire                                     | Fondamental   | Not started                                                        |
 | File de priorité (tas min)                                               | Intermédiaire | Visualized (lot 9 : traces, tests, dessinée en arbre, e2e tested)  |
 | Tables de hachage (chaînage)                                             | Fondamental   | Visualized (lot 6 : traces + tests, dessinée dans l'interface)     |
 | Tables de hachage (adressage ouvert, sondage linéaire, pierres tombales) | Intermédiaire | Visualized (lot 10 : traces, tests, dessinée, e2e tested)          |
