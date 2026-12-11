@@ -74,6 +74,8 @@ const KIND: Record<string, Kind> = Object.fromEntries(TOPICS.map((tp) => [tp.id,
 const SORT_ALGOS: Record<string, (input: readonly number[]) => Trace> = { ...SORTS, ...LINEAR_SORTS };
 
 /** The sort racing beside the main view on the compare card, and its trace on the current values. */
+/** Floyd-Warshall's graph, drawn beside its table. */
+let floydNet: Net | null = null;
 let rivalId = '';
 let rivalTrace: Trace | null = null;
 const SEARCH_ALGOS: Record<string, (input: readonly number[], target: number) => Trace> = {
@@ -1393,7 +1395,8 @@ function render(): void {
       if (step) drawStructure(ctx, w, h, step, algo as DemoKind, c);
     } else if (kind() === 'dp') {
       const step = dpTrace.steps[index];
-      if (step) drawTable(ctx, w, h, step, dpTrace, c);
+      if (step && algo === 'floyd' && floydNet) drawFloyd(ctx, w, h, step, floydNet, c);
+      else if (step) drawTable(ctx, w, h, step, dpTrace, c);
     } else if (kind() === 'basics') {
       const step = growthTrace.steps[index];
       if (step) drawGrowth(ctx, w, h, step, growthTrace, c);
@@ -1533,6 +1536,7 @@ function build(): void {
       dpTrace = fibonacci(8 + (seed % 8));
     } else if (algo === 'floyd') {
       const net = makeNet(seed, true, true);
+      floydNet = net;
       dpTrace = floydWarshall(net.pos.length, net.edges, name);
     } else {
       dpTrace = (algo === 'edit' ? editDistance : lcs)(wordA, wordB);
@@ -1632,6 +1636,47 @@ async function runInSandbox(code: string, fn: string, cases: unknown[][]): Promi
 }
 
 const json = (v: unknown): string => JSON.stringify(v) ?? 'undefined';
+
+/**
+ * Floyd-Warshall: the graph beside its table (above it on narrow stages). The pair being improved is lit, and the
+ * node the path now goes through is marked as the candidate.
+ */
+function drawFloyd(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  step: DpStep,
+  net: Net,
+  c: ReturnType<typeof colors>,
+): void {
+  const nodes: NetStep['nodes'][number][] = net.pos.map(() => 'idle');
+  const via = step.say.key === 'tr_dp_fw_via' ? String(step.say.vars?.['k'] ?? '') : '';
+  const k = step.reads[0]?.[1] ?? (via ? via.charCodeAt(0) - 65 : -1);
+  if (k >= 0) nodes[k] = 'ready';
+  if (step.cell) {
+    nodes[step.cell[0]] = 'active';
+    nodes[step.cell[1]] = 'active';
+  }
+  const view: NetStep = {
+    nodes,
+    edges: net.edges.map(() => 'idle'),
+    labels: net.pos.map(() => null),
+    order: [],
+    total: 0,
+    round: 0,
+    action: 'start',
+    message: step.message,
+    say: step.say,
+  };
+  const wide = w >= 620;
+  const gw = wide ? w * 0.42 : w;
+  const gh = wide ? h : h * 0.4;
+  drawNetwork(ctx, gw, gh, view, net, c);
+  ctx.save();
+  ctx.translate(wide ? gw : 0, wide ? 0 : gh);
+  drawTable(ctx, wide ? w - gw : w, wide ? h : h - gh, step, dpTrace, c);
+  ctx.restore();
+}
 
 /** The compare card: every sort ranked on the current values, and a rival to race. Sorts only. */
 function renderCompare(): void {
