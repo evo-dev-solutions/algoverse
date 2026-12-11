@@ -87,6 +87,10 @@ export const KEYED_QUIZZES: Readonly<Record<string, KeyedSpec>> = {
   lcs: { keys: ['tr_dp_lcs_match', 'tr_dp_lcs_skip'], vars: 'next' },
   edit: { keys: ['tr_dp_ed_same', 'tr_dp_ed_diff'], vars: 'next' },
   knapsack: { keys: ['tr_dp_ks_nofit', 'tr_dp_ks_best'], vars: 'next' },
+  coins: { keys: ['tr_dp_cc_fill', 'tr_dp_cc_none'], vars: 'next' },
+  lis: { keys: ['tr_dp_lis_fill', 'tr_dp_lis_alone'], vars: 'next' },
+  uf: { keys: ['tr_uf_union', 'tr_uf_same'], vars: 'next' },
+  recursion: { keys: ['tr_rc_call', 'tr_rc_base'], on: 'tr_rc_call', vars: 'here' },
   activity: { keys: ['tr_as_keep', 'tr_as_skip'], on: 'tr_as_look', vars: 'here' },
   bst: {
     keys: ['bst_eq', 'tr_b_left', 'tr_b_right', 'tr_b_miss'],

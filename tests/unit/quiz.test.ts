@@ -1,10 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KEYED_QUIZZES, followers, nextKeyedQuestion, nextQuestion, record } from '../../src/quiz';
-import { bellmanFord, kruskal, makeNet } from '../../src/network';
+import { bellmanFord, findCycle, kruskal, makeNet } from '../../src/network';
+import { ufDemo } from '../../src/union-find';
+import { fibCalls } from '../../src/recursion';
 import { runDemo } from '../../src/structure-demo';
 import { activitySelection, makeActivities } from '../../src/greedy';
-import { editDistance, knapsack, lcs, randomItems } from '../../src/dp';
+import {
+  coinChange,
+  editDistance,
+  knapsack,
+  lcs,
+  longestIncreasing,
+  randomCoins,
+  randomItems,
+  randomSequence,
+} from '../../src/dp';
 import { DICTS } from '../../src/strings';
 import { format, type Say } from '../../src/trace-text';
 import { SEARCHES, SORTS } from '../../src/sorting';
@@ -84,6 +95,12 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
     runs.push(['knapsack', knapsack(items, capacity).steps]);
     runs.push(['activity', activitySelection(makeActivities(seed)).steps]);
     runs.push(['bst', runDemo('bst', values, seed % 2 ? (values[5] ?? 1) : 100)]);
+    runs.push(['cycle', findCycle(makeNet(seed, true, false, true)).steps]);
+    const { coins, amount } = randomCoins(seed);
+    runs.push(['coins', coinChange(coins, amount).steps]);
+    runs.push(['lis', longestIncreasing(randomSequence(seed)).steps]);
+    runs.push(['uf', ufDemo(seed)]);
+    runs.push(['recursion', fibCalls(2 + (seed % 6), seed % 2 === 0).steps]);
   }
   const answers = new Map<string, Set<string>>();
   for (const [id, steps] of runs) {
@@ -117,6 +134,11 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
   assert.deepEqual([...(answers.get('lcs') ?? [])].sort(), ['tr_dp_lcs_match', 'tr_dp_lcs_skip']);
   assert.deepEqual([...(answers.get('edit') ?? [])].sort(), ['tr_dp_ed_diff', 'tr_dp_ed_same']);
   assert.deepEqual([...(answers.get('knapsack') ?? [])].sort(), ['tr_dp_ks_best', 'tr_dp_ks_nofit']);
+  assert.deepEqual([...(answers.get('cycle') ?? [])].sort(), ['tr_cy_finished', 'tr_cy_found', 'tr_cy_tree']);
+  assert.deepEqual([...(answers.get('coins') ?? [])].sort(), ['tr_dp_cc_fill', 'tr_dp_cc_none']);
+  assert.deepEqual([...(answers.get('lis') ?? [])].sort(), ['tr_dp_lis_alone', 'tr_dp_lis_fill']);
+  assert.deepEqual([...(answers.get('uf') ?? [])].sort(), ['tr_uf_same', 'tr_uf_union']);
+  assert.deepEqual([...(answers.get('recursion') ?? [])].sort(), ['tr_rc_base', 'tr_rc_call']);
   assert.deepEqual([...(answers.get('bst') ?? [])].sort(), ['bst_down', 'bst_eq', 'tr_b_left', 'tr_b_miss', 'tr_b_right']);
 });
 
