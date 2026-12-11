@@ -51,6 +51,7 @@
   --line: #e1e4ee;
   --accent: #5a3ee6;
   --accent-soft: #eeeaff;
+  --on-accent: #fff;
   --ok: #0d7a3b;
   --warn: #a14a05;
   --bad: #b42318;
@@ -73,6 +74,7 @@
   --line: #262c3e;
   --accent: #9d86ff;
   --accent-soft: #221b45;
+  --on-accent: #0b0d16;
   --bar: #3d4562;
   --ok: #4ade80;
   --warn: #fbbf24;
@@ -91,8 +93,10 @@
     --fg: #e8eaf4;
     --muted: #9aa2b9;
     --line: #262c3e;
-    --accent: #8b6dff;
+    --accent: #9d86ff;
     --accent-soft: #221b45;
+    --on-accent: #0b0d16;
+    --bar: #3d4562;
     --ok: #4ade80;
     --warn: #fbbf24;
     --bad: #f87171;
@@ -229,7 +233,7 @@ button:disabled {
 button.primary {
   background: var(--accent);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
 }
 button.primary:hover:not(:disabled) {
@@ -392,18 +396,63 @@ input[type='range'] {
 .nav input[type='search'] {
   width: 100%;
 }
+.path-field {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.path-field select {
+  width: 100%;
+  justify-content: flex-start;
+  color: var(--fg);
+}
+.prereq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.prereq button {
+  min-height: 2rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+.prereq button[data-done='true']::after {
+  content: ' ✓';
+  color: var(--ok);
+}
 .nav-group h2 {
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--muted);
   margin: 0.4rem 0 0.3rem 0.6rem;
 }
-.nav-group ul {
+.nav-group ul,
+.nav-group ol {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: 2px;
+}
+/* A path is an order: number its steps before their names. */
+.nav-group ol {
+  counter-reset: step;
+}
+.nav-group ol > li {
+  counter-increment: step;
+}
+.nav-group ol .topic-name::before {
+  content: counter(step) '. ';
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 .topic-btn {
   width: 100%;
@@ -546,6 +595,12 @@ input[type='range'] {
   border: 2px solid var(--ok);
   border-radius: 50%;
 }
+.sw-line {
+  background: none;
+  border-left: 3px dashed var(--ok);
+  border-radius: 0;
+  width: 0.4rem;
+}
 .sw-trail {
   background: color-mix(in srgb, var(--ok) 30%, transparent);
 }
@@ -674,6 +729,16 @@ input[type='range'] {
   opacity: 1;
   border-color: var(--bad);
   background: color-mix(in srgb, var(--bad) 10%, var(--card));
+}
+.quiz-hint {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+#quiz-hint {
+  margin: 0.6rem 0.4rem 0 0;
 }
 .quiz-feedback {
   margin-top: 0.6rem;
@@ -806,7 +871,7 @@ h3.avoid svg {
   min-height: 3rem;
   justify-content: space-between;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border: 0;
   font-weight: 700;
   box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent);
@@ -1103,4 +1168,41 @@ button.small {
   .topic-btn[aria-current='page'] {
     outline: 2px solid Highlight;
   }
+}
+
+/* Coding challenge */
+.ch-code {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--fg);
+  font: 500 0.85rem/1.55 var(--mono, ui-monospace, monospace);
+  tab-size: 2;
+  resize: vertical;
+}
+.ch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.ch-actions button.small {
+  margin-left: 0;
+  min-height: 2.4rem;
+}
+.ch-results {
+  margin: 0.4rem 0 0;
+  padding-left: 1.4rem;
+  font: 500 0.82rem/1.6 var(--mono, ui-monospace, monospace);
+  overflow-wrap: anywhere;
+}
+.ch-results li[data-pass='true']::marker {
+  color: var(--ok);
+}
+.ch-results li[data-pass='false'] {
+  color: var(--bad);
 }

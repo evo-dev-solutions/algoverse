@@ -1,8 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WORD_PAIRS, cleanWord, editDistance, knapsack, lcs, randomItems, type DpTrace, type Item } from '../../src/dp';
+import {
+  WORD_PAIRS,
+  cleanWord,
+  editDistance,
+  fibonacci,
+  floydWarshall,
+  knapsack,
+  lcs,
+  randomItems,
+  type DpTrace,
+  type Item,
+} from '../../src/dp';
 import { TRACE_STRINGS, format } from '../../src/trace-text';
 import { mulberry32 } from '../../src/rng';
+import { makeNet, name, type Edge } from '../../src/network';
 
 // Brute-force references, slow but obviously right on small inputs.
 
@@ -193,4 +205,40 @@ test('typed words keep letters only, in capitals, nine at most', () => {
   assert.equal(cleanWord('été'), 'ÉTÉ');
   assert.equal(cleanWord('abcdefghijklmnop'), 'ABCDEFGHI');
   assert.equal(cleanWord('123'), '');
+});
+
+test('fibonacci fills F(0)..F(n) with one addition per new cell', () => {
+  const known = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610];
+  for (let n = 2; n < known.length; n++) {
+    const trace = fibonacci(n);
+    assert.deepEqual(trace.steps.at(-1)?.table[0], known.slice(0, n + 1));
+    assert.equal(trace.answer, known[n]);
+    assert.equal(trace.cells, n + 1);
+    assert.equal(trace.steps.filter((st) => st.action === 'fill').length, n - 1);
+    // Naive recursion makes 2·F(n+1) − 1 calls; count them directly.
+    const calls = (k: number): number => (k < 2 ? 1 : 1 + calls(k - 1) + calls(k - 2));
+    assert.equal(trace.steps.at(-1)?.say.vars?.calls, calls(n));
+  }
+});
+
+/** Cheapest costs from one node by relaxing every edge n − 1 times (Bellman-Ford), as an independent reference. */
+function costsFrom(n: number, edges: readonly Edge[], from: number): number[] {
+  const d = Array.from({ length: n }, (_, i) => (i === from ? 0 : Infinity));
+  for (let round = 1; round < n; round++)
+    for (const e of edges) d[e.v] = Math.min(d[e.v] ?? Infinity, (d[e.u] ?? Infinity) + e.w);
+  return d;
+}
+
+test('floydWarshall agrees with Bellman-Ford run from every node', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const net = makeNet(seed, true, true);
+    const n = net.pos.length;
+    const trace = floydWarshall(n, net.edges, name);
+    const final = trace.steps.at(-1)?.table;
+    for (let i = 0; i < n; i++) assert.deepEqual(final?.[i], costsFrom(n, net.edges, i), `seed ${seed}, from ${name(i)}`);
+    assert.equal(trace.answer, final?.[0]?.[n - 1]);
+    assert.equal(trace.cells, n * n);
+    // Each improving step lowers its cell and reads the two halves through k.
+    for (const st of trace.steps.filter((x) => x.action === 'fill')) assert.equal(st.reads.length, 2);
+  }
 });

@@ -3,7 +3,7 @@
 // that says what exists. Costs describe the code in this repository, not an idealised version; where the two
 // differ, a note says so.
 
-export type Category = 'search' | 'sort' | 'structure' | 'graph' | 'dp' | 'backtrack' | 'string';
+export type Category = 'basics' | 'search' | 'sort' | 'structure' | 'graph' | 'greedy' | 'dp' | 'backtrack' | 'string';
 
 /** 1 beginner, 2 intermediate, 3 advanced. */
 export type Level = 1 | 2 | 3;
@@ -22,11 +22,21 @@ export interface Topic {
   /** Translation key of a note shown under the cost table, when the costs need a caveat. */
   note?: string;
   /** How the stage draws the topic, when it differs from its category: 'network' draws nodes and edges. */
-  view?: 'network';
+  view?: 'network' | 'forest';
 }
 
 /** Categories in the order a learner meets them. */
-export const CATEGORIES: readonly Category[] = ['search', 'sort', 'structure', 'graph', 'dp', 'backtrack', 'string'];
+export const CATEGORIES: readonly Category[] = [
+  'basics',
+  'search',
+  'sort',
+  'structure',
+  'graph',
+  'greedy',
+  'dp',
+  'backtrack',
+  'string',
+];
 
 const searchCost = (best: string, avg: string, worst: string): [string, string][] => [
   ['cx_best', best],
@@ -45,6 +55,19 @@ const sortCost = (best: string, avg: string, worst: string, space: string): [str
 const HASH_OP = 'O(1) avg · O(n) worst';
 
 export const TOPICS: readonly Topic[] = [
+  // Basics: what "fast" means, measured on loops before any algorithm.
+  {
+    id: 'growth',
+    category: 'basics',
+    level: 1,
+    cost: [
+      ['cx_loop1', 'O(n)'],
+      ['cx_loop2', 'O(n²)'],
+      ['cx_loophalf', 'O(log n)'],
+    ],
+    note: 'note_growth',
+  },
+
   // Searching: the gentlest start, one array and one question.
   { id: 'linear', category: 'search', level: 1, cost: searchCost('O(1)', 'O(n)', 'O(n)') },
   { id: 'binary', category: 'search', level: 1, cost: searchCost('O(1)', 'O(log n)', 'O(log n)') },
@@ -63,6 +86,14 @@ export const TOPICS: readonly Topic[] = [
   { id: 'bubble', category: 'sort', level: 1, cost: sortCost('O(n)', 'O(n²)', 'O(n²)', 'O(1)'), stable: true },
   { id: 'selection', category: 'sort', level: 1, cost: sortCost('O(n²)', 'O(n²)', 'O(n²)', 'O(1)'), stable: false },
   { id: 'insertion', category: 'sort', level: 1, cost: sortCost('O(n)', 'O(n²)', 'O(n²)', 'O(1)'), stable: true },
+  {
+    id: 'shell',
+    category: 'sort',
+    level: 2,
+    cost: sortCost('O(n log n)', '≈ O(n^1.5)', 'O(n²)', 'O(1)'),
+    stable: false,
+    note: 'note_shell',
+  },
   {
     id: 'merge',
     category: 'sort',
@@ -298,7 +329,41 @@ export const TOPICS: readonly Topic[] = [
     note: 'note_bellman',
   },
 
+  // Greedy: one choice at a time, never taken back, and a proof that the choice is safe.
+  {
+    id: 'activity',
+    category: 'greedy',
+    level: 2,
+    cost: [
+      ['cx_time', 'O(n log n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_activity',
+  },
+  {
+    id: 'huffman',
+    category: 'greedy',
+    view: 'forest',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(n + k log k)'],
+      ['cx_here', 'O(n + k² log k)'],
+      ['cx_space', 'O(k)'],
+    ],
+    note: 'note_huffman',
+  },
+
   // Dynamic programming: a table of smaller answers, filled in order, then read back.
+  {
+    id: 'fib',
+    category: 'dp',
+    level: 1,
+    cost: [
+      ['cx_time', 'O(n)'],
+      ['cx_space', 'O(n)'],
+    ],
+    note: 'note_fib',
+  },
   {
     id: 'lcs',
     category: 'dp',
@@ -328,6 +393,16 @@ export const TOPICS: readonly Topic[] = [
       ['cx_space', 'O(n · W)'],
     ],
     note: 'note_knapsack',
+  },
+  {
+    id: 'floyd',
+    category: 'dp',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(V³)'],
+      ['cx_space', 'O(V²)'],
+    ],
+    note: 'note_floyd',
   },
 
   // Backtracking: try, check, undo.
@@ -362,9 +437,103 @@ export function topic(id: string): Topic | undefined {
 }
 
 /** The topic after this one in learning order, or undefined for the last one. */
-export function nextTopic(id: string): Topic | undefined {
-  const i = TOPICS.findIndex((t) => t.id === id);
-  return i === -1 ? undefined : TOPICS[i + 1];
+export type PathId = 'beginner' | 'intermediate' | 'advanced';
+
+/**
+ * Three learning paths that together cover every topic once. Each path is in the order to study it, and every
+ * topic's prerequisites come earlier in its own path or in an easier one.
+ */
+export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
+  beginner: ['growth', 'linear', 'binary', 'bubble', 'selection', 'insertion', 'stack', 'queue', 'list', 'bfs', 'dfs', 'fib'],
+  intermediate: [
+    'merge',
+    'quick',
+    'hash',
+    'pq',
+    'heap',
+    'counting',
+    'bst',
+    'trie',
+    'topo',
+    'dijkstra',
+    'activity',
+    'lcs',
+    'edit',
+    'queens',
+  ],
+  advanced: [
+    'jump',
+    'exponential',
+    'interpolation',
+    'ternary',
+    'shell',
+    'radix',
+    'bucket',
+    'open',
+    'avl',
+    'kruskal',
+    'prim',
+    'bellman',
+    'huffman',
+    'knapsack',
+    'floyd',
+    'kmp',
+  ],
+};
+
+export const PATH_IDS: readonly PathId[] = ['beginner', 'intermediate', 'advanced'];
+
+/** What to study first: the topics whose ideas a topic builds on. */
+export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
+  binary: ['linear'],
+  jump: ['binary'],
+  exponential: ['binary'],
+  interpolation: ['binary'],
+  ternary: ['binary'],
+  bubble: ['growth'],
+  merge: ['bubble'],
+  shell: ['insertion'],
+  quick: ['merge'],
+  heap: ['pq'],
+  counting: ['bubble'],
+  radix: ['counting'],
+  bucket: ['insertion', 'counting'],
+  queue: ['stack'],
+  list: ['stack'],
+  hash: ['list'],
+  open: ['hash'],
+  pq: ['queue'],
+  bst: ['binary'],
+  avl: ['bst'],
+  trie: ['bst'],
+  bfs: ['queue'],
+  dfs: ['stack'],
+  dijkstra: ['bfs', 'pq'],
+  topo: ['bfs'],
+  kruskal: ['bfs'],
+  prim: ['kruskal', 'pq'],
+  bellman: ['dijkstra'],
+  activity: ['merge'],
+  huffman: ['pq', 'activity'],
+  lcs: ['fib'],
+  fib: ['growth'],
+  floyd: ['bellman', 'lcs'],
+  edit: ['lcs'],
+  knapsack: ['lcs'],
+  queens: ['dfs'],
+  kmp: ['linear'],
+};
+
+/** The topic after this one: in the path when one is given and holds it, else in the catalog order. */
+export function nextTopic(id: string, path?: PathId): Topic | undefined {
+  const list = path && PATHS[path].includes(id) ? PATHS[path] : TOPICS.map((t) => t.id);
+  const i = list.indexOf(id);
+  return i === -1 ? undefined : topic(list[i + 1] ?? '');
+}
+
+/** The path a topic belongs to. */
+export function pathOf(id: string): PathId | undefined {
+  return PATH_IDS.find((p) => PATHS[p].includes(id));
 }
 
 /** Topics whose translated name or description contains every word of the query (case and accents ignored). */

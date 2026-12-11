@@ -13,10 +13,22 @@ import { runDemo, type DemoStep } from '../../src/structure-demo';
 import { SEARCHES, SORTS, type ArrayStep } from '../../src/sorting';
 import { ADVANCED_SEARCHES } from '../../src/search-advanced';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
-import { WORD_PAIRS, editDistance, knapsack, lcs, randomItems, type DpStep, type Item } from '../../src/dp';
+import {
+  WORD_PAIRS,
+  editDistance,
+  fibonacci,
+  floydWarshall,
+  knapsack,
+  lcs,
+  randomItems,
+  type DpStep,
+  type Item,
+} from '../../src/dp';
 import { queens, type QueensStep } from '../../src/backtracking';
 import { KMP_PAIRS, kmp, type KmpStep } from '../../src/text-search';
-import { NETWORK_ALGOS, makeNet, type NetStep } from '../../src/network';
+import { NETWORK_ALGOS, makeNet, name, type NetStep } from '../../src/network';
+import { growth, type GrowthStep } from '../../src/growth';
+import { GREEDY_ALGOS, huffman, makeActivities, type GreedyStep, type HuffStep } from '../../src/greedy';
 import { mulberry32 } from '../../src/rng';
 import { TOPICS } from '../../src/catalog';
 import { GRAPHS, makeGrid, type GraphStep, type Grid } from '../../src/graphs';
@@ -25,7 +37,7 @@ import { GRAPHS, makeGrid, type GraphStep, type Grid } from '../../src/graphs';
 // finds. Then every step of those traces must have a line to light, and every marker in a listing must be used by
 // some step, so the code shown and the animation stay the same algorithm.
 
-type AnyStep = ArrayStep | DpStep | QueensStep | KmpStep | NetStep | GraphStep | DemoStep;
+type AnyStep = ArrayStep | DpStep | QueensStep | KmpStep | NetStep | GraphStep | DemoStep | GreedyStep | HuffStep | GrowthStep;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fn = (...args: any[]) => unknown;
 
@@ -203,6 +215,26 @@ test('listing knapsack takes the items the traced table walks back to', () => {
       trace.answer,
     );
     record('knapsack', trace.steps);
+  }
+});
+
+test('listing fib returns the last cell of the traced table', () => {
+  const run = load('fib');
+  for (let n = 2; n <= 30; n++) {
+    const trace = fibonacci(n);
+    assert.equal(run(n), trace.answer, `n = ${n}`);
+    record('fib', trace.steps);
+  }
+});
+
+test('listing floyd returns the traced final table', () => {
+  const run = load('floyd');
+  for (let seed = 1; seed <= 40; seed++) {
+    const net = makeNet(seed, true, true);
+    const n = net.pos.length;
+    const trace = floydWarshall(n, net.edges, name);
+    assert.deepEqual(run(n, net.edges), trace.steps.at(-1)?.table, `seed ${seed}`);
+    record('floyd', trace.steps);
   }
 });
 
@@ -445,6 +477,37 @@ for (const id of Object.keys(NETWORK_ALGOS) as (keyof typeof NETWORK_ALGOS)[]) {
     }
   });
 }
+
+for (const id of Object.keys(GREEDY_ALGOS) as (keyof typeof GREEDY_ALGOS)[]) {
+  test(`listing ${id} gives the result of the traced ${id}`, () => {
+    const run = load(id);
+    for (let seed = 1; seed <= 60; seed++) {
+      const acts = makeActivities(seed);
+      const trace = GREEDY_ALGOS[id](acts);
+      const kept = trace.steps.at(-1)?.kept.map((i) => acts[i]);
+      assert.deepEqual(run(acts.map((a) => ({ ...a }))), kept, `${id}, seed ${seed}`);
+      record(id, trace.steps);
+    }
+  });
+}
+
+test('listing growth counts what the traced growth counts, for every n', () => {
+  const run = load('growth');
+  const trace = growth([1, 2, 3, 5, 8, 13, 21, 34, 64, 100]);
+  for (const p of trace.steps.at(-1)?.points ?? []) assert.deepEqual(run(p.n), p, `n = ${p.n}`);
+  record('growth', trace.steps);
+});
+
+test('listing huffman gives the codes of the traced huffman', () => {
+  const run = load('huffman');
+  const letters = 'ABCDEFG';
+  for (let seed = 1; seed <= 60; seed++) {
+    const text = Array.from({ length: 4 + (seed % 20) }, (_, i) => letters[(seed * 7 + i * i * 3) % (2 + (seed % 6))]).join('');
+    const trace = huffman(text);
+    assert.deepEqual(run(text), trace.steps.at(-1)?.codes, text);
+    record('huffman', trace.steps);
+  }
+});
 
 test('every listing runs its own example to the result it shows', () => {
   for (const [id, listing] of Object.entries(LISTINGS)) {

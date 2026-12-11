@@ -107,6 +107,15 @@ const EN = {
   tr_t_prefix: 'Some words start with {p}',
   tr_t_done: 'Done: {n} words in {k} nodes',
 
+  tr_dp_fib_start: 'Cell i will hold F(i), the i-th Fibonacci number, up to F({n}). Each is the sum of the two before it',
+  tr_dp_fib_base: 'The two starting values: F(0) = 0 and F(1) = 1',
+  tr_dp_fib_fill: 'F({i}) = F({i}−1) + F({i}−2) = {a} + {b} = {v}',
+  tr_dp_fib_done: 'F({n}) = {v} after {k} additions. Plain recursion, recomputing the same values, would make {calls} calls',
+  tr_dp_fw_start: 'Cell (row, column) will hold the cheapest cost from the row node to the column node, over {n} nodes',
+  tr_dp_fw_base: 'Start with the {m} direct edges: 0 from a node to itself, ∞ where there is no edge',
+  tr_dp_fw_via: 'Now every path may also go through {k}: check each pair once',
+  tr_dp_fw_better: '{i} → {k} → {j} costs {v}, cheaper than {old}: write {v}',
+  tr_dp_fw_done: 'Every pair is final. For example, the cheapest cost from {a} to {b} is {v}',
   tr_dp_lcs_start: 'Cell (i, j) will hold the longest common subsequence of the first i letters of {a} and the first j of {b}',
   tr_dp_lcs_base: 'Against an empty word nothing is shared: row 0 and column 0 are 0',
   tr_dp_lcs_match: '{x} = {x}: one more than the cell up-left, {v}',
@@ -177,6 +186,23 @@ const EN = {
   tr_bf_done: 'Pass {r} changed nothing: the costs are final. {k} other nodes are reachable from A',
   tr_bf_cycle: 'Costs still dropped after every pass: a loop of negative total makes paths endlessly cheaper',
   tr_mst_done: 'Minimum spanning tree: {k} edges, total weight {t}',
+  tr_cx_start: 'Three loop shapes, run for n = {a} up to {b}. Each time n doubles, count how many times each loop body runs',
+  tr_cx_lin: 'n = {n}: one loop over n runs {c} times (it was {p} at half the size)',
+  tr_cx_quad: 'n = {n}: a loop inside a loop runs {c} times (it was {p})',
+  tr_cx_log: 'n = {n}: halving n until it reaches 1 takes {c} steps (it was {p})',
+  tr_cx_done:
+    'n grew ×{x}, from {a} to {b}: one loop did ×{lin} the work, the nested loops ×{quad}, the halving loop only +{log} steps',
+  tr_as_start: '{n} activities want the same room. Keep as many as possible, with no two overlapping',
+  tr_as_sort: 'List them by end time: the one that finishes first leaves the most room for the rest',
+  tr_as_look: 'Next to finish: {a}, from {s} to {e}. The room is free from {t}',
+  tr_as_keep: '{a} starts at {s}, once the room is free: keep it. The room is now busy until {e}',
+  tr_as_skip: '{a} starts at {s}, before the room is free at {t}: skip it',
+  tr_as_done: '{k} activities kept: {list}. No other choice keeps more',
+  tr_hf_start: '{n} letters, {k} different ones. Each becomes a tree of one node, weighted by how often it appears',
+  tr_hf_pick: 'The two lightest trees: {a} ({x}) and {b} ({y})',
+  tr_hf_merge: 'Join them under a new node of weight {w}: {a} on the 0 side, {b} on the 1 side',
+  tr_hf_codes: 'One tree is left. Each letter’s code is its path from the top, 0 for left and 1 for right: {list}',
+  tr_hf_done: 'The text takes {bits} bits instead of {fixed} with codes of equal length: frequent letters got short codes',
 } as const;
 
 export type TraceKey = keyof typeof EN;
@@ -284,6 +310,17 @@ const FR: Record<TraceKey, string> = {
   tr_t_prefix: 'Des mots commencent par {p}',
   tr_t_done: 'Terminé : {n} mots dans {k} nœuds',
 
+  tr_dp_fib_start:
+    'La case i contiendra F(i), le i-ème nombre de Fibonacci, jusqu’à F({n}). Chacun est la somme des deux précédents',
+  tr_dp_fib_base: 'Les deux valeurs de départ : F(0) = 0 et F(1) = 1',
+  tr_dp_fib_fill: 'F({i}) = F({i}−1) + F({i}−2) = {a} + {b} = {v}',
+  tr_dp_fib_done: 'F({n}) = {v} après {k} additions. La récursion simple, qui recalcule les mêmes valeurs, ferait {calls} appels',
+  tr_dp_fw_start:
+    'La case (ligne, colonne) contiendra le coût le plus bas du nœud de la ligne au nœud de la colonne, sur {n} nœuds',
+  tr_dp_fw_base: 'On part des {m} arêtes directes : 0 d’un nœud vers lui-même, ∞ là où il n’y a pas d’arête',
+  tr_dp_fw_via: 'Désormais chaque chemin peut aussi passer par {k} : on vérifie chaque paire une fois',
+  tr_dp_fw_better: '{i} → {k} → {j} coûte {v}, moins que {old} : on écrit {v}',
+  tr_dp_fw_done: 'Chaque paire est définitive. Par exemple, le coût le plus bas de {a} à {b} est {v}',
   tr_dp_lcs_start:
     'La case (i, j) contiendra la plus longue sous-suite commune aux i premières lettres de {a} et aux j premières de {b}',
   tr_dp_lcs_base: 'Face à un mot vide, rien n’est commun : la ligne 0 et la colonne 0 valent 0',
@@ -359,6 +396,25 @@ const FR: Record<TraceKey, string> = {
   tr_bf_done: 'La passe {r} n’a rien changé : les coûts sont définitifs. {k} autres nœuds sont atteignables depuis A',
   tr_bf_cycle: 'Les coûts baissent encore après chaque passe : une boucle de total négatif rend les chemins toujours moins chers',
   tr_mst_done: 'Arbre couvrant minimal : {k} arêtes, poids total {t}',
+  tr_cx_start:
+    'Trois formes de boucle, lancées pour n = {a} jusqu’à {b}. À chaque fois que n double, on compte combien de fois chaque corps de boucle tourne',
+  tr_cx_lin: 'n = {n} : une boucle sur n tourne {c} fois (c’était {p} pour la moitié)',
+  tr_cx_quad: 'n = {n} : une boucle dans une boucle tourne {c} fois (c’était {p})',
+  tr_cx_log: 'n = {n} : diviser n par deux jusqu’à 1 prend {c} étapes (c’était {p})',
+  tr_cx_done:
+    'n a été multiplié par {x}, de {a} à {b} : une boucle a fait ×{lin} de travail, les boucles imbriquées ×{quad}, la boucle qui divise seulement +{log} étapes',
+  tr_as_start: '{n} activités veulent la même salle. On en garde le plus possible, sans que deux se chevauchent',
+  tr_as_sort: 'On les range par heure de fin : celle qui finit d’abord laisse le plus de place aux autres',
+  tr_as_look: 'Prochaine à finir : {a}, de {s} à {e}. La salle est libre à partir de {t}',
+  tr_as_keep: '{a} commence à {s}, quand la salle est libre : on la garde. La salle est prise jusqu’à {e}',
+  tr_as_skip: '{a} commence à {s}, avant que la salle soit libre à {t} : on l’écarte',
+  tr_as_done: '{k} activités gardées : {list}. Aucun autre choix n’en garde plus',
+  tr_hf_start: '{n} lettres, dont {k} différentes. Chacune devient un arbre d’un seul nœud, pesant son nombre d’apparitions',
+  tr_hf_pick: 'Les deux arbres les plus légers : {a} ({x}) et {b} ({y})',
+  tr_hf_merge: 'On les réunit sous un nouveau nœud de poids {w} : {a} du côté 0, {b} du côté 1',
+  tr_hf_codes: 'Il ne reste qu’un arbre. Le code d’une lettre est son chemin depuis le haut, 0 à gauche et 1 à droite : {list}',
+  tr_hf_done:
+    'Le texte prend {bits} bits au lieu de {fixed} avec des codes de même longueur : les lettres fréquentes ont des codes courts',
 };
 
 export const TRACE_STRINGS: { en: Record<TraceKey, string>; fr: Record<TraceKey, string> } = { en: EN, fr: FR };

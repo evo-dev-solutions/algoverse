@@ -125,7 +125,11 @@ test('topic search filters the sidebar and Enter opens the first match', async (
   const visible = await page.$$eval('#topic-list li:not([hidden]) .topic-btn', (els) =>
     els.map((el) => (el as HTMLElement).dataset['topic']),
   );
-  assert.deepEqual(visible, ['bst', 'avl', 'trie', 'kruskal', 'prim'], 'the tree topics, spanning trees included');
+  assert.deepEqual(
+    visible,
+    ['bst', 'avl', 'trie', 'kruskal', 'prim', 'huffman'],
+    'the tree topics, spanning and code trees included',
+  );
   await page.fill('#search', 'zzzz');
   assert.equal(await page.isVisible('#no-results'), true, 'an empty search says so');
   await page.fill('#search', 'dijkstra');
@@ -190,15 +194,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 36/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 42/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 36/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 42/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 36/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 42/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -247,13 +251,166 @@ test('the quiz asks what follows a comparison, checks the answer against the tra
   await page.close();
 });
 
+test('graph and tree topics ask about the next decision, named in the question', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'bellman');
+  assert.equal(await page.isVisible('#quiz'), true, 'Bellman-Ford has a quiz');
+  assert.match((await page.textContent('#quiz-prompt')) ?? '', /next decision/);
+  await page.click('#quiz-start');
+  const prompt = (await page.textContent('#quiz-prompt')) ?? '';
+  assert.match(prompt, /^Next edge: [A-G] → [A-G] \(-?\d\)/, 'the prompt names the edge');
+  const options = await page.$$eval('.quiz-option', (els) => els.map((el) => el.textContent ?? ''));
+  assert.equal(options.length, 3);
+  for (const o of options) assert.doesNotMatch(o, /\{\w+\}/, 'choices have their values filled in');
+  const before = await counter(page);
+  await page.click('.quiz-option >> nth=0');
+  const after = await counter(page);
+  assert.equal(after[0], before[0] + 1, 'answering plays the real next step');
+  assert.equal(await page.isVisible('.quiz-option[data-state="right"]'), true);
+  // The caption now names the same edge as the question.
+  const edge = prompt.match(/[A-G] → [A-G] \(-?\d\)/)?.[0] ?? '';
+  assert.ok(((await page.textContent('#explain')) ?? '').startsWith(edge), 'the step shown is the edge asked about');
+  // A hint can be asked before answering; it names the same edge, and it goes away with the next question.
+  await page.click('#quiz-start');
+  await page.click('#quiz-hint');
+  assert.match((await page.textContent('#quiz-hint-text')) ?? '', /^Add -?\d+ to the cost by [A-G]/);
+  assert.equal(await page.isHidden('#quiz-hint'), true, 'the hint button goes once used');
+  await page.click('.quiz-option >> nth=0');
+  await page.click('#quiz-start');
+  assert.equal(await page.isHidden('#quiz-hint-text'), true);
+  assert.equal(await page.isVisible('#quiz-hint'), true);
+  await choose(page, 'kruskal');
+  await page.click('#quiz-start');
+  assert.match((await page.textContent('#quiz-prompt')) ?? '', /^Next edge: [A-G]–[A-G]/);
+  await choose(page, 'avl');
+  await page.click('#quiz-start');
+  assert.match((await page.textContent('#quiz-prompt')) ?? '', /balance of -?\d/);
+  assert.equal(await page.locator('.quiz-option').count(), 3);
+  await choose(page, 'bst');
+  await page.click('#quiz-start');
+  assert.match((await page.textContent('#quiz-prompt')) ?? '', /^Compare \d+ with \d+/);
+  assert.equal(await page.locator('.quiz-option').count(), 5);
+  await choose(page, 'prim');
+  assert.equal(await page.isHidden('#quiz'), true, 'Prim has no quiz yet');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the growth chart counts real loops and has no data to renew', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'growth');
+  assert.equal(await page.isHidden('#new'), true);
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /nested loops ×1024/);
+  await choose(page, 'bubble');
+  assert.equal(await page.isVisible('#new'), true, 'other topics keep the button');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('a learning path lists its topics in order, counts its own progress and drives the next button', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await page.selectOption('#path', 'beginner');
+  const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
+  assert.deepEqual(ids, [
+    'growth',
+    'linear',
+    'binary',
+    'bubble',
+    'selection',
+    'insertion',
+    'stack',
+    'queue',
+    'list',
+    'bfs',
+    'dfs',
+    'fib',
+  ]);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 12/);
+  await choose(page, 'binary');
+  assert.equal(await page.isVisible('#prereq'), true, 'binary search names what to study first');
+  assert.match((await page.textContent('#prereq')) ?? '', /Linear search/);
+  assert.match((await page.textContent('#next')) ?? '', /Bubble sort/, 'the next topic is the next in the path');
+  await page.click('#prereq button');
+  assert.equal((await page.textContent('#topic-title'))?.trim(), 'Linear search');
+  assert.equal(await page.isHidden('#prereq'), true, 'linear search needs nothing first');
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.inputValue('#path'), 'beginner', 'the path is remembered');
+  await page.selectOption('#path', '');
+  assert.equal(await page.locator('#topic-list .topic-btn').count(), 42);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("a coding challenge runs the learner's code in a sandbox and checks it case by case", async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'binary');
+  assert.equal(await page.isVisible('#challenge'), true, 'binary search has a challenge');
+  await page.click('#ch-run');
+  await page.waitForFunction(() => !document.getElementById('ch-status')?.textContent?.includes('…'));
+  assert.match((await page.textContent('#ch-status')) ?? '', /^\d of 9 tests pass/, 'the starter does not pass');
+  await page.click('#ch-show');
+  const solution = (await page.textContent('#ch-solution code')) ?? '';
+  await page.fill('#ch-code', solution);
+  await page.click('#ch-run');
+  await page.waitForFunction(() => !document.getElementById('ch-status')?.textContent?.includes('…'));
+  assert.equal((await page.textContent('#ch-status'))?.trim(), 'All 9 tests pass. Well done!');
+  // The sandbox has no storage, no page and no network, and stops code that never returns.
+  await page.fill(
+    '#ch-code',
+    'function binarySearch() { let s = typeof localStorage; try { s += parent.document.title } catch (e) { s += " no-page" } try { const q = new XMLHttpRequest(); q.open("GET", "https://example.com", false); q.send(); s += " net" } catch (e) { s += " no-net" } return s; }',
+  );
+  await page.click('#ch-run');
+  await page.waitForFunction(() => !document.getElementById('ch-status')?.textContent?.includes('…'));
+  assert.match((await page.textContent('#ch-results li')) ?? '', /got "undefined no-page no-net"/);
+  await page.fill('#ch-code', 'function binarySearch() { for (;;) {} }');
+  await page.click('#ch-run');
+  await page.waitForFunction(() => !document.getElementById('ch-status')?.textContent?.includes('…'), null, { timeout: 8000 });
+  assert.match((await page.textContent('#ch-status')) ?? '', /Stopped after 2 seconds/);
+  // The code is kept per topic, and Start again brings the starter back.
+  await choose(page, 'stack');
+  assert.match(await page.inputValue('#ch-code'), /function balanced\(s\)/);
+  await choose(page, 'binary');
+  assert.match(await page.inputValue('#ch-code'), /for \(;;\)/);
+  await page.click('#ch-reset');
+  assert.match(await page.inputValue('#ch-code'), /return -1;\n\}$/);
+  await choose(page, 'quick');
+  assert.equal(await page.isHidden('#challenge'), true, 'topics without a challenge hide the card');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('Huffman coding follows the typed text and ends on its bit count', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await choose(page, 'huffman');
+  assert.equal(await page.isVisible('#word-a'), true, 'one text field');
+  assert.equal(await page.isHidden('#word-b'), true, 'no second field');
+  await page.fill('#word-a', 'aaaa bbc!');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  assert.equal(await page.inputValue('#word-a'), 'AAAABBC');
+  await page.keyboard.press('End');
+  // C and B join first, then A: A = 1, B = 01, C = 00, so 4 + 4 + 2 bits, against 7 × 2 with equal-length codes.
+  assert.equal(
+    (await page.textContent('#explain'))?.trim(),
+    'The text takes 10 bits instead of 14 with codes of equal length: frequent letters got short codes',
+  );
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('dynamic programming tables follow typed words and end on the rebuilt answer', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
   await choose(page, 'lcs');
   assert.equal(await page.isVisible('#word-a'), true, 'the string tables take two words');
   assert.equal(await page.isHidden('#size-field'), true, 'no array size for a table');
-  assert.equal(await page.isHidden('#quiz'), true, 'no quiz on tables yet');
   await page.fill('#word-a', 'abcbdab');
   await page.fill('#word-b', 'bd-caba');
   await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -261,6 +418,14 @@ test('dynamic programming tables follow typed words and end on the rebuilt answe
   await page.keyboard.press('End');
   assert.equal((await page.textContent('#explain'))?.trim(), 'Longest common subsequence: BCBA, 4 letter(s)');
   assert.match((await page.textContent('#measures')) ?? '', /Answer\s*4/);
+  // The table quiz names the next cell by its row and column letters, and the answer follows the rule.
+  await page.click('#quiz-start');
+  const prompt = (await page.textContent('#quiz-prompt')) ?? '';
+  const [, r, k] = prompt.match(/^Next cell: row letter (\w), column letter (\w)\./) ?? [];
+  assert.ok(r && k, `the prompt names both letters: ${prompt}`);
+  await page.click('.quiz-option >> nth=0');
+  const right = (await page.textContent('.quiz-option[data-state="right"]')) ?? '';
+  assert.match(right, r === k ? /They match/ : /No match/, 'the right answer is the rule for these two letters');
   await choose(page, 'edit');
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
@@ -270,6 +435,21 @@ test('dynamic programming tables follow typed words and end on the rebuilt answe
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
   assert.match((await page.textContent('#explain')) ?? '', /^Best value \d+/);
+  // Fibonacci: one row, and the end compares the additions with the calls of plain recursion.
+  await choose(page, 'fib');
+  assert.equal(await page.isHidden('#word-a'), true, 'Fibonacci needs no words');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^F\(\d+\) = \d+ after \d+ additions\. Plain recursion.* \d+ calls/);
+  // Floyd-Warshall: every pair at once, and an unreachable pair reads as ∞, never "Infinity".
+  await choose(page, 'floyd');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match(
+    (await page.textContent('#explain')) ?? '',
+    /^Every pair is final\. For example, the cheapest cost from A to \w is (-?\d+|∞)/,
+  );
+  assert.doesNotMatch((await page.textContent('#measures')) ?? '', /Infinity/);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -437,7 +617,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 36);
+  assert.equal(ids.length, 42);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -446,7 +626,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^36 of 36/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^42 of 42/);
   assert.deepEqual(errors, []);
   await page.close();
 });

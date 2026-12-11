@@ -76,3 +76,7 @@ Choix pris en autonomie, avec la raison. Chaque entrée peut être remise en cau
   - Les étapes de tri reçoivent une étiquette (`tag`) quand l'action seule désignerait une autre ligne (pivot du tri rapide, extraction du tri par tas, restes de la fusion).
 - **Raison** : le GOAL (§5) demande un code cohérent avec le visualiseur. Les tests exécutent chaque code et le comparent à la trace : résultat identique, mêmes comparaisons et mêmes échanges. Ils vérifient aussi que chaque étape éclaire une ligne. Le code ne peut donc pas diverger de l'animation sans faire échouer les tests.
 - **État** : les 33 sujets ont leur code ; un test vérifie que chaque sujet du catalogue en a un.
+
+## D12 — Défis de code dans un bac à sable (2026-12-09)
+
+Le code de l’apprenant tourne dans un worker, dans une iframe `sandbox="allow-scripts"` chargée par `srcdoc` (origine opaque, pas d’accès à la page ni au stockage), avec une CSP qui bloque le réseau, et un arrêt au bout de 2 s. `srcdoc` plutôt qu’un fichier `sandbox.html` : le navigateur intégré refusait d’exécuter une page chargée par URL dans une iframe sandboxée, alors que le même contenu en `srcdoc` fonctionnait, avec la même isolation. Les réponses attendues viennent d’implémentations indépendantes, et chaque solution de référence est testée.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CATEGORIES, TOPICS, nextTopic, searchTopics, topic } from '../../src/catalog';
+import { CATEGORIES, PATHS, PATH_IDS, REQUIRES, TOPICS, nextTopic, pathOf, searchTopics, topic } from '../../src/catalog';
 import { DICTS } from '../../src/strings';
 import { SEARCHES, SORTS } from '../../src/sorting';
 import { LINEAR_SORTS } from '../../src/sorting-linear';
@@ -8,6 +8,7 @@ import { ADVANCED_SEARCHES } from '../../src/search-advanced';
 import { GRAPHS } from '../../src/graphs';
 import { DP_IDS } from '../../src/dp';
 import { NETWORK_ALGOS } from '../../src/network';
+import { GREEDY_ALGOS } from '../../src/greedy';
 
 const STRUCTURES = ['stack', 'queue', 'list', 'hash', 'pq', 'open', 'bst', 'avl', 'trie'];
 
@@ -20,6 +21,9 @@ test('the catalog lists exactly the implemented algorithms and structures, each 
   for (const id of DP_IDS) implemented.set(id, 'dp');
   implemented.set('queens', 'backtrack');
   implemented.set('kmp', 'string');
+  for (const id of Object.keys(GREEDY_ALGOS)) implemented.set(id, 'greedy');
+  implemented.set('huffman', 'greedy');
+  implemented.set('growth', 'basics');
   for (const id of Object.keys(NETWORK_ALGOS)) implemented.set(id, 'graph');
   const ids = TOPICS.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length, 'no duplicate ids');
@@ -76,4 +80,39 @@ test('topic search matches every word, ignoring case and accents', () => {
   assert.ok(searchTopics('donnees', (t) => DICTS.fr[`d_${t.id}`] ?? '').length > 0, 'accents are folded');
   assert.equal(searchTopics('', text).length, TOPICS.length);
   assert.equal(searchTopics('zzzz', text).length, 0);
+});
+
+test('the three paths cover every topic exactly once', () => {
+  const all = PATH_IDS.flatMap((p) => PATHS[p]);
+  assert.equal(new Set(all).size, all.length, 'no topic twice');
+  assert.deepEqual([...all].sort(), TOPICS.map((tp) => tp.id).sort());
+});
+
+test('every prerequisite exists and comes earlier: in the same path, or in an easier one', () => {
+  const rank = (id: string): [number, number] => {
+    const p = pathOf(id);
+    assert.ok(p, `${id} is in a path`);
+    return [PATH_IDS.indexOf(p), PATHS[p].indexOf(id)];
+  };
+  for (const [id, before] of Object.entries(REQUIRES)) {
+    assert.ok(topic(id), `${id} exists`);
+    const [p, i] = rank(id);
+    for (const r of before) {
+      assert.ok(topic(r), `${r} exists`);
+      const [q, j] = rank(r);
+      assert.ok(q < p || (q === p && j < i), `${r} comes before ${id}`);
+    }
+  }
+});
+
+test('path names have translations, and the next topic follows the chosen path', () => {
+  for (const lang of ['en', 'fr'] as const) {
+    for (const p of PATH_IDS) assert.ok(DICTS[lang][`path_${p}`], `${lang} path_${p}`);
+    assert.ok(DICTS[lang]['pathAll'] && DICTS[lang]['before'] && DICTS[lang]['pathLabel'], lang);
+  }
+  assert.equal(nextTopic('dfs', 'beginner')?.id, 'fib', 'the beginner path goes from DFS to Fibonacci');
+  assert.equal(nextTopic('fib', 'beginner'), undefined, 'and ends with Fibonacci');
+  assert.equal(nextTopic('dfs')?.id, 'dijkstra', 'without a path, the catalog order goes on');
+  assert.equal(nextTopic('binary', 'beginner')?.id, 'bubble', 'the path skips the advanced searches');
+  assert.equal(nextTopic('binary', 'advanced')?.id, 'jump', 'a topic outside the path follows the catalog');
 });
