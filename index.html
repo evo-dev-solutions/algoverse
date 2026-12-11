@@ -165,6 +165,31 @@
           <pre class="code code-example"><code id="code-example"></code></pre>
         </section>
 
+        <section id="compare" class="card compare" aria-labelledby="s-compare" hidden>
+          <h2 id="s-compare" data-i18n="cmpTitle"></h2>
+          <p class="note" data-i18n="cmpNote"></p>
+          <div class="cmp-race">
+            <label class="field">
+              <span data-i18n="cmpRival"></span>
+              <select id="rival"></select>
+            </label>
+            <div class="canvas-wrap"><canvas id="rival-stage" role="img" aria-labelledby="rival-status"></canvas></div>
+            <p id="rival-status" class="cmp-status"></p>
+          </div>
+          <table class="cmp-table">
+            <caption class="sr-only" data-i18n="cmpCaption"></caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="cmpSort"></th>
+                <th scope="col" class="num" data-i18n="cmpSteps"></th>
+                <th scope="col" class="num" data-i18n="cmpCompares"></th>
+                <th scope="col" class="num" data-i18n="cmpMoves"></th>
+              </tr>
+            </thead>
+            <tbody id="cmp-rows"></tbody>
+          </table>
+        </section>
+
         <section id="quiz" class="card quiz" aria-labelledby="s-quiz">
           <div class="quiz-head">
             <h2 id="s-quiz" data-i18n="quizTitle"></h2>

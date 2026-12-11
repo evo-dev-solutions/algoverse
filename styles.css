@@ -1206,3 +1206,64 @@ button.small {
 .ch-results li[data-pass='false'] {
   color: var(--bad);
 }
+
+/* Compare card: a rival sort racing on the same values, and every sort ranked by the steps it took. */
+.compare {
+  scroll-margin-top: 4.4rem;
+}
+.cmp-race {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.6rem 0 1rem;
+}
+.cmp-race .field {
+  max-width: 18rem;
+}
+#rival-stage {
+  display: block;
+  width: 100%;
+  height: clamp(140px, 22vh, 220px);
+}
+.cmp-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.cmp-table th,
+.cmp-table td {
+  padding: 0.4rem 0.3rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.cmp-table thead th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.cmp-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cmp-table tbody th {
+  font-weight: 600;
+  width: 45%;
+}
+.cmp-bar {
+  display: block;
+  height: 6px;
+  margin-top: 0.3rem;
+  border-radius: 3px;
+  background: var(--bar);
+}
+.cmp-table tr[aria-current='true'] th {
+  color: var(--accent);
+}
+.cmp-table tr[aria-current='true'] .cmp-bar {
+  background: var(--accent);
+}
