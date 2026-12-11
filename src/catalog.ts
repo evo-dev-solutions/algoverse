@@ -387,6 +387,17 @@ export const TOPICS: readonly Topic[] = [
     note: 'note_scc',
   },
   {
+    id: 'flow',
+    category: 'graph',
+    view: 'network',
+    level: 3,
+    cost: [
+      ['cx_time', 'O(V·E²)'],
+      ['cx_space', 'O(V + E)'],
+    ],
+    note: 'note_flow',
+  },
+  {
     id: 'kruskal',
     category: 'graph',
     view: 'network',
@@ -608,6 +619,7 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
     'prim',
     'bellman',
     'scc',
+    'flow',
     'astar',
     'huffman',
     'knapsack',
@@ -648,6 +660,7 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   topo: ['bfs'],
   cycle: ['dfs', 'topo'],
   scc: ['cycle'],
+  flow: ['bfs', 'kruskal'],
   kruskal: ['bfs', 'uf'],
   uf: ['bst'],
   fenwick: ['heap', 'binary'],

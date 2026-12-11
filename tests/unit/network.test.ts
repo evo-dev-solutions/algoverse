@@ -1,6 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bellmanFord, findCycle, kosaraju, kruskal, makeNet, prim, topoSort, type Edge, type NetTrace } from '../../src/network';
+import {
+  bellmanFord,
+  edmondsKarp,
+  findCycle,
+  kosaraju,
+  kruskal,
+  makeNet,
+  prim,
+  topoSort,
+  type Edge,
+  type NetTrace,
+} from '../../src/network';
 import { TRACE_STRINGS, format } from '../../src/trace-text';
 
 const N = 7;
@@ -209,4 +220,31 @@ test('Kosaraju groups exactly the nodes that reach each other both ways', () => 
     if (new Set(labels).size < n) several++;
   }
   assert.ok(several > 40, `most graphs have a component bigger than one node (${several})`);
+});
+
+test('Edmonds-Karp sends a valid flow whose value equals the capacity of a cut, so it is maximum', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const trace = edmondsKarp(makeNet(seed, true, true));
+    const { net } = trace;
+    const n = net.pos.length;
+    const last = trace.steps.at(-1);
+    const flow = (last?.edgeText ?? []).map((txt) => Number(txt.split('/')[0]));
+    net.edges.forEach((e, k) =>
+      assert.ok((flow[k] ?? 0) >= 0 && (flow[k] ?? 0) <= e.w, `seed ${seed}: edge ${k} within capacity`),
+    );
+    for (let x = 1; x < n - 1; x++) {
+      const inflow = net.edges.reduce((s, e, k) => s + (e.v === x ? (flow[k] ?? 0) : 0), 0);
+      const outflow = net.edges.reduce((s, e, k) => s + (e.u === x ? (flow[k] ?? 0) : 0), 0);
+      assert.equal(inflow, outflow, `seed ${seed}: what enters ${x} leaves it`);
+    }
+    const out = net.edges.reduce((s, e, k) => s + (e.u === 0 ? (flow[k] ?? 0) : 0) - (e.v === 0 ? (flow[k] ?? 0) : 0), 0);
+    assert.equal(out, last?.total, `seed ${seed}: the flow leaving A is the total`);
+    // The cut lit at the end: full edges from A's side, and their capacities add up to the flow.
+    const cut = net.edges.filter((_, k) => last?.edges[k] === 'active');
+    assert.equal(
+      cut.reduce((s, e) => s + e.w, 0),
+      last?.total,
+      `seed ${seed}: max flow = min cut`,
+    );
+  }
 });

@@ -1524,7 +1524,9 @@ function drawNetwork(
       const mx = (x1 + x2) / 2;
       const my = (y1 + y2) / 2;
       ctx.font = `600 12px ${c.mono}`;
-      const tw = ctx.measureText(String(e.w)).width + 10;
+      // Max flow shows flow / capacity instead of the bare weight.
+      const text = step.edgeText?.[k] ?? String(e.w);
+      const tw = ctx.measureText(text).width + 10;
       ctx.globalAlpha = 1;
       ctx.fillStyle = c.card;
       ctx.strokeStyle = color;
@@ -1537,7 +1539,7 @@ function drawNetwork(
       ctx.fillStyle = state === 'idle' || state === 'dropped' ? c.muted : c.fg;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(e.w), mx, my + 1);
+      ctx.fillText(text, mx, my + 1);
     }
     ctx.globalAlpha = 1;
   });
@@ -1626,6 +1628,9 @@ function renderMeasures(): void {
     const step = netTrace.steps[index];
     if (algo === 'topo') {
       add(t('m_output'), String(step?.order.length ?? 0));
+    } else if (algo === 'flow') {
+      add(t('m_flow'), String(step?.total ?? 0));
+      add(t('m_paths'), String(step?.round ?? 0));
     } else if (algo === 'scc') {
       add(t('m_components'), String(step?.order.length ?? 0));
     } else if (algo === 'cycle') {

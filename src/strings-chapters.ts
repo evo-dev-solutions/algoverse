@@ -182,6 +182,17 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_prim:
       'O(E log V) needs a binary heap. This page picks the cheapest waiting node by scanning all of them and scans the edge list for each node, which is simpler to follow but slower.',
     m_output: 'Output',
+    alg_flow: 'Maximum flow (Edmonds-Karp)',
+    d_flow:
+      'How much can travel from A to the far right node when each edge has a capacity? Find the shortest path that still has room, push as much as its tightest edge allows, and repeat. A path may also run backwards along an edge that already carries flow, which reroutes what was sent before. When no path has room, the flow is as large as it can be.',
+    use_flow:
+      'Capacities of pipes, roads and networks; matching people to jobs or students to projects; splitting an image into foreground and background; scheduling with limited resources.',
+    avoid_flow:
+      'Edges also have a cost per unit and the cheapest way to send a given amount matters: that is min-cost flow. Or the graph is huge and dense: push-relabel or Dinic’s algorithm are faster.',
+    note_flow:
+      'Taking the shortest path each time bounds the rounds by V·E, each found by one breadth-first search, hence O(V·E²). The edges left full at the end form a minimum cut: no cut is cheaper than the maximum flow, and this one costs exactly as much.',
+    m_flow: 'Flow',
+    m_paths: 'Paths used',
     alg_scc: 'Strongly connected components (Kosaraju)',
     d_scc:
       'Split a graph of arrows into groups where every node can reach every other and come back. Pass 1 walks depth-first and numbers nodes as they finish. Pass 2 takes them from the last finished and walks the arrows backwards: whatever it reaches that is not yet placed belongs to the same group.',
@@ -479,6 +490,17 @@ export const CHAPTER_STRINGS: Record<'en' | 'fr', Record<string, string>> = {
     note_prim:
       'O(E log V) demande un tas binaire. Cette page cherche le nœud en attente le moins cher en les parcourant tous et parcourt la liste des arêtes pour chaque nœud : plus simple à suivre, mais plus lent.',
     m_output: 'Sortis',
+    alg_flow: 'Flot maximum (Edmonds-Karp)',
+    d_flow:
+      'Combien peut circuler de A jusqu’au nœud le plus à droite quand chaque arête a une capacité ? On cherche le chemin le plus court qui a encore de la marge, on y pousse autant que permet son arête la plus serrée, et on recommence. Un chemin peut aussi remonter une arête qui porte déjà du flot, ce qui réoriente ce qui avait été envoyé. Quand plus aucun chemin n’a de marge, le flot est maximal.',
+    use_flow:
+      'Capacités de tuyaux, de routes et de réseaux ; affecter des personnes à des postes ou des élèves à des projets ; séparer le premier plan et le fond d’une image ; planifier avec des ressources limitées.',
+    avoid_flow:
+      'Les arêtes ont aussi un coût par unité et il faut la façon la moins chère d’envoyer une quantité : c’est le flot de coût minimum. Ou le graphe est énorme et dense : push-relabel ou Dinic sont plus rapides.',
+    note_flow:
+      'Prendre le chemin le plus court à chaque fois borne le nombre de tours par V·E, chacun trouvé par un parcours en largeur, d’où O(V·E²). Les arêtes pleines à la fin forment une coupe minimum : aucune coupe ne coûte moins que le flot maximum, et celle-ci coûte exactement autant.',
+    m_flow: 'Flot',
+    m_paths: 'Chemins utilisés',
     alg_scc: 'Composantes fortement connexes (Kosaraju)',
     d_scc:
       'Découper un graphe fléché en groupes où chaque nœud peut atteindre tous les autres et revenir. La passe 1 parcourt en profondeur et numérote les nœuds quand ils sont terminés. La passe 2 les reprend du dernier terminé et suit les flèches à l’envers : tout ce qu’elle atteint et qui n’est pas encore placé est dans le même groupe.',
