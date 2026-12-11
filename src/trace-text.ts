@@ -118,6 +118,13 @@ const EN = {
   tr_dp_fib_base: 'The two starting values: F(0) = 0 and F(1) = 1',
   tr_dp_fib_fill: 'F({i}) = F({i}−1) + F({i}−2) = {a} + {b} = {v}',
   tr_dp_fib_done: 'F({n}) = {v} after {k} additions. Plain recursion, recomputing the same values, would make {calls} calls',
+  tr_dp_ka_start: '{n} gains and losses. Each cell will hold the best sum of a run of neighbours that ends at its value',
+  tr_dp_ka_first: '{x}: nothing comes before it, so the best run ending here is {x} alone',
+  tr_dp_ka_extend: '{x}: the best run ending just before sums to {p}, above 0, so it helps. Extend it: {p} + {x} = {v}',
+  tr_dp_ka_restart:
+    '{x}: the best run ending just before sums to {p}, not above 0, so it would only drag {x} down. Start again from {x}',
+  tr_dp_ka_take: 'Take {x} and go back along the run',
+  tr_dp_ka_done: 'Largest sum: {v}, from {list}',
   tr_dp_lis_start:
     'Cell i will hold the length of the longest increasing run, skipping allowed, that ends with the i-th of {n} values',
   tr_dp_lis_alone: '{x}: no smaller value comes before it, so a run ending here holds just {x}. Length 1',
@@ -406,6 +413,14 @@ const FR: Record<TraceKey, string> = {
   tr_dp_fib_base: 'Les deux valeurs de départ : F(0) = 0 et F(1) = 1',
   tr_dp_fib_fill: 'F({i}) = F({i}−1) + F({i}−2) = {a} + {b} = {v}',
   tr_dp_fib_done: 'F({n}) = {v} après {k} additions. La récursion simple, qui recalcule les mêmes valeurs, ferait {calls} appels',
+  tr_dp_ka_start: '{n} gains et pertes. Chaque case gardera la meilleure somme d’une suite de voisins qui finit sur sa valeur',
+  tr_dp_ka_first: '{x} : rien ne le précède, la meilleure suite qui finit ici est {x} seul',
+  tr_dp_ka_extend:
+    '{x} : la meilleure suite qui finit juste avant fait {p}, plus que 0, donc elle aide. On la prolonge : {p} + {x} = {v}',
+  tr_dp_ka_restart:
+    '{x} : la meilleure suite qui finit juste avant fait {p}, pas plus que 0, elle ne ferait que tirer {x} vers le bas. On repart de {x}',
+  tr_dp_ka_take: 'On prend {x} et on remonte la suite',
+  tr_dp_ka_done: 'Plus grande somme : {v}, avec {list}',
   tr_dp_lis_start:
     'La case i contiendra la longueur de la plus longue suite croissante, avec des sauts permis, qui finit par la i-ème des {n} valeurs',
   tr_dp_lis_alone: '{x} : aucune valeur plus petite avant lui, une suite qui finit ici ne contient que {x}. Longueur 1',

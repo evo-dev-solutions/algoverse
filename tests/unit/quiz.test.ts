@@ -12,6 +12,8 @@ import {
   knapsack,
   lcs,
   longestIncreasing,
+  maxSubarray,
+  randomGains,
   randomCoins,
   randomItems,
   randomSequence,
@@ -106,6 +108,7 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
     const { coins, amount } = randomCoins(seed);
     runs.push(['coins', coinChange(coins, amount).steps]);
     runs.push(['lis', longestIncreasing(randomSequence(seed)).steps]);
+    runs.push(['kadane', maxSubarray(randomGains(seed)).steps]);
     runs.push(['uf', ufDemo(seed)]);
     runs.push(['recursion', fibCalls(2 + (seed % 6), seed % 2 === 0).steps]);
   }
@@ -144,6 +147,7 @@ test('keyed quizzes ask about real decisions, and the answer is the step that fo
   assert.deepEqual([...(answers.get('cycle') ?? [])].sort(), ['tr_cy_finished', 'tr_cy_found', 'tr_cy_tree']);
   assert.deepEqual([...(answers.get('coins') ?? [])].sort(), ['tr_dp_cc_fill', 'tr_dp_cc_none']);
   assert.deepEqual([...(answers.get('lis') ?? [])].sort(), ['tr_dp_lis_alone', 'tr_dp_lis_fill']);
+  assert.deepEqual([...(answers.get('kadane') ?? [])].sort(), ['tr_dp_ka_extend', 'tr_dp_ka_restart']);
   assert.deepEqual([...(answers.get('uf') ?? [])].sort(), ['tr_uf_same', 'tr_uf_union']);
   assert.deepEqual([...(answers.get('prim') ?? [])].sort(), ['prim_on', 'tr_pr_update']);
   assert.deepEqual([...(answers.get('pair') ?? [])].sort(), ['tr_tp_found', 'tr_tp_less', 'tr_tp_more']);

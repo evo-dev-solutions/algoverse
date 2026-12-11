@@ -40,6 +40,8 @@ import {
   knapsack,
   lcs,
   longestIncreasing,
+  maxSubarray,
+  randomGains,
   randomCoins,
   randomItems,
   randomSequence,
@@ -1920,6 +1922,8 @@ function build(): void {
       dpTrace = knapsack(items, capacity);
     } else if (algo === 'lis') {
       dpTrace = longestIncreasing(randomSequence(seed));
+    } else if (algo === 'kadane') {
+      dpTrace = maxSubarray(randomGains(seed));
     } else if (algo === 'coins') {
       const { coins, amount } = randomCoins(seed);
       dpTrace = coinChange(coins, amount);

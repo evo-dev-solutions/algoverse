@@ -87,6 +87,7 @@ Niveaux : **Fondamental** (débutant à intermédiaire) ou **Avancé** (compéti
 | Fibonacci (tabulation, appels de la récursion simple) | Fondamental   | Visualized, Tested (valeurs et nombre d’appels comptés)              |
 | Rendu de monnaie (le moins de pièces)                 | Intermédiaire | Visualized, Tested (contre la recherche exhaustive, glouton comparé) |
 | Plus longue sous-suite croissante                     | Intermédiaire | Visualized, Tested (contre tous les sous-ensembles)                  |
+| Sous-tableau de somme maximale (Kadane)               | Intermédiaire | Visualized, Tested (contre toutes les suites, quiz)                  |
 
 ## H. Retour arrière
 

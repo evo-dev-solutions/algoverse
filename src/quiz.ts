@@ -89,6 +89,7 @@ export const KEYED_QUIZZES: Readonly<Record<string, KeyedSpec>> = {
   knapsack: { keys: ['tr_dp_ks_nofit', 'tr_dp_ks_best'], vars: 'next' },
   coins: { keys: ['tr_dp_cc_fill', 'tr_dp_cc_none'], vars: 'next' },
   lis: { keys: ['tr_dp_lis_fill', 'tr_dp_lis_alone'], vars: 'next' },
+  kadane: { keys: ['tr_dp_ka_extend', 'tr_dp_ka_restart'], vars: 'next' },
   uf: { keys: ['tr_uf_union', 'tr_uf_same'], vars: 'next' },
   pair: { keys: ['tr_tp_less', 'tr_tp_more', 'tr_tp_found'], vars: 'next' },
   prim: { keys: ['tr_pr_update'], on: 'tr_pr_take', other: 'prim_on', vars: 'here' },
