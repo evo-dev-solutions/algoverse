@@ -85,6 +85,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'binary', category: 'search', level: 1, cost: searchCost('O(1)', 'O(log n)', 'O(log n)') },
   { id: 'jump', category: 'search', level: 2, cost: searchCost('O(1)', 'O(√n)', 'O(√n)') },
   { id: 'exponential', category: 'search', level: 2, cost: searchCost('O(1)', 'O(log n)', 'O(log n)') },
+  { id: 'lower', category: 'search', level: 2, cost: searchCost('O(log n)', 'O(log n)', 'O(log n)'), note: 'note_lower' },
   {
     id: 'interpolation',
     category: 'search',
@@ -622,6 +623,7 @@ export const PATHS: Readonly<Record<PathId, readonly string[]>> = {
     'fib',
   ],
   intermediate: [
+    'lower',
     'pair',
     'window',
     'merge',
@@ -683,6 +685,7 @@ export const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   interpolation: ['binary'],
   ternary: ['binary'],
   pair: ['binary'],
+  lower: ['binary'],
   window: ['pair'],
   bubble: ['growth'],
   merge: ['bubble'],

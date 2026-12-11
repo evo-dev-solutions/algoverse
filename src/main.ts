@@ -4,7 +4,7 @@ import { SEARCHES, SORTS, type ArrayStep, type Trace } from './sorting';
 import type { Vars } from './trace-text';
 import { LINEAR_SORTS } from './sorting-linear';
 import { compareSorts, movesAt } from './compare';
-import { ADVANCED_SEARCHES } from './search-advanced';
+import { ADVANCED_SEARCHES, BOUNDS } from './search-advanced';
 import { PAIR_SEARCHES } from './two-pointers';
 import { GRAPHS, makeGrid, type GraphStep, type GraphTrace, type Grid } from './graphs';
 import { randomArray } from './rng';
@@ -102,6 +102,7 @@ let rivalTrace: Trace | null = null;
 const SEARCH_ALGOS: Record<string, (input: readonly number[], target: number) => Trace> = {
   ...SEARCHES,
   ...ADVANCED_SEARCHES,
+  ...BOUNDS,
   ...PAIR_SEARCHES,
 };
 

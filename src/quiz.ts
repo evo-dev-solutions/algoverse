@@ -93,6 +93,7 @@ export const KEYED_QUIZZES: Readonly<Record<string, KeyedSpec>> = {
   uf: { keys: ['tr_uf_union', 'tr_uf_same'], vars: 'next' },
   pair: { keys: ['tr_tp_less', 'tr_tp_more', 'tr_tp_found'], vars: 'next' },
   window: { keys: ['tr_sw_better', 'tr_sw_worse'], vars: 'next' },
+  lower: { keys: ['tr_lb_left', 'tr_lb_right'], vars: 'next' },
   prim: { keys: ['tr_pr_update'], on: 'tr_pr_take', other: 'prim_on', vars: 'here' },
   recursion: { keys: ['tr_rc_call', 'tr_rc_base'], on: 'tr_rc_call', vars: 'here' },
   activity: { keys: ['tr_as_keep', 'tr_as_skip'], on: 'tr_as_look', vars: 'here' },
