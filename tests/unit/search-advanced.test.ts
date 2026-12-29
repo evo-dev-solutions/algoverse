@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ADVANCED_SEARCHES } from '../../src/search-advanced';
+import { ADVANCED_SEARCHES, lowerBound } from '../../src/search-advanced';
 import { mulberry32 } from '../../src/rng';
 
 /** Sorted, distinct values: the expected index is unique. */
@@ -108,5 +108,22 @@ test('every trace ends with a found or miss step matching the result', () => {
     assert.equal(endMiss?.action, 'miss', name);
     assert.equal(hit.result, 10, name);
     assert.equal(miss.result, -1, name);
+  }
+});
+
+test('lower bound finds the first value at least the target, with repeats, gaps and both ends', () => {
+  const rnd = mulberry32(404);
+  for (let k = 0; k < 300; k++) {
+    const values = Array.from({ length: Math.floor(rnd() * 14) }, () => 1 + Math.floor(rnd() * 8)).sort((a, b) => a - b);
+    const target = Math.floor(rnd() * 11);
+    const expected = values.findIndex((v) => v >= target);
+    const trace = lowerBound(values, target);
+    assert.equal(trace.result, expected === -1 ? values.length : expected, `${target} in ${values.join(',')}`);
+    // One look per halving: at most ⌈log2(n + 1)⌉.
+    const looks = trace.steps.filter((s) => s.action === 'compare').length;
+    assert.ok(looks <= Math.ceil(Math.log2(values.length + 1)), `${looks} looks for n = ${values.length}`);
+    const last = trace.steps.at(-1);
+    const key = expected === -1 ? 'tr_lb_none' : values[expected] === target ? 'tr_lb_first' : 'tr_lb_insert';
+    assert.equal(last?.say?.key, key);
   }
 });

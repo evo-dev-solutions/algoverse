@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadExplored, loadTheme, nextTheme, saveExplored, saveTheme } from '../../src/prefs';
+import { loadExplored, loadHistory, loadTheme, nextTheme, saveExplored, saveHistory, saveTheme } from '../../src/prefs';
 
 function memory(): Pick<Storage, 'getItem' | 'setItem'> & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -49,4 +49,13 @@ test('theme cycles automatic, light, dark and back, and unknown values mean auto
   assert.equal(loadTheme(store), 'dark');
   store.data.set('algoverse:theme', 'purple');
   assert.equal(loadTheme(store), 'auto');
+});
+
+test('quiz answers survive a save and load, and blocked storage gives an empty history', () => {
+  const store = memory();
+  const history = { bubble: { asked: 3, right: 2, recent: [true, false, true] } };
+  saveHistory(history, store);
+  assert.deepEqual(loadHistory(store), history);
+  assert.deepEqual(loadHistory(blocked), {});
+  saveHistory(history, blocked);
 });

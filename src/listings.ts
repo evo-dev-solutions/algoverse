@@ -167,6 +167,22 @@ function pairSum(values: number[], target: number): number {
   return -1; // the pointers met @miss
 }`,
   },
+  lower: {
+    fn: 'lowerBound',
+    args: [[1, 3, 3, 3, 8, 9], 3],
+    expected: 1,
+    source: `/** values must be sorted. The first position whose value is at least target, or values.length. */
+function lowerBound(values: number[], target: number): number {
+  let lo = 0;
+  let hi = values.length; // the answer is always in lo..hi
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (values[mid] >= target) hi = mid; // mid may be the answer: keep it @left
+    else lo = mid + 1; // mid and everything before it are too small @right
+  }
+  return lo; // the range is empty: lo is the answer @found @miss
+}`,
+  },
   ternary: {
     fn: 'ternarySearch',
     args: [[1, 4, 7, 9, 12, 15, 18], 15],

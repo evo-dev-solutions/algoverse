@@ -300,6 +300,67 @@ test('the sliding window keeps the values in order, takes its width from the fie
   await page.close();
 });
 
+test('a wrong quiz answer puts the topic on the review list, which opens it on a fresh question', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  assert.equal(await page.isHidden('#review'), true, 'nothing to review on a first visit');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'algoverse:quiz',
+      JSON.stringify({
+        bubble: { asked: 2, right: 1, recent: [true, false] },
+        quick: { asked: 3, right: 3, recent: [true, true, true] },
+      }),
+    ),
+  );
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.isVisible('#review'), true);
+  const item = page.locator('#review-list button');
+  assert.equal(await item.count(), 1, 'a mastered topic is not listed');
+  assert.match((await item.textContent()) ?? '', /^Bubble sort, 1 wrong in 2 recent answer\(s\)$/);
+  await choose(page, 'linear');
+  await item.click();
+  assert.match((await page.textContent('#topic-title')) ?? '', /Bubble sort/);
+  assert.notEqual(((await page.textContent('#quiz-prompt')) ?? '').trim(), '', 'a question is asked at once');
+  await page.click('.quiz-option >> nth=0');
+  assert.match((await item.textContent()) ?? '', /in 3 recent answer\(s\)$/, 'the answer is counted');
+  await choose(page, 'quick');
+  assert.equal(await page.textContent('#quiz-score'), 'mastered');
+  await page.reload();
+  await ready(page);
+  assert.match((await page.locator('#review-list button').textContent()) ?? '', /in 3 recent answer\(s\)$/, 'kept across visits');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('lower bound lands on the first of repeated values, and on the insertion point of a missing one', async () => {
+  const { page, errors } = await openPage(browser, url);
+  await ready(page);
+  await page.fill('#values-in', '1, 3, 3, 3, 8, 9');
+  await page.locator('#values-in').press('Enter');
+  await choose(page, 'lower');
+  await page.fill('#target', '3');
+  await page.locator('#target').press('Enter');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /^The range is empty: position 1 holds the first 3/);
+  await page.fill('#target', '5');
+  await page.locator('#target').press('Enter');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('End');
+  assert.match((await page.textContent('#explain')) ?? '', /5 is not here/);
+  assert.match((await page.textContent('#explain')) ?? '', /position 4, before 8/);
+  await page.keyboard.press('Home');
+  await page.click('#quiz-start');
+  assert.match(
+    (await page.textContent('#quiz-prompt')) ?? '',
+    /^Next probe: position \d holds \d+\. Looking for the first value at least 5/,
+  );
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('typed values and preset shapes drive the sort, and bad input is refused with a message', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
@@ -397,15 +458,15 @@ test('the lesson panel shows costs and leads on to the next topic', async () => 
 test('playing a topic to its end ticks it off and the progress is remembered', async () => {
   const { page, errors } = await openPage(browser, url);
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 59/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^0 of 60/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('End');
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 59/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 60/);
   assert.equal((await page.textContent('#topic-list [data-topic="bubble"] .tick'))?.trim(), '✓');
   assert.match((await page.getAttribute('#topic-list [data-topic="bubble"]', 'aria-label')) ?? '', /explored/);
   await page.reload();
   await ready(page);
-  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 59/, 'progress survives a reload');
+  assert.match((await page.textContent('#progress-count')) ?? '', /^1 of 60/, 'progress survives a reload');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -546,7 +607,7 @@ test('a learning path lists its topics in order, counts its own progress and dri
   await ready(page);
   assert.equal(await page.inputValue('#path'), 'beginner', 'the path is remembered');
   await page.selectOption('#path', '');
-  assert.equal(await page.locator('#topic-list .topic-btn').count(), 59);
+  assert.equal(await page.locator('#topic-list .topic-btn').count(), 60);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -835,7 +896,7 @@ test('every topic plays to its final step without errors', async () => {
   await ready(page);
   await page.selectOption('#speed', 'fast');
   const ids = await page.$$eval('#topic-list .topic-btn', (els) => els.map((el) => (el as HTMLElement).dataset['topic'] ?? ''));
-  assert.equal(ids.length, 59);
+  assert.equal(ids.length, 60);
   for (const id of ids) {
     await choose(page, id);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -844,7 +905,7 @@ test('every topic plays to its final step without errors', async () => {
     assert.equal(n, total, `${id} reaches its last step`);
     assert.ok((await page.textContent('#explain'))?.trim().length, `${id} explains its last step`);
   }
-  assert.match((await page.textContent('#progress-count')) ?? '', /^59 of 59/);
+  assert.match((await page.textContent('#progress-count')) ?? '', /^60 of 60/);
   assert.deepEqual(errors, []);
   await page.close();
 });
